@@ -16,7 +16,7 @@ SEC_USER_AGENT = os.environ.get("SEC_USER_AGENT", "quant-research jory gutman.j@
 SEC_RATE_LIMIT = 9.0          # requests/sec; SEC permits 10
 
 # ── Sample window ────────────────────────────────────────────────────────────
-SAMPLE_START = "2004-01-01"   # post-decimalization, includes GFC + COVID regimes
+SAMPLE_START = "2007-04-01"   # first Wikipedia revision carrying a ticker table; covers GFC onward
 SAMPLE_END   = "2026-12-15"
 
 # ── Universe construction ────────────────────────────────────────────────────
