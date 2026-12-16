@@ -132,12 +132,12 @@ def _ttm_from_quarters(q: pd.DataFrame) -> pd.DataFrame:
         "value": ttm[ok],
         "filed": filed_max[ok],
     })
-    return out.assign(source="ttm_4q")
+    return out.assign(source="ttm_4q", kind="ttm")
 
 
 def _ttm_from_annual(a: pd.DataFrame) -> pd.DataFrame:
     return (a[["ticker", "concept", "period_end", "value", "filed"]]
-            .assign(source="annual"))
+            .assign(source="annual", kind="annual"))
 
 
 def build_pit_quarterly(force: bool = False) -> pd.DataFrame:
@@ -154,7 +154,8 @@ def build_pit_quarterly(force: bool = False) -> pd.DataFrame:
     log.info("as-reported: %d rows", len(rep))
 
     inst = rep[(rep["kind"] == "instant") & rep["concept"].isin(INSTANT_CONCEPTS)]
-    inst = inst[["ticker", "concept", "period_end", "value", "filed"]].assign(source="instant")
+    inst = inst[["ticker", "concept", "period_end", "value", "filed"]].assign(
+        source="instant", kind="instant")
 
     flow = rep[rep["concept"].isin(FLOW_CONCEPTS)]
     ttm_q = _ttm_from_quarters(flow[flow["kind"] == "quarter"])
@@ -166,8 +167,11 @@ def build_pit_quarterly(force: bool = False) -> pd.DataFrame:
               .drop_duplicates(["ticker", "concept", "period_end"])
               .drop(columns="prio"))
 
+    # Per-share and average-share items keep their reporting kind, because a
+    # quarterly EPS and an annual EPS are not comparable: mixing them silently
+    # breaks every year-over-year surprise calculation downstream.
     latest = rep[rep["concept"].isin(LATEST_CONCEPTS) & rep["kind"].isin(["quarter", "annual"])]
-    latest = latest[["ticker", "concept", "period_end", "value", "filed"]].assign(source="latest")
+    latest = latest[["ticker", "concept", "period_end", "value", "filed", "kind"]].assign(source="latest")
 
     out = pd.concat([inst, ttm, latest], ignore_index=True)
     out = out.sort_values(["ticker", "concept", "period_end"]).reset_index(drop=True)
@@ -234,3 +238,59 @@ if __name__ == "__main__":
     lag = (pit["filed"] - pit["period_end"]).dt.days
     print("\n=== availability lag (filed - period_end), days ===")
     print({q: int(lag.quantile(q)) for q in (0.05, 0.25, 0.5, 0.75, 0.95, 0.99)})
+
+
+def asof_lagged(dates: pd.DatetimeIndex, concept: str, n_lags: int = 4,
+                tickers: list[str] | None = None, kind: str | None = None) -> pd.DataFrame:
+    """
+    As-of panel retaining the k most recent reported periods, not just the latest.
+
+    Needed for anything comparing a figure to its own past: earnings surprise
+    (this quarter vs the year-ago quarter), asset growth, share issuance. Taking
+    today's value and today's value-four-quarters-ago from two separate as-of
+    joins would mix reporting vintages.
+
+    Implementation: within each ticker, filings are ordered by filing date and
+    the value series is shifted by k. Shifting on the filing axis per ticker --
+    rather than on a shared date index -- is what keeps one company's filing
+    history from leaking into another's.
+
+    Returns long (date, ticker) with columns {concept}_lag0 .. {concept}_lag{k}.
+    """
+    pit = build_pit_quarterly()
+    pit = pit[pit["concept"] == concept]
+    if kind is not None:
+        # e.g. kind="quarter" for EPS, so annual figures do not enter the lag
+        # sequence and corrupt a year-over-year comparison.
+        pit = pit[pit["kind"] == kind]
+    if tickers is not None:
+        pit = pit[pit["ticker"].isin(tickers)]
+    if pit.empty:
+        idx = pd.MultiIndex.from_product([pd.DatetimeIndex(dates), []], names=["date", "ticker"])
+        return pd.DataFrame(index=idx)
+
+    # Keep only filings that advance the period frontier, one row per filing.
+    pit = pit.sort_values(["ticker", "filed", "period_end"])
+    frontier = pit.groupby("ticker")["period_end"].cummax()
+    pit = pit[pit["period_end"] >= frontier]
+    pit = pit.drop_duplicates(["ticker", "filed"], keep="last")
+
+    g = pit.groupby("ticker", sort=False)
+    for k in range(n_lags + 1):
+        pit[f"lag{k}"] = g["value"].shift(k)
+        pit[f"pe{k}"] = g["period_end"].shift(k)
+
+    dates = pd.DatetimeIndex(sorted(set(pd.DatetimeIndex(dates).normalize())))
+    frames = []
+    for k in range(n_lags + 1):
+        w = pit.pivot_table(index="filed", columns="ticker", values=f"lag{k}", aggfunc="last").sort_index()
+        w = w.reindex(w.index.union(dates)).ffill().reindex(dates)
+        frames.append(w.stack(future_stack=True).rename(f"{concept}_lag{k}"))
+    # Period-end of the most recent report, so callers can check staleness.
+    w_pe = pit.pivot_table(index="filed", columns="ticker", values="pe0", aggfunc="last").sort_index()
+    w_pe = w_pe.reindex(w_pe.index.union(dates)).ffill().reindex(dates)
+    frames.append(w_pe.stack(future_stack=True).rename(f"{concept}_period_end"))
+
+    out = pd.concat(frames, axis=1)
+    out.index.names = ["date", "ticker"]
+    return out

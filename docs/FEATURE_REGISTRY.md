@@ -1,13 +1,13 @@
 # Feature Registry
 
-_Auto-generated 2026-12-16 19:59 UTC — do not edit by hand._
+_Auto-generated 2026-12-16 20:55 UTC — do not edit by hand._
 _Regenerate with_ `python -m src.reporting.feature_docs`
 
 Every feature computed in this project is listed here, whether or not it worked. Features that failed are kept deliberately: the count of things tried is the denominator in the multiple-testing correction applied to the final model, so deleting the failures would inflate every headline number downstream.
 
-- **Registered features:** 0
-- **Evaluated at horizon 21d:** 0
-- **Total feature × horizon tests run:** 0
+- **Registered features:** 75
+- **Evaluated at horizon 21d:** 75
+- **Total feature × horizon tests run:** 225
 
 ## Column meanings
 
@@ -21,4 +21,869 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `Sign?` | Whether the realized sign matched the pre-registered `expected_sign` |
 | `Status` | `kept` · `rejected` · `flagged` (suspicious — likely leakage, under investigation) |
 
-_No features registered yet._
+## Results by category
+
+### Momentum  (8)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `mom_12_1` | Momentum 12-1 | Jegadeesh & Titman (1993); Asness, Moskowitz & Pedersen (2013) | +1 | -0.0034 | -0.053 | -0.26 | 0.02 | 0.00 | ❌ | rejected |
+| `mom_6_1` | Momentum 6-1 | Jegadeesh & Titman (1993) | +1 | -0.0097 | -0.166 | -0.93 | -0.03 | -0.06 | ❌ | rejected |
+| `mom_consistency` | Momentum Consistency | Grinblatt & Moskowitz (2004), 'Predicting stock price movements from past returns: the role of consistency' | +1 | 0.0047 | 0.090 | 0.45 | 0.06 | 0.04 | ✅ | rejected |
+| `mom_intermediate` | Intermediate Momentum (12-7) | Novy-Marx (2012), 'Is momentum really momentum?' | +1 | 0.0043 | 0.077 | 0.33 | 0.00 | -0.02 | ✅ | rejected |
+| `mom_recent` | Recent Momentum (6-2) | Novy-Marx (2012) | +1 | -0.0070 | -0.124 | -0.74 | 0.03 | -0.00 | ❌ | rejected |
+| `mom_vol_scaled` | Volatility-Scaled Momentum | Barroso & Santa-Clara (2015); Moreira & Muir (2017) | +1 | -0.0026 | -0.041 | -0.21 | 0.03 | 0.01 | ❌ | rejected |
+| `prox_52w_high` | 52-Week High Proximity | George & Hwang (2004) | +1 | -0.0079 | -0.112 | -0.54 | -0.13 | -0.16 | ❌ | rejected |
+| `prox_52w_low` | 52-Week Low Proximity | George & Hwang (2004); Bhootra & Hur (2013) | +1 | 0.0025 | 0.049 | 0.24 | 0.17 | 0.14 | ✅ | rejected |
+
+### Reversal  (3)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `rev_1m` | Short-Term Reversal (1m) | Jegadeesh (1990); Lehmann (1990) | -1 | -0.0023 | -0.045 | -0.23 | 0.13 | 0.06 | ✅ | rejected |
+| `rev_1w` | Short-Term Reversal (1w) | Da, Liu & Schaumburg (2014) | -1 | -0.0109 | -0.249 | -1.13 | 0.17 | 0.10 | ✅ | rejected |
+| `rev_lt` | Long-Term Reversal (36-13) | De Bondt & Thaler (1985) | -1 | 0.0135 | 0.260 | 0.96 | -0.08 | -0.10 | ❌ | rejected |
+
+### Value  (8)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `book_to_market` | Book-to-Market | Rosenberg, Reid & Lanstein (1985); Fama & French (1992) | +1 | 0.0088 | 0.234 | 1.00 | 0.29 | 0.28 | ✅ | rejected |
+| `cashflow_yield` | Cash Flow Yield | Lakonishok, Shleifer & Vishny (1994) | +1 | 0.0242 | 0.669 | 2.71 | 0.66 | 0.65 | ✅ | kept |
+| `dividend_yield` | Dividend Yield | Litzenberger & Ramaswamy (1979) | +1 | 0.0180 | 0.383 | 1.45 | 0.43 | 0.42 | ✅ | rejected |
+| `earnings_yield` | Earnings Yield | Basu (1977) | +1 | 0.0239 | 0.718 | 3.04 | 0.64 | 0.62 | ✅ | kept |
+| `ebit_to_ev` | EBIT / Enterprise Value | Gray & Vogel (2012), 'Analyzing Valuation Measures' | +1 | 0.0190 | 0.551 | 2.30 | 0.47 | 0.46 | ✅ | kept |
+| `fcf_yield` | Free Cash Flow Yield | Hou, Xue & Zhang (2015); practitioner standard | +1 | 0.0298 | 0.827 | 3.54 | 0.86 | 0.85 | ✅ | kept |
+| `rnd_to_mcap` | R&D to Market Cap | Chan, Lakonishok & Sougiannis (2001) | +1 | 0.0303 | 0.725 | 3.45 | 1.06 | 1.06 | ✅ | kept |
+| `sales_yield` | Sales Yield | Barbee, Mukherji & Raines (1996) | +1 | 0.0278 | 0.784 | 3.12 | 0.71 | 0.71 | ✅ | kept |
+
+### Quality  (8)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `altman_z` | Altman Z-Score | Altman (1968) | +1 | -0.0061 | -0.150 | -0.65 | -0.14 | -0.14 | ❌ | rejected |
+| `asset_turnover` | Asset Turnover | Soliman (2008), DuPont decomposition | +1 | 0.0151 | 0.434 | 1.79 | 0.54 | 0.53 | ✅ | rejected |
+| `cash_to_assets` | Cash Holdings | Palazzo (2012) | +1 | 0.0167 | 0.398 | 1.77 | 0.51 | 0.51 | ✅ | rejected |
+| `current_ratio` | Current Ratio | Piotroski (2000), F-score liquidity component | +1 | 0.0026 | 0.058 | 0.26 | 0.18 | 0.17 | ✅ | rejected |
+| `earnings_vol` | Earnings Volatility | Dichev & Tang (2009) | -1 | -0.0115 | -0.371 | -1.52 | 0.02 | 0.01 | ✅ | rejected |
+| `leverage` | Book Leverage | Bhandari (1988) | +1 | -0.0049 | -0.153 | -0.66 | -0.09 | -0.10 | ❌ | rejected |
+| `piotroski_f` | Piotroski F-Score | Piotroski (2000) | +1 | 0.0100 | 0.453 | 2.12 | 0.02 | -0.01 | ✅ | kept |
+| `sbc_to_revenue` | Stock Comp Intensity ⭐ | Novel; motivated by the earnings-quality literature | -1 | 0.0117 | 0.273 | 1.25 | -0.27 | -0.27 | ❌ | rejected |
+
+### Profitability  (7)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `cfroa` | Cash Flow Return on Assets | Sloan (1996); Piotroski (2000) | +1 | 0.0112 | 0.292 | 1.15 | 0.21 | 0.21 | ✅ | rejected |
+| `gross_margin` | Gross Margin | Novy-Marx (2013) | +1 | 0.0075 | 0.203 | 0.79 | 0.06 | 0.05 | ✅ | rejected |
+| `gross_profitability` | Gross Profitability | Novy-Marx (2013), 'The Other Side of Value' | +1 | 0.0116 | 0.329 | 1.20 | 0.16 | 0.15 | ✅ | rejected |
+| `operating_margin` | Operating Margin | Soliman (2008), DuPont analysis | +1 | -0.0008 | -0.024 | -0.09 | -0.17 | -0.18 | ❌ | rejected |
+| `operating_profitability` | Operating Profitability | Fama & French (2015), five-factor model (RMW) | +1 | 0.0148 | 0.707 | 3.08 | 0.60 | 0.59 | ✅ | kept |
+| `roa` | Return on Assets | Balakrishnan, Bartov & Faurel (2010) | +1 | 0.0068 | 0.171 | 0.67 | 0.09 | 0.08 | ✅ | rejected |
+| `roe` | Return on Equity | Haugen & Baker (1996); Hou, Xue & Zhang (2015) q-factor ROE | +1 | 0.0057 | 0.185 | 0.76 | 0.20 | 0.19 | ✅ | rejected |
+
+### Investment  (3)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `asset_growth` | Asset Growth | Cooper, Gulen & Schill (2008) | -1 | 0.0042 | 0.143 | 0.55 | -0.13 | -0.14 | ❌ | rejected |
+| `capex_intensity` | Capex Intensity | Titman, Wei & Xie (2004) | -1 | -0.0124 | -0.381 | -1.48 | 0.27 | 0.27 | ✅ | rejected |
+| `noa_growth` | Net Operating Asset Growth | Hirshleifer, Hou, Teoh & Zhang (2004) | -1 | -0.0000 | -0.002 | -0.01 | 0.11 | 0.09 | ✅ | rejected |
+
+### Size  (1)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `size_log_mcap` | Size (log market cap) | Banz (1981); Fama & French (1992) | -1 | -0.0182 | -0.556 | -2.36 | 0.40 | 0.39 | ✅ | kept |
+
+### Volatility  (16)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `beta_252` | CAPM Beta (12m) | Frazzini & Pedersen (2014), 'Betting Against Beta' | -1 | 0.0083 | 0.093 | 0.42 | -0.22 | -0.22 | ❌ | rejected |
+| `beta_downside` | Downside Beta | Ang, Chen & Xing (2006) | +1 | 0.0121 | 0.149 | 0.66 | 0.27 | 0.26 | ✅ | rejected |
+| `coskewness` | Coskewness | Harvey & Siddique (2000) | -1 | 0.0054 | 0.120 | 0.53 | 0.09 | 0.06 | ❌ | rejected |
+| `downside_vol_252` | Downside Semi-Deviation (12m) | Ang, Chen & Xing (2006), 'Downside Risk' | +1 | 0.0054 | 0.073 | 0.31 | 0.23 | 0.22 | ✅ | rejected |
+| `ivol_capm_21` | Idiosyncratic Volatility (1m, CAPM) | Ang, Hodrick, Xing & Zhang (2006) | -1 | -0.0035 | -0.069 | -0.31 | -0.10 | -0.15 | ✅ | rejected |
+| `ivol_capm_252` | Idiosyncratic Volatility (12m, CAPM) | Ang, Hodrick, Xing & Zhang (2006) | -1 | -0.0024 | -0.038 | -0.16 | -0.13 | -0.13 | ✅ | rejected |
+| `kurt_252` | Realized Kurtosis (12m) | Amaya, Christoffersen, Jacobs & Vasquez (2015) | +0 | 0.0054 | 0.185 | 0.83 | 0.25 | 0.23 | — | rejected |
+| `max_ret_1m` | MAX (highest daily return, 1m) | Bali, Cakici & Whitelaw (2011), 'Maxing Out' | -1 | 0.0026 | 0.044 | 0.20 | -0.26 | -0.31 | ❌ | rejected |
+| `min_ret_1m` | MIN (lowest daily return, 1m) | Bali, Cakici & Whitelaw (2011) | +1 | -0.0042 | -0.069 | -0.32 | -0.24 | -0.29 | ❌ | rejected |
+| `semivar_ratio` | Semivariance Ratio | Barndorff-Nielsen, Kinnebrock & Shephard (2010) | -1 | 0.0037 | 0.085 | 0.44 | -0.01 | -0.03 | ❌ | rejected |
+| `skew_252` | Realized Skewness (12m) | Boyer, Mitton & Vorkink (2010) | -1 | 0.0006 | 0.019 | 0.10 | 0.17 | 0.15 | ❌ | rejected |
+| `var_ratio_lo_mac` | Variance Ratio (Lo-MacKinlay) | Lo & MacKinlay (1988) | +0 | -0.0022 | -0.062 | -0.29 | -0.08 | -0.10 | — | rejected |
+| `vol_21` | Total Volatility (1m) | Ang et al. (2006); Blitz & van Vliet (2007) | -1 | 0.0022 | 0.032 | 0.15 | -0.23 | -0.26 | ❌ | rejected |
+| `vol_252` | Total Volatility (12m) | Blitz & van Vliet (2007) | -1 | 0.0042 | 0.052 | 0.22 | -0.21 | -0.22 | ❌ | rejected |
+| `vol_of_vol` | Volatility of Volatility | Baltussen, van Bekkum & van der Grient (2018), 'Unknown Unknowns: Uncertainty About Risk' | -1 | 0.0076 | 0.115 | 0.50 | -0.22 | -0.22 | ❌ | rejected |
+| `vol_trend` | Volatility Trend (1m vs 12m) ⭐ | Novel composite of Ang et al. (2006) and Moreira & Muir (2017) | -1 | 0.0031 | 0.090 | 0.43 | -0.16 | -0.27 | ❌ | rejected |
+
+### Liquidity  (6)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `amihud_illiq` | Amihud Illiquidity | Amihud (2002) | +1 | 0.0020 | 0.056 | 0.24 | -0.17 | -0.17 | ✅ | rejected |
+| `dollar_vol_21` | Dollar Volume (1m) | Brennan, Chordia & Subrahmanyam (1998) | -1 | -0.0015 | -0.050 | -0.24 | -0.28 | -0.30 | ✅ | rejected |
+| `hl_spread_cs` | High-Low Spread Estimator | Corwin & Schultz (2012) | +1 | -0.0004 | -0.006 | -0.03 | 0.22 | 0.21 | ❌ | rejected |
+| `illiq_trend` | Illiquidity Trend ⭐ | Novel; extends Amihud (2002) to its own time trend | -1 | -0.0025 | -0.061 | -0.31 | 0.15 | 0.08 | ✅ | rejected |
+| `turnover_21` | Share Turnover (1m) | Datar, Naik & Radcliffe (1998) | -1 | 0.0204 | 0.520 | 2.31 | -0.63 | -0.65 | ❌ | kept |
+| `zero_ret_days` | Zero-Return Day Frequency | Lesmond, Ogden & Trzcinka (1999) | +1 | -0.0028 | -0.114 | -0.49 | 0.04 | 0.02 | ❌ | rejected |
+
+### Volume  (2)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `volume_trend` | Abnormal Volume (1m vs 12m) | Gervais, Kaniel & Mingelgrin (2001), 'The High-Volume Return Premium' | +1 | 0.0034 | 0.126 | 0.60 | 0.20 | 0.10 | ✅ | rejected |
+| `volume_vol` | Volume Volatility | Chordia, Subrahmanyam & Anshuman (2001) | -1 | 0.0005 | 0.018 | 0.08 | -0.13 | -0.15 | ❌ | rejected |
+
+### Accruals  (1)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `accruals` | Accruals (cash-flow method) | Sloan (1996) | -1 | -0.0024 | -0.092 | -0.39 | 0.13 | 0.11 | ✅ | rejected |
+
+### Issuance  (3)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `buyback_yield` | Buyback Yield | Ikenberry, Lakonishok & Vermaelen (1995) | +1 | 0.0238 | 0.726 | 3.01 | 0.69 | 0.68 | ✅ | kept |
+| `net_share_issuance` | Net Share Issuance | Pontiff & Woodgate (2008); Daniel & Titman (2006) | -1 | -0.0196 | -0.640 | -2.78 | 0.38 | 0.36 | ✅ | kept |
+| `shareholder_yield` | Total Shareholder Yield | Boudoukh, Michaely, Richardson & Roberts (2007) | +1 | 0.0289 | 0.764 | 2.95 | 0.53 | 0.53 | ✅ | kept |
+
+### Earnings  (4)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `earnings_growth_yoy` | Earnings Growth (YoY, TTM) | Hou, Xue & Zhang (2015) | +1 | -0.0006 | -0.020 | -0.07 | -0.06 | -0.07 | ❌ | rejected |
+| `margin_change` | Gross Margin Change (YoY) | Piotroski (2000), F-score component | +1 | 0.0009 | 0.034 | 0.16 | 0.15 | 0.14 | ✅ | rejected |
+| `revenue_growth_yoy` | Revenue Growth (YoY, TTM) | Lakonishok, Shleifer & Vishny (1994) | -1 | 0.0018 | 0.054 | 0.20 | -0.07 | -0.08 | ❌ | rejected |
+| `sue` | Standardized Unexpected Earnings | Foster, Olsen & Shevlin (1984); Bernard & Thomas (1989) | +1 | 0.0058 | 0.231 | 0.85 | 0.04 | 0.01 | ✅ | rejected |
+
+### Seasonality  (1)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `seasonality_same_month` | Same-Calendar-Month Seasonality | Heston & Sadka (2008) | +1 | -0.0122 | -0.334 | -1.39 | -0.00 | -0.11 | ❌ | rejected |
+
+### Technical  (4)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `bollinger_pos` | Bollinger Band Position | Bollinger (2001); mean-reversion literature | -1 | -0.0160 | -0.379 | -1.74 | 0.40 | 0.31 | ✅ | rejected |
+| `dist_sma_200` | Distance from 200-day SMA | Brock, Lakonishok & LeBaron (1992) | +1 | -0.0058 | -0.092 | -0.53 | 0.00 | -0.02 | ❌ | rejected |
+| `macd_norm` | MACD (normalized) | Appel (1979); evaluated in Neely et al. (2014) | +1 | -0.0031 | -0.058 | -0.29 | -0.02 | -0.07 | ❌ | rejected |
+| `rsi_14` | RSI (14) | Wilder (1978); tested in Lo, Mamaysky & Wang (2000) | -1 | -0.0128 | -0.272 | -1.30 | 0.29 | 0.22 | ✅ | rejected |
+
+## Definitions
+
+Full specification of each feature: what it measures, why it should work, and how it is computed.
+
+### Momentum
+
+#### `mom_12_1` — Momentum 12-1
+
+- **Source:** Jegadeesh & Titman (1993); Asness, Moskowitz & Pedersen (2013)
+- **Hypothesis:** Winners over the past year, excluding the most recent month, continue to outperform; underreaction to information plus delayed overreaction.
+- **Formula:** `P[t-21] / P[t-252] - 1`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `mom_6_1` — Momentum 6-1
+
+- **Source:** Jegadeesh & Titman (1993)
+- **Hypothesis:** Same effect measured over a six-month formation window.
+- **Formula:** `P[t-21] / P[t-126] - 1`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `mom_consistency` — Momentum Consistency
+
+- **Source:** Grinblatt & Moskowitz (2004), 'Predicting stock price movements from past returns: the role of consistency'
+- **Hypothesis:** Momentum earned steadily (more positive months) is more persistent than the same return earned in one jump.
+- **Formula:** `share of positive daily returns over t-252..t-21`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `mom_intermediate` — Intermediate Momentum (12-7)
+
+- **Source:** Novy-Marx (2012), 'Is momentum really momentum?'
+- **Hypothesis:** Momentum is driven by returns from 12 to 7 months ago, not the recent past; the intermediate window should dominate the recent window.
+- **Formula:** `P[t-126] / P[t-252] - 1`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `mom_recent` — Recent Momentum (6-2)
+
+- **Source:** Novy-Marx (2012)
+- **Hypothesis:** The nearer-term leg of momentum, included so the intermediate-vs-recent decomposition can be tested directly.
+- **Formula:** `P[t-42] / P[t-126] - 1`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `mom_vol_scaled` — Volatility-Scaled Momentum
+
+- **Source:** Barroso & Santa-Clara (2015); Moreira & Muir (2017)
+- **Hypothesis:** Scaling momentum by its own realized volatility removes the crash risk that makes raw momentum fragile, raising the risk-adjusted premium.
+- **Formula:** `mom_12_1 / vol_126d`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `prox_52w_high` — 52-Week High Proximity
+
+- **Source:** George & Hwang (2004)
+- **Hypothesis:** Price near its 52-week high predicts continuation; traders anchor on the high and underreact to good news.
+- **Formula:** `P[t] / max(P[t-252..t])`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `prox_52w_low` — 52-Week Low Proximity
+
+- **Source:** George & Hwang (2004); Bhootra & Hur (2013)
+- **Hypothesis:** Distance above the 52-week low, the mirror anchor.
+- **Formula:** `P[t] / min(P[t-252..t]) - 1`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+### Reversal
+
+#### `rev_1m` — Short-Term Reversal (1m)
+
+- **Source:** Jegadeesh (1990); Lehmann (1990)
+- **Hypothesis:** Last month's return reverses, from liquidity provision and overreaction to transient price pressure.
+- **Formula:** `P[t] / P[t-21] - 1`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `rev_1w` — Short-Term Reversal (1w)
+
+- **Source:** Da, Liu & Schaumburg (2014)
+- **Hypothesis:** Reversal is strongest at the weekly horizon.
+- **Formula:** `P[t] / P[t-5] - 1`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `rev_lt` — Long-Term Reversal (36-13)
+
+- **Source:** De Bondt & Thaler (1985)
+- **Hypothesis:** Multi-year losers outperform multi-year winners as overreaction unwinds.
+- **Formula:** `P[t-252] / P[t-756] - 1`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+### Value
+
+#### `book_to_market` — Book-to-Market
+
+- **Source:** Rosenberg, Reid & Lanstein (1985); Fama & French (1992)
+- **Hypothesis:** High book-to-market (value) stocks earn higher returns, as compensation for distress risk or from extrapolation errors.
+- **Formula:** `stockholders_equity / market_cap`
+- **Inputs:** equity, shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `cashflow_yield` — Cash Flow Yield
+
+- **Source:** Lakonishok, Shleifer & Vishny (1994)
+- **Hypothesis:** Operating cash flow to price beats earnings to price, being harder to manipulate through accruals.
+- **Formula:** `cfo_ttm / market_cap`
+- **Inputs:** cfo, shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `dividend_yield` — Dividend Yield
+
+- **Source:** Litzenberger & Ramaswamy (1979)
+- **Hypothesis:** Dividend-paying stocks earn higher pre-tax returns.
+- **Formula:** `dividends_paid_ttm / market_cap`
+- **Inputs:** dividends, shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `earnings_yield` — Earnings Yield
+
+- **Source:** Basu (1977)
+- **Hypothesis:** Low-P/E stocks outperform; the inverse is used so the sign is positive and zero-earnings firms do not blow up.
+- **Formula:** `net_income_ttm / market_cap`
+- **Inputs:** netinc, shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `ebit_to_ev` — EBIT / Enterprise Value
+
+- **Source:** Gray & Vogel (2012), 'Analyzing Valuation Measures'
+- **Hypothesis:** EBIT/EV is the best-performing single value metric because it is capital-structure neutral.
+- **Formula:** `operating_income_ttm / (market_cap + total_debt - cash)`
+- **Inputs:** opinc, debt_lt, debt_current, cash, shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `fcf_yield` — Free Cash Flow Yield
+
+- **Source:** Hou, Xue & Zhang (2015); practitioner standard
+- **Hypothesis:** Cash generation net of maintenance investment is the cleanest value signal.
+- **Formula:** `(cfo_ttm - capex_ttm) / market_cap`
+- **Inputs:** cfo, capex, shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `rnd_to_mcap` — R&D to Market Cap
+
+- **Source:** Chan, Lakonishok & Sougiannis (2001)
+- **Hypothesis:** R&D intensity is undervalued because R&D is expensed rather than capitalized, so the book value understates assets.
+- **Formula:** `rnd_ttm / market_cap`
+- **Inputs:** rnd, shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+- **Notes:** Missing for most financials and many non-tech firms by construction.
+
+#### `sales_yield` — Sales Yield
+
+- **Source:** Barbee, Mukherji & Raines (1996)
+- **Hypothesis:** Price-to-sales predicts returns and is defined for loss-making firms where earnings yield is not.
+- **Formula:** `revenue_ttm / market_cap`
+- **Inputs:** revenue, shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+### Quality
+
+#### `altman_z` — Altman Z-Score
+
+- **Source:** Altman (1968)
+- **Hypothesis:** Low bankruptcy risk predicts higher returns; the distress premium is negative in the data (Campbell, Hilscher & Szilagyi 2008), so safer firms outperform.
+- **Formula:** `1.2 WC/TA + 1.4 RE/TA + 3.3 EBIT/TA + 0.6 MVE/TL + 1.0 S/TA`
+- **Inputs:** assets_current, liabilities_current, assets, opinc, liabilities, revenue, shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+- **Notes:** Retained earnings is not reliably tagged in XBRL across filers, so that term is dropped and the remaining weights are kept as published rather than refitted.
+
+#### `asset_turnover` — Asset Turnover
+
+- **Source:** Soliman (2008), DuPont decomposition
+- **Hypothesis:** The asset-turnover component of ROA is more persistent, and more informative about the future, than the margin component.
+- **Formula:** `revenue_ttm / assets`
+- **Inputs:** revenue, assets
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `cash_to_assets` — Cash Holdings
+
+- **Source:** Palazzo (2012)
+- **Hypothesis:** Cash-rich firms are riskier (their value is in growth options) and earn higher returns.
+- **Formula:** `cash / assets`
+- **Inputs:** cash, assets
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `current_ratio` — Current Ratio
+
+- **Source:** Piotroski (2000), F-score liquidity component
+- **Hypothesis:** Short-term solvency reduces distress risk.
+- **Formula:** `current_assets / current_liabilities`
+- **Inputs:** assets_current, liabilities_current
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `earnings_vol` — Earnings Volatility
+
+- **Source:** Dichev & Tang (2009)
+- **Hypothesis:** Volatile earnings are less predictable and signal lower quality, predicting lower returns.
+- **Formula:** `std of 8 quarterly EPS / mean |EPS|`
+- **Inputs:** eps_diluted
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `leverage` — Book Leverage
+
+- **Source:** Bhandari (1988)
+- **Hypothesis:** Leverage raises equity risk and hence expected return, though it also proxies for distress.
+- **Formula:** `(long_term_debt + current_debt) / assets`
+- **Inputs:** debt_lt, debt_current, assets
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `piotroski_f` — Piotroski F-Score
+
+- **Source:** Piotroski (2000)
+- **Hypothesis:** A nine-point checklist of profitability, leverage and efficiency signals separates improving firms from deteriorating ones, especially among value stocks.
+- **Formula:** `sum of 9 binary accounting signals`
+- **Inputs:** netinc, cfo, assets, debt_lt, assets_current, liabilities_current, shares_outstanding, revenue, cogs
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+- **Notes:** Components requiring data we lack are omitted and the score is rescaled by the number actually computed, so partial coverage does not masquerade as a low score.
+
+#### `sbc_to_revenue` — Stock Comp Intensity ⭐ *novel*
+
+- **Source:** Novel; motivated by the earnings-quality literature
+- **Hypothesis:** Heavy stock-based compensation dilutes shareholders and flatters GAAP cash flow, so high SBC intensity should predict lower returns.
+- **Formula:** `sbc_ttm / revenue_ttm`
+- **Inputs:** sbc, revenue
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+### Profitability
+
+#### `cfroa` — Cash Flow Return on Assets
+
+- **Source:** Sloan (1996); Piotroski (2000)
+- **Hypothesis:** Cash-based profitability is more persistent than accrual-based profitability.
+- **Formula:** `cfo_ttm / assets`
+- **Inputs:** cfo, assets
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `gross_margin` — Gross Margin
+
+- **Source:** Novy-Marx (2013)
+- **Hypothesis:** Pricing power shows up as a high and stable gross margin.
+- **Formula:** `(revenue - cogs) / revenue`
+- **Inputs:** revenue, cogs
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `gross_profitability` — Gross Profitability
+
+- **Source:** Novy-Marx (2013), 'The Other Side of Value'
+- **Hypothesis:** Gross profit to assets is the cleanest accounting measure of economic profitability and predicts returns as strongly as book-to-market.
+- **Formula:** `(revenue_ttm - cogs_ttm) / assets`
+- **Inputs:** revenue, cogs, assets
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `operating_margin` — Operating Margin
+
+- **Source:** Soliman (2008), DuPont analysis
+- **Hypothesis:** Operating efficiency predicts future profitability and therefore returns.
+- **Formula:** `operating_income_ttm / revenue_ttm`
+- **Inputs:** opinc, revenue
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `operating_profitability` — Operating Profitability
+
+- **Source:** Fama & French (2015), five-factor model (RMW)
+- **Hypothesis:** Robust-minus-weak profitability is a priced factor.
+- **Formula:** `(revenue - cogs - sgna - interest_expense) / book_equity`
+- **Inputs:** revenue, cogs, sgna, interest_exp, equity
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `roa` — Return on Assets
+
+- **Source:** Balakrishnan, Bartov & Faurel (2010)
+- **Hypothesis:** Asset profitability predicts returns and is comparable across capital structures.
+- **Formula:** `net_income_ttm / assets`
+- **Inputs:** netinc, assets
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `roe` — Return on Equity
+
+- **Source:** Haugen & Baker (1996); Hou, Xue & Zhang (2015) q-factor ROE
+- **Hypothesis:** Profitable firms earn higher subsequent returns.
+- **Formula:** `net_income_ttm / stockholders_equity`
+- **Inputs:** netinc, equity
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+### Investment
+
+#### `asset_growth` — Asset Growth
+
+- **Source:** Cooper, Gulen & Schill (2008)
+- **Hypothesis:** Firms that expand their asset base aggressively subsequently underperform -- the strongest single investment anomaly.
+- **Formula:** `assets / assets_4q_ago - 1`
+- **Inputs:** assets
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `capex_intensity` — Capex Intensity
+
+- **Source:** Titman, Wei & Xie (2004)
+- **Hypothesis:** Capital-expenditure-heavy firms underperform, consistent with empire building.
+- **Formula:** `capex_ttm / assets`
+- **Inputs:** capex, assets
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `noa_growth` — Net Operating Asset Growth
+
+- **Source:** Hirshleifer, Hou, Teoh & Zhang (2004)
+- **Hypothesis:** Cumulative accounting profitability outstripping cash profitability signals unsustainable growth.
+- **Formula:** `change in (assets - cash - total_debt) scaled by lagged assets`
+- **Inputs:** assets, cash, debt_lt, debt_current
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+### Size
+
+#### `size_log_mcap` — Size (log market cap)
+
+- **Source:** Banz (1981); Fama & French (1992)
+- **Hypothesis:** Small firms earn higher returns. Within the S&P 500 the effect should be weak, since the whole universe is large-cap.
+- **Formula:** `log(market_cap)`
+- **Inputs:** shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+### Volatility
+
+#### `beta_252` — CAPM Beta (12m)
+
+- **Source:** Frazzini & Pedersen (2014), 'Betting Against Beta'
+- **Hypothesis:** High-beta stocks are bid up by leverage-constrained investors and earn lower risk-adjusted returns.
+- **Formula:** `cov(r_i, r_m) / var(r_m) over 252 days`
+- **Inputs:** adj_close, mkt_rf, rf
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `beta_downside` — Downside Beta
+
+- **Source:** Ang, Chen & Xing (2006)
+- **Hypothesis:** Beta measured only on down-market days is the risk investors actually care about and carries a premium.
+- **Formula:** `cov(r_i, r_m | r_m < 0) / var(r_m | r_m < 0) over 252 days`
+- **Inputs:** adj_close, mkt_rf
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `coskewness` — Coskewness
+
+- **Source:** Harvey & Siddique (2000)
+- **Hypothesis:** Stocks that co-move with market volatility (negative coskewness) require higher returns.
+- **Formula:** `E[e_i e_m^2] / (sd(e_i) var(e_m)) over 252 days`
+- **Inputs:** adj_close, mkt_rf
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `downside_vol_252` — Downside Semi-Deviation (12m)
+
+- **Source:** Ang, Chen & Xing (2006), 'Downside Risk'
+- **Hypothesis:** Investors demand compensation for downside risk specifically, not total variance.
+- **Formula:** `std of negative daily returns over 252 days, annualized`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `ivol_capm_21` — Idiosyncratic Volatility (1m, CAPM)
+
+- **Source:** Ang, Hodrick, Xing & Zhang (2006)
+- **Hypothesis:** High idiosyncratic volatility predicts LOW future returns -- the 'idiosyncratic volatility puzzle'.
+- **Formula:** `sqrt(var(r_i) - beta^2 var(r_m)) over 21 days, annualized`
+- **Inputs:** adj_close, mkt_rf, rf
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `ivol_capm_252` — Idiosyncratic Volatility (12m, CAPM)
+
+- **Source:** Ang, Hodrick, Xing & Zhang (2006)
+- **Hypothesis:** Longer-window version of the same effect, less noisy.
+- **Formula:** `sqrt(var(r_i) - beta^2 var(r_m)) over 252 days, annualized`
+- **Inputs:** adj_close, mkt_rf, rf
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `kurt_252` — Realized Kurtosis (12m)
+
+- **Source:** Amaya, Christoffersen, Jacobs & Vasquez (2015)
+- **Hypothesis:** Tail-heavy return distributions carry a risk premium; sign is ambiguous in the literature, so left agnostic.
+- **Formula:** `kurtosis(r) over 252 days`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +0
+
+#### `max_ret_1m` — MAX (highest daily return, 1m)
+
+- **Source:** Bali, Cakici & Whitelaw (2011), 'Maxing Out'
+- **Hypothesis:** Investors overpay for lottery-like stocks, so the largest recent daily gain predicts low future returns.
+- **Formula:** `max(r) over 21 days`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `min_ret_1m` — MIN (lowest daily return, 1m)
+
+- **Source:** Bali, Cakici & Whitelaw (2011)
+- **Hypothesis:** The downside counterpart of MAX; included to separate lottery demand from plain volatility.
+- **Formula:** `min(r) over 21 days`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `semivar_ratio` — Semivariance Ratio
+
+- **Source:** Barndorff-Nielsen, Kinnebrock & Shephard (2010)
+- **Hypothesis:** The split of variance into upside and downside components carries information beyond total variance; a downside-heavy mix signals deteriorating prospects.
+- **Formula:** `downside semivariance / total variance over 252 days`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `skew_252` — Realized Skewness (12m)
+
+- **Source:** Boyer, Mitton & Vorkink (2010)
+- **Hypothesis:** Expected idiosyncratic skewness is priced: positively skewed stocks are overpriced and underperform.
+- **Formula:** `skew(r) over 252 days`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `var_ratio_lo_mac` — Variance Ratio (Lo-MacKinlay)
+
+- **Source:** Lo & MacKinlay (1988)
+- **Hypothesis:** Deviation of the 5-day-to-1-day variance ratio from 1 measures mean reversion (<1) or trending (>1) in prices.
+- **Formula:** `var(5d returns) / (5 * var(1d returns)) over 252 days`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +0
+
+#### `vol_21` — Total Volatility (1m)
+
+- **Source:** Ang et al. (2006); Blitz & van Vliet (2007)
+- **Hypothesis:** The low-volatility anomaly: realized volatility is negatively related to subsequent risk-adjusted return.
+- **Formula:** `std(r) over 21 days, annualized`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `vol_252` — Total Volatility (12m)
+
+- **Source:** Blitz & van Vliet (2007)
+- **Hypothesis:** Low-volatility anomaly at an annual measurement window.
+- **Formula:** `std(r) over 252 days, annualized`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `vol_of_vol` — Volatility of Volatility
+
+- **Source:** Baltussen, van Bekkum & van der Grient (2018), 'Unknown Unknowns: Uncertainty About Risk'
+- **Hypothesis:** Uncertainty about a stock's own risk level is priced negatively, beyond the level of risk itself.
+- **Formula:** `std over 252d of the 21d rolling volatility`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `vol_trend` — Volatility Trend (1m vs 12m) ⭐ *novel*
+
+- **Source:** Novel composite of Ang et al. (2006) and Moreira & Muir (2017)
+- **Hypothesis:** Volatility rising relative to its own long-run level marks deteriorating conditions for that name specifically.
+- **Formula:** `vol_21 / vol_252`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+### Liquidity
+
+#### `amihud_illiq` — Amihud Illiquidity
+
+- **Source:** Amihud (2002)
+- **Hypothesis:** Illiquid stocks earn an illiquidity premium; daily price impact per dollar traded proxies for it.
+- **Formula:** `mean(|r| / dollar_volume) over 252 days, scaled 1e6`
+- **Inputs:** adj_close, dollar_volume
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `dollar_vol_21` — Dollar Volume (1m)
+
+- **Source:** Brennan, Chordia & Subrahmanyam (1998)
+- **Hypothesis:** Dollar volume proxies for both size and liquidity; larger, more liquid names earn lower returns.
+- **Formula:** `median dollar volume over 21 days (log)`
+- **Inputs:** dollar_volume
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `hl_spread_cs` — High-Low Spread Estimator
+
+- **Source:** Corwin & Schultz (2012)
+- **Hypothesis:** The bid-ask spread can be recovered from daily high-low ranges; wider spreads demand higher returns.
+- **Formula:** `Corwin-Schultz two-day high-low spread estimator, 252d mean`
+- **Inputs:** high, low
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+- **Notes:** Negative estimates are set to zero, per the paper's recommendation.
+
+#### `illiq_trend` — Illiquidity Trend ⭐ *novel*
+
+- **Source:** Novel; extends Amihud (2002) to its own time trend
+- **Hypothesis:** Deteriorating liquidity for a specific name, relative to its own history, signals distress before it appears in prices.
+- **Formula:** `Amihud 21d / Amihud 252d`
+- **Inputs:** adj_close, dollar_volume
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `turnover_21` — Share Turnover (1m)
+
+- **Source:** Datar, Naik & Radcliffe (1998)
+- **Hypothesis:** High turnover indicates liquidity and disagreement, and predicts lower subsequent returns.
+- **Formula:** `mean(volume) over 21d / shares outstanding`
+- **Inputs:** volume, shares_outstanding
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `zero_ret_days` — Zero-Return Day Frequency
+
+- **Source:** Lesmond, Ogden & Trzcinka (1999)
+- **Hypothesis:** Days with no price change indicate high transaction costs; a cost proxy that should carry a premium.
+- **Formula:** `share of days with |r| < 1e-6 over 252 days`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+### Volume
+
+#### `volume_trend` — Abnormal Volume (1m vs 12m)
+
+- **Source:** Gervais, Kaniel & Mingelgrin (2001), 'The High-Volume Return Premium'
+- **Hypothesis:** Stocks experiencing unusually high volume subsequently outperform, through increased visibility.
+- **Formula:** `mean volume 21d / mean volume 252d`
+- **Inputs:** volume
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `volume_vol` — Volume Volatility
+
+- **Source:** Chordia, Subrahmanyam & Anshuman (2001)
+- **Hypothesis:** Variability of trading activity is negatively related to expected returns.
+- **Formula:** `std(volume)/mean(volume) over 252 days`
+- **Inputs:** volume
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+### Accruals
+
+#### `accruals` — Accruals (cash-flow method)
+
+- **Source:** Sloan (1996)
+- **Hypothesis:** Earnings driven by accruals rather than cash flow are less persistent; investors fixate on earnings and are subsequently disappointed.
+- **Formula:** `(net_income_ttm - cfo_ttm) / assets`
+- **Inputs:** netinc, cfo, assets
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+### Issuance
+
+#### `buyback_yield` — Buyback Yield
+
+- **Source:** Ikenberry, Lakonishok & Vermaelen (1995)
+- **Hypothesis:** Repurchasing firms outperform for years after the announcement.
+- **Formula:** `repurchases_ttm / market_cap`
+- **Inputs:** buyback, shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `net_share_issuance` — Net Share Issuance
+
+- **Source:** Pontiff & Woodgate (2008); Daniel & Titman (2006)
+- **Hypothesis:** Firms issuing shares underperform and firms repurchasing outperform; management times the market.
+- **Formula:** `log(shares_outstanding / shares_outstanding_4q_ago)`
+- **Inputs:** shares_outstanding
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `shareholder_yield` — Total Shareholder Yield
+
+- **Source:** Boudoukh, Michaely, Richardson & Roberts (2007)
+- **Hypothesis:** Dividends plus buybacks together measure total payout better than dividends alone.
+- **Formula:** `(dividends_ttm + buyback_ttm) / market_cap`
+- **Inputs:** dividends, buyback, shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+### Earnings
+
+#### `earnings_growth_yoy` — Earnings Growth (YoY, TTM)
+
+- **Source:** Hou, Xue & Zhang (2015)
+- **Hypothesis:** Improving profitability predicts returns beyond the level of profitability.
+- **Formula:** `netinc_ttm / netinc_ttm_4q_ago - 1, sign-safe`
+- **Inputs:** netinc
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `margin_change` — Gross Margin Change (YoY)
+
+- **Source:** Piotroski (2000), F-score component
+- **Hypothesis:** Improving margins signal strengthening competitive position.
+- **Formula:** `gross_margin_now - gross_margin_4q_ago`
+- **Inputs:** revenue, cogs
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `revenue_growth_yoy` — Revenue Growth (YoY, TTM)
+
+- **Source:** Lakonishok, Shleifer & Vishny (1994)
+- **Hypothesis:** Sales growth is extrapolated too far by investors, so high past growth predicts LOW returns.
+- **Formula:** `revenue_ttm / revenue_ttm_4q_ago - 1`
+- **Inputs:** revenue
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `sue` — Standardized Unexpected Earnings
+
+- **Source:** Foster, Olsen & Shevlin (1984); Bernard & Thomas (1989)
+- **Hypothesis:** Post-earnings-announcement drift: positive earnings surprises are followed by continued outperformance because investors underreact to the autocorrelation in earnings.
+- **Formula:** `(EPS_q - EPS_{q-4}) / std(EPS_q - EPS_{q-4} over 8 quarters)`
+- **Inputs:** eps_diluted
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+- **Notes:** Seasonal random walk benchmark. No analyst estimates are available free, so this is the expectation model used -- it is the original one from the PEAD literature.
+
+### Seasonality
+
+#### `seasonality_same_month` — Same-Calendar-Month Seasonality
+
+- **Source:** Heston & Sadka (2008)
+- **Hypothesis:** A stock's historical return in the same calendar month predicts its return this year in that month -- a persistent cross-sectional seasonal effect.
+- **Formula:** `mean return in the same calendar month over the prior 5 years`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+- **Notes:** Computed on the monthly rebalance grid, excluding the current month.
+
+### Technical
+
+#### `bollinger_pos` — Bollinger Band Position
+
+- **Source:** Bollinger (2001); mean-reversion literature
+- **Hypothesis:** Position within the volatility band identifies stretched prices that revert.
+- **Formula:** `(P - SMA20) / (2 * std20)`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `dist_sma_200` — Distance from 200-day SMA
+
+- **Source:** Brock, Lakonishok & LeBaron (1992)
+- **Hypothesis:** Trading above the long moving average marks an uptrend that persists.
+- **Formula:** `P[t] / SMA200 - 1`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `macd_norm` — MACD (normalized)
+
+- **Source:** Appel (1979); evaluated in Neely et al. (2014)
+- **Hypothesis:** Convergence/divergence of fast and slow averages captures trend acceleration.
+- **Formula:** `(EMA12 - EMA26) / P`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `rsi_14` — RSI (14)
+
+- **Source:** Wilder (1978); tested in Lo, Mamaysky & Wang (2000)
+- **Hypothesis:** Overbought conditions mean-revert at the monthly horizon.
+- **Formula:** `100 - 100/(1 + avg_gain/avg_loss) over 14 days`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
