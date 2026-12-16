@@ -8,29 +8,29 @@ everything tried is used to deflate the headline numbers.
 
 ## 1. Headline result
 
-A LightGBM model on a **reduced feature set (16 inputs)**, trained walk-forward
-with purge and embargo, out-of-sample **2016-02 to 2026-10 (129 months,
-11 folds)**:
+> **A note on what changed.** An earlier version of this document reported a
+> net Sharpe of 1.04 driven by value and payout features. That result was
+> contaminated by a **split-adjustment look-ahead bug** (Section 2). Every
+> market-cap-scaled feature was affected. The numbers below are post-fix. The
+> bug was found late, by accident, while validating an unrelated dataset.
+
+LightGBM on the features that passed significance screening, trained
+walk-forward with purge and embargo, out-of-sample **2016-02 to 2026-10
+(129 months, 11 folds)**:
 
 | Metric | Value |
 |---|---|
-| Rank IC | **+0.0313** (IR 0.98, Newey–West t **3.81**, hit rate ~63%) |
-| Quintile long–short Sharpe | 1.034 gross / **1.016 net** |
-| Turnover | 0.49×/month |
-| Max drawdown | −10.9% |
-| **Deflated Sharpe** (332 trials) | **0.664** |
-| FF5 + momentum alpha (nearest variant) | **+7.21%/yr**, t = 3.60, p = 0.0003, R² = 0.413 |
-| Sector-neutral net Sharpe (nearest variant) | 0.97 |
+| Rank IC | **+0.0214** (IR 1.05, Newey–West t **3.89**, hit rate 63.6%) |
+| Quintile long–short Sharpe | 1.011 gross / **0.969 net** |
+| Annualized return | +5.16% gross / **+4.95% net** |
+| Turnover | 0.69×/month |
+| Max drawdown | **−5.9%** |
+| **Deflated Sharpe** (332 trials) | **0.597** |
+| FF5 + momentum alpha | **+4.59%/yr**, t = 3.04, p = 0.0024, R² = 0.083 |
+| Sector-neutral net Sharpe | 0.764 |
 
-Model: `L4_lgbm_kept:smooth` — LightGBM on the features that passed
-significance screening, with predictions EWMA-smoothed (α = 0.5) to cut
-turnover. Three near-identical variants (`L5_lgbm_clusters`,
-`L8_lgbm_clusters_recency`, and a rank-ensemble of all three) land within
-0.04 Sharpe of it.
-
-Core features: `fcf_yield`, `sales_yield`, `buyback_yield`, `rnd_to_mcap`,
-`operating_profitability`, `ind_adj_profitability`, `piotroski_f`,
-`net_share_issuance`, `turnover_21`, `size_log_mcap`.
+Model: `L4_lgbm_kept:smooth` — LightGBM on the screened feature set, with
+predictions EWMA-smoothed (α = 0.5) to cut turnover.
 
 ### The most important caveat in this document
 
@@ -40,29 +40,108 @@ long-short returns:
 
 | Comparison | Difference | t | p | Verdict |
 |---|---|---|---|---|
-| best vs. `L5_lgbm_clusters` | +0.42%/yr | +0.43 | 0.665 | not distinguishable |
-| best vs. `L8_lgbm_clusters_recency` | +0.98%/yr | +0.68 | 0.496 | not distinguishable |
-| best vs. `L10_lgbm_kept_shallow` | +0.85%/yr | +1.19 | 0.233 | not distinguishable |
-| best vs. rank-ensemble | −0.18%/yr | −0.27 | 0.785 | not distinguishable |
-| **best vs. equal-weight composite** | **+2.06%/yr** | **+0.95** | **0.343** | **not distinguishable** |
+| best vs. `L10_lgbm_kept_shallow` | +0.32%/yr | +0.52 | 0.605 | not distinguishable |
+| best vs. rank-ensemble | +0.23%/yr | +0.31 | 0.756 | not distinguishable |
+| best vs. `L8_lgbm_clusters_recency` | +0.88%/yr | +0.74 | 0.457 | not distinguishable |
+| best vs. `L5_lgbm_clusters` | +0.93%/yr | +0.87 | 0.385 | not distinguishable |
+| **best vs. equal-weight composite** | **+1.44%/yr** | **+0.98** | **0.329** | **not distinguishable** |
 
-The standard error of an annualized Sharpe on 129 months is ≈ **0.30**. A
-headline gap of 1.016 vs 0.566 against the no-fit composite therefore sits
-*inside* one standard error of the difference. The learners' advantage is
-**suggestive — visible more reliably in IC t-statistics (3.81 vs 2.70) than in
-Sharpe — but not statistically established.** Anyone reading the Sharpe table
-and concluding "ML beat the baseline" is over-reading 11 years of monthly data.
+The standard error of an annualized Sharpe on 129 months is ≈ **0.30**, so a
+0.97-vs-0.54 headline gap against the no-fit composite sits *inside* one
+standard error of the difference. The learners' advantage is **suggestive —
+clearer in IC t-statistics (3.89 vs 2.90) than in Sharpe — but not statistically
+established.**
 
-**Honest framing.** An IC of 0.03 and a net Sharpe of ~1.0 in large-cap US
-equities is a credible result, not a remarkable one. It matches the published
-literature (Gu, Kelly & Xiu 2020 and successors) and is what a
-correctly-validated pipeline should produce. The deflated Sharpe of 0.66 means
-roughly a **1-in-3 chance this is a false positive** given the 332 trials run.
-It is not proof of an exploitable edge.
+**Honest framing.** An IC of 0.021 and a net Sharpe of ~0.97 in large-cap US
+equities is a credible result, not a remarkable one, and matches the published
+literature. The deflated Sharpe of 0.60 means roughly a **2-in-5 chance this is
+a false positive** given the 332 trials run. It is not proof of an exploitable
+edge.
 
 ---
 
-## 2. The finding that mattered most: effective sample size
+## 2. The split-adjustment look-ahead bug
+
+The most instructive error in this project, and worth recording in detail
+because it is invisible to every standard check.
+
+**The mechanism.** Yahoo back-adjusts both price and volume for splits onto
+*today's* basis. SEC share counts are *as-reported at the time*. Multiplying one
+by the other gives a market capitalization wrong by exactly the split factor
+applied **after** that date:
+
+| | Computed | Actual | Error |
+|---|---|---|---|
+| AAPL Jan-2011 | $11.2B | ~$310B | 28× (7:1 × 4:1) |
+| NVDA Jan-2015 | $0.3B | ~$11B | 40× (4:1 × 10:1) |
+| MSFT Jan-2011 | $233B | ~$240B | correct (never split) |
+| JNJ Jan-2011 | $164B | ~$165B | correct (never split) |
+
+**Why it is look-ahead and not merely a units error.** The error is zero for
+firms that never split and large for firms that did — and *whether a firm splits
+after date t is future information*. Firms split after large price appreciation.
+So the bug systematically understated the market cap of **future winners**,
+inflating their earnings and cash-flow yields, and making future winners look
+cheap. Every market-cap-scaled value feature was contaminated with future
+returns.
+
+**What it did to the results.** Exactly the features that had been reported as
+winners:
+
+| Feature | Before (buggy) | After fix | Market-cap scaled? |
+|---|---|---|---|
+| `fcf_yield` | t = 3.54 | **1.65** ✗ | yes |
+| `rnd_to_mcap` | t = 3.45 | **1.84** ✗ | yes |
+| `sales_yield` | t = 3.12 | collapsed | yes |
+| `earnings_yield` | t = 3.04 | collapsed | yes |
+| `shareholder_yield` | t = 2.95 | **1.77** ✗ | yes |
+| `buyback_yield` | t = 3.02 | **2.12** (marginal) | yes |
+| `size_log_mcap` | t = −2.36 | collapsed | yes |
+| `operating_profitability` | t = 3.08 | **3.08** ✓ | **no** |
+| `ind_adj_profitability` | t = 3.19 | **3.19** ✓ | **no** |
+| `net_share_issuance` | t = −2.78 | **−2.78** ✓ | **no** |
+| `piotroski_f` | t = 2.12 | **2.12** ✓ | **no** |
+
+Every contaminated feature touches market cap. Every unaffected one is pure
+accounting. The headline conclusion changed from *"value and payout dominate"*
+to *"profitability and share issuance survive"*.
+
+**What it did to the model.** Less than expected, and in an informative
+direction:
+
+| | Before fix | After fix |
+|---|---|---|
+| IC | 0.031 | 0.021 |
+| IC-IR | 0.98 | **1.05** |
+| t-NW | 3.81 | **3.89** |
+| Net Sharpe | 1.016 | 0.969 |
+| Max drawdown | −10.9% | **−5.9%** |
+| FF5+MOM alpha | +7.21%/yr | +4.59%/yr |
+| Momentum loading | −0.226 (t = −4.35) | −0.012 (t = −0.29) |
+
+Lower IC — the bug was adding spurious predictive power — but *more consistent*
+period to period and with roughly half the drawdown. The large negative momentum
+loading disappeared, which is itself diagnostic: the contaminated model was
+implicitly trading on future price appreciation.
+
+**Why the audits missed it.** The leakage gate checked filing dates, label
+alignment, membership and duplicates — all unit-*agnostic*. It never asked
+whether two correctly-dated quantities were on the same *basis*. The bug
+surfaced only because an unrelated insider-trading dataset reported AAPL at
+$339/share where the panel said $12, and that discrepancy was traced back.
+
+Two checks now guard it (`audit_market_cap`): market cap must be within 15% of
+six externally known public values, and the index median must stay in a
+plausible $5–200B range. Both are now part of the 13-check gate.
+
+**The transferable lesson:** a leakage audit that validates *dates* is not
+sufficient. Any computation that multiplies or divides quantities from two
+different sources needs a check that they share a basis, pinned to an external
+reference value.
+
+---
+
+## 3. The finding that mattered most: effective sample size
 
 The first modeling pass produced a result worth stating plainly: **no machine
 learning model beat a zero-fit equal-weight composite of pre-registered
@@ -97,7 +176,7 @@ enough that Optuna overfits it.
 
 ---
 
-## 3. Feature results
+## 4. Feature results
 
 All 97 features × 3 horizons = **291 tests**, every one recorded in
 `FEATURE_REGISTRY.md`.
@@ -108,10 +187,28 @@ value/yield complex (`fcf_yield`, `cashflow_yield`, `earnings_yield`,
 `ebit_to_ev`, `sales_yield`) collapses into one. Reported as 8 discoveries,
 not 13.
 
-### What replicated
-Value and payout dominate: free-cash-flow yield (t = 3.54), R&D-to-market
-(3.45), sales yield (3.12), operating profitability (3.08), earnings yield
-(3.04), buyback yield (3.02), net share issuance (−2.78).
+### What replicated (post-fix)
+Only **5 of 97** features survive at the 21-day horizon, and they are
+accounting-based rather than market-cap-scaled:
+
+| Feature | IC | t-NW | Net Sharpe |
+|---|---|---|---|
+| `ind_adj_profitability` | 0.014 | **3.19** | 0.67 |
+| `operating_profitability` | 0.015 | **3.08** | 0.59 |
+| `net_share_issuance` | −0.020 | **−2.78** | 0.36 |
+| `piotroski_f` | 0.010 | 2.12 | −0.01 |
+| `buyback_yield` | 0.017 | 2.12 | 0.43 |
+
+Profitability (Novy-Marx 2013; Fama–French 2015 RMW) and share issuance
+(Pontiff & Woodgate 2008) are the robust survivors. Both are computed purely
+from financial statements and share counts, so neither could be touched by the
+split bug.
+
+**Value, as measured here, does not survive.** Once market cap is computed
+correctly, `fcf_yield` (1.65), `earnings_yield`, `sales_yield`,
+`cashflow_yield` and `ebit_to_ev` all fall below significance. This is a
+statement about *this universe and sample* — post-2011 US large caps, where the
+value premium was historically weak — not a refutation of the value literature.
 
 ### What did NOT replicate
 - **Momentum.** `mom_12_1` and `mom_6_1` are flat to negative. Consistent with
@@ -122,13 +219,15 @@ Value and payout dominate: free-cash-flow yield (t = 3.54), R&D-to-market
   `seasonality_same_month` all turn over ≈ 3.1×/month — full reconstitution of
   both legs — and costs erase them. `piotroski_f` goes from Sharpe 0.016 gross
   to **−0.011 net**.
-- **Turnover sign flip.** `turnover_21` has a significant IC (t = 2.31) with the
-  sign OPPOSITE to Datar, Naik & Radcliffe (1998). High turnover predicted
-  *higher* returns here.
+- **Turnover.** `turnover_21` appeared significant with the sign OPPOSITE to
+  Datar, Naik & Radcliffe (1998) before the split fix — unsurprising in
+  hindsight, since share turnover divides split-adjusted volume by as-reported
+  share counts and carried the same contamination. It is not significant
+  post-fix.
 
 ---
 
-## 4. Discovery features: a clean negative result
+## 5. Discovery features: a clean negative result
 
 16 novel features were built across four groups: filing behaviour (a byte-size
 proxy for Cohen, Malloy & Nguyen's *Lazy Prices*, plus filing delay), earnings
@@ -165,7 +264,7 @@ the regime term is **centered** so its sign can flip; here that uses an expandin
 
 ---
 
-## 4b. Industry-relative features: a clean decomposition test
+## 6. Industry-relative features: a clean decomposition test
 
 Nine industry features were added to test whether effects sit at the stock level
 or the industry level. The expected signs were pre-registered as usual.
@@ -175,17 +274,18 @@ or the industry level. The expected signs were pre-registered as usual.
 | Unadjusted | t | Industry-adjusted | t |
 |---|---|---|---|
 | `operating_profitability` | +3.08 | `ind_adj_profitability` | **+3.19** |
-| `fcf_yield` | +3.54 | `ind_adj_fcf_yield` | +3.04 |
-| `book_to_market` | +1.00 | `ind_adj_book_to_market` | +1.29 |
 | `mom_12_1` | −0.26 | `rel_to_industry_mom` | −0.29 |
 | `ivol_capm_252` | −0.16 | `ind_adj_ivol` | −0.34 |
 
+(The `fcf_yield` / `ind_adj_fcf_yield` comparison reported here previously was
+based on pre-fix numbers; both fall below significance once market cap is
+computed correctly — see Section 2.)
+
 Two conclusions:
 
-1. **FCF yield is genuine stock selection, not a sector tilt.** It survives
-   industry adjustment (t = 3.04), so its power does not come from being long
-   cheap sectors. Profitability is marginally *stronger* within industry, as
-   Asness, Porter & Stevens (2000) predict.
+1. **Profitability is marginally stronger within industry** (3.19 vs 3.08), as
+   Asness, Porter & Stevens (2000) predict, and it is the single most robust
+   feature in the project.
 
 2. **Momentum is dead at every level of aggregation.** Industry momentum itself
    is t = 0.51 and industry-relative stock momentum is t = −0.29. Moskowitz &
@@ -200,7 +300,7 @@ is what the effective-sample-size argument predicts.
 
 ---
 
-## 5. Volatility is forecastable; returns are barely
+## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same
 models — the only difference is the target.
@@ -226,7 +326,7 @@ selection, not in direction.
 
 ---
 
-## 6. The variance risk premium is real but cannot be timed
+## 8. The variance risk premium is real but cannot be timed
 
 Using VIX² as the 30-day variance-swap strike against subsequent realized S&P
 variance, 2000–2026 (6,760 days):
@@ -253,7 +353,7 @@ an uninsurable tail, and the tail is not forecastable from these inputs.
 
 ---
 
-## 7. Options: what the equity signal is worth
+## 9. Options: what the equity signal is worth
 
 **This is not an option backtest.** No historical per-stock option prices exist
 in this project, so entry IV is *modelled* as `forecast_RV × (1 + markup)` with
@@ -286,73 +386,74 @@ dispersed and generally higher than the index's.
 
 ---
 
-## 7b. Extended robustness: does it survive things that should not matter?
+## 10. Extended robustness: does it survive things that should not matter?
 
 ### Horizon (features re-screened independently at each horizon)
 
 | Horizon | Features | IC | IC-IR | t-NW | Sharpe | **Net** | Turnover |
 |---|---|---|---|---|---|---|---|
-| 1 day | 21 | 0.033 | 0.56 | 1.84 | 0.42 | 0.27 | 2.07 |
-| 5 days | 17 | 0.025 | 0.56 | 1.96 | 0.48 | 0.42 | 1.37 |
-| **21 days** | 18 | 0.031 | **0.98** | **3.98** | 0.93 | **1.02** | 0.49 |
+| 1 day | 18 | 0.037 | 0.62 | 1.97 | 0.50 | 0.35 | 2.10 |
+| 5 days | 13 | 0.028 | 0.62 | 2.17 | 0.55 | 0.49 | 1.42 |
+| 5 days (smoothed) | 13 | 0.031 | 0.69 | 2.43 | 0.63 | 0.60 | 0.71 |
+| **21 days (smoothed)** | 6 | 0.021 | **1.05** | **3.89** | 1.01 | **0.97** | 0.69 |
 
-The signal is **present at every horizon** at a consistent magnitude (IC
-0.025–0.033) — so the 21-day result is not a horizon that was implicitly
-selected. What differs is survivability: at 1 and 5 days the IC is just as
-large but far noisier period-to-period (IC-IR 0.56 vs 0.98), and turnover of
-1.4–2.1×/month destroys the net return. **The 21-day horizon wins on cost, not
-on signal.**
+The signal is **present at every horizon** — IC is actually *largest* at 1 day
+(0.037) — so the 21-day result is not a horizon that was implicitly selected.
+What differs is consistency and cost: short-horizon IC is far noisier
+period-to-period (IC-IR 0.62 vs 1.05) and turnover of 1.4–2.1×/month erodes the
+net return. **The 21-day horizon wins on consistency and cost, not on raw
+signal.**
 
 ### Portfolio construction
 
 | Construction | Sharpe | **Net** | t-NW | Max DD | Turnover |
 |---|---|---|---|---|---|
-| Long–short terciles | 0.76 | 0.75 | 2.72 | −11.5% | 0.39 |
-| Long–short quintiles | 1.03 | 1.02 | 3.72 | −10.9% | 0.49 |
-| Long–short deciles | 1.05 | 1.03 | 4.12 | −14.8% | 0.62 |
-| Top tercile vs. universe | 0.91 | 0.89 | 3.39 | −5.2% | 0.19 |
-| **Top quintile vs. universe** | 1.36 | **1.35** | **5.17** | **−2.9%** | 0.25 |
-| Top decile vs. universe | 1.39 | 1.37 | 5.05 | −5.3% | 0.31 |
+| Long–short terciles | 0.71 | 0.67 | 2.53 | −5.3% | 0.55 |
+| **Long–short quintiles** | 1.01 | **0.97** | **3.89** | −5.9% | 0.69 |
+| Long–short deciles | 0.85 | 0.82 | 2.98 | −7.9% | 0.83 |
+| Top tercile vs. universe | 0.78 | 0.74 | 2.56 | −3.1% | 0.28 |
+| Top quintile vs. universe | 0.86 | 0.82 | 3.13 | −3.4% | 0.34 |
+| Top decile vs. universe | 0.93 | 0.90 | 2.98 | −3.9% | 0.41 |
 
-Robust across every cut — and it surfaces a practically important finding:
-**the edge is concentrated in the long leg.** A benchmark-relative long book
-(top quintile minus the equal-weighted universe) achieves a *higher* net Sharpe
-(1.35 vs 1.02) with half the turnover and a max drawdown of −2.9% versus −10.9%.
-It earns less in absolute terms (+6.0%/yr vs +8.9%) but far more per unit of
-risk. That matters because the short leg is where borrow costs, hard-to-borrow
-constraints and short squeezes live — none of which is modelled here.
+Robust across every cut (net Sharpe 0.67–0.97, all t > 2.5), with the quintile
+long–short the strongest. Drawdowns are shallow throughout (−3% to −8%).
 
-(This is an active-weight portfolio measured against the universe, not an
-unhedged long position; its volatility is tracking error, not market risk.)
+**A correction to an earlier claim.** The pre-fix version of this document
+reported that "the edge is concentrated in the long leg", with a long-only book
+reaching a *higher* Sharpe (1.35) than long–short (1.02). That was an artifact
+of the split bug: the contaminated features loaded on future winners, which
+concentrated the apparent edge on the long side. Post-fix the ordering reverses
+— long–short quintiles (0.97) beat the long-only construction (0.82) — so the
+signal is roughly symmetric between the legs. The practical caveat still stands
+that the short leg carries borrow costs and hard-to-borrow risk that are not
+modelled here.
 
 ### What the model actually uses (SHAP)
 
 | Feature | Share of attribution | SHAP direction | Univariate t |
 |---|---|---|---|
-| `shareholder_yield` | 12.9% | +0.85 | 2.95 |
-| `fcf_yield` | 12.5% | +0.91 | 3.54 |
-| `ind_adj_fcf_yield` | 9.8% | **−0.87** | 3.04 |
-| `rnd_to_mcap` | 7.4% | +0.76 | 3.45 |
-| `piotroski_f` | 7.3% | +0.42 | 2.12 |
-| `operating_profitability` | 6.9% | +0.70 | 3.08 |
-| `sales_yield` | 6.5% | +0.76 | 3.12 |
+| `operating_profitability` | 21.7% | +0.73 | 3.08 |
+| `piotroski_f` | 21.6% | +0.24 | 2.12 |
+| `buyback_yield` | 20.4% | +0.62 | 2.12 |
+| `ind_adj_profitability` | 18.0% | **−0.24** | 3.19 |
+| `net_share_issuance` | 12.9% | −0.58 | −2.78 |
+| `buyback_yield__isna` | 5.4% | −0.94 | — |
 
-The attribution matches the univariate feature table — the model is driven by
-payout and cash-flow yield, exactly the features that survived screening. No
-hidden driver, which is the main thing this check is for.
+Attribution matches the univariate feature table — the model is driven by
+profitability, accounting quality and share issuance, exactly the features that
+survived screening. No hidden driver, which is the point of this check.
 
-**One caution.** `ind_adj_fcf_yield` and `ebit_to_ev` carry SHAP directions
-OPPOSITE to their univariate signs (−0.87 and −0.62, both expected +1). This is
-a collinearity/suppressor effect: they are highly correlated with `fcf_yield`,
-so conditional on it the model is using their *difference*, not their level.
-SHAP directions should not be read as standalone economic signs when features
-are this correlated. The `__isna` indicators are also actively used
-(`rnd_to_mcap__isna`, direction −0.93), confirming that missingness is
-informative, as intended by design.
+**One caution.** `ind_adj_profitability` carries a SHAP direction opposite to
+its univariate sign (−0.24, expected +1). This is a collinearity/suppressor
+effect: it is nearly a duplicate of `operating_profitability`, so conditional on
+that feature the model uses their *difference*, not the level. SHAP directions
+should not be read as standalone economic signs when features are this
+correlated. The `__isna` indicators are actively used, confirming that
+missingness is informative by design.
 
 ---
 
-## 8. Limitations
+## 11. Limitations
 
 0. **Model selection is not statistically resolved.** See Section 1: no top
    model is distinguishable from another, or from the no-fit composite, on 129
@@ -373,7 +474,7 @@ informative, as intended by design.
 
 ---
 
-## 9. What I would do next
+## 12. What I would do next
 
 1. **Collect option chains daily** (`src/options/chain_logger.py` is written and
    working) — in 6–12 months a genuine per-stock IV study becomes possible. The

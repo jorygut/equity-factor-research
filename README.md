@@ -12,10 +12,11 @@ LightGBM on a reduced feature set, out-of-sample 2016-02 → 2026-10
 
 | | |
 |---|---|
-| Rank IC | +0.0313 (Newey–West t = 3.81) |
-| Long–short Sharpe | 1.03 gross / **1.02 net** |
-| Deflated Sharpe (332 trials) | 0.66 |
-| FF5 + momentum alpha | +7.21%/yr (t = 3.60) |
+| Rank IC | +0.0214 (Newey–West t = 3.89) |
+| Long–short Sharpe | 1.01 gross / **0.97 net** |
+| Max drawdown | −5.9% |
+| Deflated Sharpe (332 trials) | 0.60 |
+| FF5 + momentum alpha | +4.59%/yr (t = 3.04) |
 
 **Read `docs/FINDINGS.md` §1 before quoting any of this.** No top model is
 statistically distinguishable from the others — or from a zero-fit equal-weight
@@ -81,6 +82,11 @@ src/reporting/   append-only results store and doc generation
   **cannot be timed** (OOS correlation +0.009).
 - 0 of 16 self-designed discovery features worked; only 8 of 15 even had the
   correct pre-registered sign.
+- A **split-adjustment look-ahead bug** (`docs/FINDINGS.md` §2) invalidated the
+  project's first headline. Yahoo adjusts prices to today's split basis while
+  SEC share counts are as-reported, so every market-cap-scaled feature was
+  contaminated with future information. Post-fix, **profitability and share
+  issuance survive; value does not**.
 - Momentum does not replicate in this universe, at any level of aggregation.
 - The single largest source of error is the **survivorship gap**: 31% of
   ever-members have no free price history. That is what CRSP is sold for.

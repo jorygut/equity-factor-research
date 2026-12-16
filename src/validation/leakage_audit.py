@@ -167,9 +167,46 @@ def audit_prices() -> None:
           f"{extreme} returns >|100%| ({100*extreme/len(daily):.4f}%)", severity="warn")
 
 
+def audit_market_cap() -> None:
+    """Market cap must be on a consistent share basis, checked against reality.
+
+    Yahoo adjusts prices to today's split basis; SEC share counts are
+    as-reported. Mixing them understates the market cap of any firm that split
+    LATER -- future information, since firms split after appreciating. This
+    check pins the computation to externally known values so the bug cannot
+    silently return.
+    """
+    from src.features.engine import FeatureContext
+    ctx = FeatureContext.build()
+    mc = ctx.market_cap
+
+    # (ticker, date, approximate actual market cap in $bn) from public record.
+    known = [("AAPL", "2011-01-31", 310), ("AAPL", "2020-01-31", 1400),
+             ("NVDA", "2015-01-30", 11), ("NVDA", "2024-01-31", 1500),
+             ("MSFT", "2011-01-31", 240), ("JNJ", "2011-01-31", 165)]
+    worst, checked = 0.0, 0
+    for t, d, truth in known:
+        try:
+            v = float(mc.loc[(pd.Timestamp(d), t)]) / 1e9
+        except KeyError:
+            continue
+        checked += 1
+        worst = max(worst, abs(v / truth - 1))
+    check("market cap: within 15% of known public values", worst < 0.15,
+          f"worst deviation {worst:.1%} across {checked} reference points")
+
+    # Cross-sectional median should look like a large-cap index, not a microcap one.
+    med = (mc.dropna().groupby(level="date").median() / 1e9)
+    recent = med[med.index >= "2015-01-01"]
+    ok = bool(recent.between(5, 200).mean() > 0.95) if len(recent) else False
+    check("market cap: index median in a plausible range", ok,
+          f"median ${recent.median():.1f}B, {100*recent.between(5,200).mean():.0f}% of months in $5-200B")
+
+
 def run_all() -> pd.DataFrame:
     RESULTS.clear()
     audit_prices()
+    audit_market_cap()
     audit_membership()
     audit_labels()
     audit_fundamentals_asof()

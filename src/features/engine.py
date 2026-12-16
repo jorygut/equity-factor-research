@@ -127,15 +127,31 @@ class FeatureContext:
         return self.close.reindex(self.rebal)
 
     @cached_property
-    def market_cap(self) -> pd.Series:
-        """PIT market cap: unadjusted close x most recently filed share count.
+    def split_factor(self) -> pd.DataFrame:
+        """Product of split ratios occurring AFTER each date (1.0 = none since).
 
-        Shares outstanding comes from the SEC cover page, so it is point-in-time
-        and reflects buybacks and issuance as they were reported -- not today's
-        share count applied retroactively.
+        Multiplying Yahoo's split-adjusted price by this recovers the as-traded
+        price. See src/data/splits.py for why this is mandatory rather than
+        cosmetic: mixing adjusted prices with as-reported share counts embeds
+        FUTURE split events, and firms split after appreciating.
+        """
+        from src.data.splits import cumulative_factor
+        cf = cumulative_factor(self.rebal, tickers=sorted(self.px.columns))
+        return cf.reindex(index=self.rebal, columns=self.px.columns).fillna(1.0)
+
+    @cached_property
+    def market_cap(self) -> pd.Series:
+        """PIT market cap: AS-TRADED close x most recently filed share count.
+
+        Both terms must be on the same share basis. Yahoo's close is adjusted to
+        today's split basis while SEC share counts are as-reported, so the close
+        is un-adjusted via `split_factor` first. Without that step AAPL's Jan-2011
+        market cap comes out at $11.2B instead of ~$310B -- an error of exactly
+        the 28x subsequent split factor, and one that leaks future information.
         """
         sh = self.f("shares_outstanding")
-        px = self.close_rebal.stack(future_stack=True)
+        px_actual = self.close_rebal * self.split_factor
+        px = px_actual.stack(future_stack=True)
         px.index.names = ["date", "ticker"]
         mc = (px * sh.reindex(px.index)).rename("market_cap")
         return mc

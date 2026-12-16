@@ -1,6 +1,6 @@
 # Feature Registry
 
-_Auto-generated 2026-12-16 21:59 UTC — do not edit by hand._
+_Auto-generated 2026-12-16 22:23 UTC — do not edit by hand._
 _Regenerate with_ `python -m src.reporting.feature_docs`
 
 Every feature computed in this project is listed here, whether or not it worked. Features that failed are kept deliberately: the count of things tried is the denominator in the multiple-testing correction applied to the final model, so deleting the failures would inflate every headline number downstream.
@@ -51,22 +51,22 @@ Every feature computed in this project is listed here, whether or not it worked.
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `book_to_market` | Book-to-Market | Rosenberg, Reid & Lanstein (1985); Fama & French (1992) | +1 | 0.0088 | 0.234 | 1.00 | 0.29 | 0.28 | ✅ | rejected |
-| `cashflow_yield` | Cash Flow Yield | Lakonishok, Shleifer & Vishny (1994) | +1 | 0.0242 | 0.669 | 2.71 | 0.66 | 0.65 | ✅ | kept |
-| `dividend_yield` | Dividend Yield | Litzenberger & Ramaswamy (1979) | +1 | 0.0180 | 0.383 | 1.45 | 0.43 | 0.42 | ✅ | rejected |
-| `earnings_yield` | Earnings Yield | Basu (1977) | +1 | 0.0239 | 0.718 | 3.04 | 0.64 | 0.62 | ✅ | kept |
-| `ebit_to_ev` | EBIT / Enterprise Value | Gray & Vogel (2012), 'Analyzing Valuation Measures' | +1 | 0.0190 | 0.551 | 2.30 | 0.47 | 0.46 | ✅ | kept |
-| `fcf_yield` | Free Cash Flow Yield | Hou, Xue & Zhang (2015); practitioner standard | +1 | 0.0298 | 0.827 | 3.54 | 0.86 | 0.85 | ✅ | kept |
-| `ind_adj_book_to_market` | Industry-Adjusted Book-to-Market | Cohen & Polk (1998); Asness, Porter & Stevens (2000) | +1 | 0.0101 | 0.322 | 1.29 | 0.29 | 0.28 | ✅ | rejected |
-| `ind_adj_fcf_yield` | Industry-Adjusted FCF Yield | Asness, Porter & Stevens (2000), applied to the strongest standalone feature in this project | +1 | 0.0209 | 0.739 | 3.04 | 0.71 | 0.70 | ✅ | kept |
-| `rnd_to_mcap` | R&D to Market Cap | Chan, Lakonishok & Sougiannis (2001) | +1 | 0.0303 | 0.725 | 3.45 | 1.06 | 1.06 | ✅ | kept |
-| `sales_yield` | Sales Yield | Barbee, Mukherji & Raines (1996) | +1 | 0.0278 | 0.784 | 3.12 | 0.71 | 0.71 | ✅ | kept |
+| `book_to_market` | Book-to-Market | Rosenberg, Reid & Lanstein (1985); Fama & French (1992) | +1 | -0.0099 | -0.218 | -0.90 | -0.15 | -0.15 | ❌ | rejected |
+| `cashflow_yield` | Cash Flow Yield | Lakonishok, Shleifer & Vishny (1994) | +1 | 0.0061 | 0.137 | 0.53 | 0.22 | 0.21 | ✅ | rejected |
+| `dividend_yield` | Dividend Yield | Litzenberger & Ramaswamy (1979) | +1 | 0.0062 | 0.124 | 0.47 | 0.18 | 0.18 | ✅ | rejected |
+| `earnings_yield` | Earnings Yield | Basu (1977) | +1 | 0.0077 | 0.199 | 0.87 | 0.10 | 0.08 | ✅ | rejected |
+| `ebit_to_ev` | EBIT / Enterprise Value | Gray & Vogel (2012), 'Analyzing Valuation Measures' | +1 | 0.0009 | 0.022 | 0.10 | 0.05 | 0.04 | ✅ | rejected |
+| `fcf_yield` | Free Cash Flow Yield | Hou, Xue & Zhang (2015); practitioner standard | +1 | 0.0162 | 0.395 | 1.65 | 0.41 | 0.40 | ✅ | rejected |
+| `ind_adj_book_to_market` | Industry-Adjusted Book-to-Market | Cohen & Polk (1998); Asness, Porter & Stevens (2000) | +1 | -0.0074 | -0.193 | -0.77 | -0.11 | -0.12 | ❌ | rejected |
+| `ind_adj_fcf_yield` | Industry-Adjusted FCF Yield | Asness, Porter & Stevens (2000), applied to the strongest standalone feature in this project | +1 | 0.0079 | 0.237 | 0.96 | 0.28 | 0.26 | ✅ | rejected |
+| `rnd_to_mcap` | R&D to Market Cap | Chan, Lakonishok & Sougiannis (2001) | +1 | 0.0173 | 0.405 | 1.84 | 0.60 | 0.60 | ✅ | rejected |
+| `sales_yield` | Sales Yield | Barbee, Mukherji & Raines (1996) | +1 | 0.0087 | 0.206 | 0.82 | 0.26 | 0.25 | ✅ | rejected |
 
 ### Quality  (8)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `altman_z` | Altman Z-Score | Altman (1968) | +1 | -0.0061 | -0.150 | -0.65 | -0.14 | -0.14 | ❌ | rejected |
+| `altman_z` | Altman Z-Score | Altman (1968) | +1 | 0.0101 | 0.220 | 0.94 | 0.08 | 0.07 | ✅ | rejected |
 | `asset_turnover` | Asset Turnover | Soliman (2008), DuPont decomposition | +1 | 0.0151 | 0.434 | 1.79 | 0.54 | 0.53 | ✅ | rejected |
 | `cash_to_assets` | Cash Holdings | Palazzo (2012) | +1 | 0.0167 | 0.398 | 1.77 | 0.51 | 0.51 | ✅ | rejected |
 | `current_ratio` | Current Ratio | Piotroski (2000), F-score liquidity component | +1 | 0.0026 | 0.058 | 0.26 | 0.18 | 0.17 | ✅ | rejected |
@@ -100,7 +100,7 @@ Every feature computed in this project is listed here, whether or not it worked.
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `size_log_mcap` | Size (log market cap) | Banz (1981); Fama & French (1992) | -1 | -0.0182 | -0.556 | -2.36 | 0.40 | 0.39 | ✅ | kept |
+| `size_log_mcap` | Size (log market cap) | Banz (1981); Fama & French (1992) | -1 | -0.0046 | -0.123 | -0.51 | 0.02 | 0.02 | ✅ | rejected |
 
 ### Volatility  (17)
 
@@ -132,7 +132,7 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `dollar_vol_21` | Dollar Volume (1m) | Brennan, Chordia & Subrahmanyam (1998) | -1 | -0.0015 | -0.050 | -0.24 | -0.28 | -0.30 | ✅ | rejected |
 | `hl_spread_cs` | High-Low Spread Estimator | Corwin & Schultz (2012) | +1 | -0.0004 | -0.006 | -0.03 | 0.22 | 0.21 | ❌ | rejected |
 | `illiq_trend` | Illiquidity Trend ⭐ | Novel; extends Amihud (2002) to its own time trend | -1 | -0.0025 | -0.061 | -0.31 | 0.15 | 0.08 | ✅ | rejected |
-| `turnover_21` | Share Turnover (1m) | Datar, Naik & Radcliffe (1998) | -1 | 0.0204 | 0.520 | 2.31 | -0.63 | -0.65 | ❌ | kept |
+| `turnover_21` | Share Turnover (1m) | Datar, Naik & Radcliffe (1998) | -1 | 0.0057 | 0.120 | 0.52 | -0.22 | -0.24 | ❌ | rejected |
 | `zero_ret_days` | Zero-Return Day Frequency | Lesmond, Ogden & Trzcinka (1999) | +1 | -0.0028 | -0.114 | -0.49 | 0.04 | 0.02 | ❌ | rejected |
 
 ### Volume  (2)
@@ -152,9 +152,9 @@ Every feature computed in this project is listed here, whether or not it worked.
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `buyback_yield` | Buyback Yield | Ikenberry, Lakonishok & Vermaelen (1995) | +1 | 0.0238 | 0.726 | 3.01 | 0.69 | 0.68 | ✅ | kept |
+| `buyback_yield` | Buyback Yield | Ikenberry, Lakonishok & Vermaelen (1995) | +1 | 0.0169 | 0.493 | 2.12 | 0.44 | 0.43 | ✅ | kept |
 | `net_share_issuance` | Net Share Issuance | Pontiff & Woodgate (2008); Daniel & Titman (2006) | -1 | -0.0196 | -0.640 | -2.78 | 0.38 | 0.36 | ✅ | kept |
-| `shareholder_yield` | Total Shareholder Yield | Boudoukh, Michaely, Richardson & Roberts (2007) | +1 | 0.0289 | 0.764 | 2.95 | 0.53 | 0.53 | ✅ | kept |
+| `shareholder_yield` | Total Shareholder Yield | Boudoukh, Michaely, Richardson & Roberts (2007) | +1 | 0.0185 | 0.448 | 1.77 | 0.30 | 0.29 | ✅ | rejected |
 
 ### Earnings  (4)
 
@@ -195,7 +195,7 @@ Every feature computed in this project is listed here, whether or not it worked.
 |---|---|---|---|---|---|---|---|---|---|---|
 | `beta_x_volregime` | Beta x Volatility Regime ⭐ | Novel; motivated by Frazzini & Pedersen (2014) and Moreira & Muir (2017) | -1 | 0.0080 | 0.090 | 0.40 | -0.19 | -0.20 | ❌ | rejected |
 | `ivol_x_termstructure` | Idio Vol x VIX Term Structure ⭐ | Novel; motivated by Ang et al. (2006) and the variance risk premium literature (Bollerslev, Tauchen & Zhou 2009) | -1 | 0.0137 | 0.243 | 1.02 | -0.20 | -0.24 | ❌ | rejected |
-| `value_x_creditregime` | Value x Credit Regime ⭐ | Novel; motivated by the distress-risk reading of value (Fama & French 1996; Campbell, Hilscher & Szilagyi 2008) | +1 | 0.0014 | 0.037 | 0.15 | -0.06 | -0.08 | ✅ | rejected |
+| `value_x_creditregime` | Value x Credit Regime ⭐ | Novel; motivated by the distress-risk reading of value (Fama & French 1996; Campbell, Hilscher & Szilagyi 2008) | +1 | -0.0070 | -0.154 | -0.58 | -0.34 | -0.35 | ❌ | rejected |
 
 ### Discovery  (8)
 
@@ -208,7 +208,7 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `ind_return_dispersion` | Industry Return Dispersion ⭐ | Novel; related to Connor & Korajczyk return-dispersion work and Garcia & Urosevic (2013) | -1 | 0.0092 | 0.189 | 0.95 | -0.39 | -0.44 | ❌ | rejected |
 | `ivol_rank_change` | Idio Vol Rank Change (6m) ⭐ | Novel; extends Ang et al. (2006) to rank dynamics | -1 | 0.0044 | 0.149 | 0.59 | -0.23 | -0.27 | ❌ | rejected |
 | `net_debt_change` | Net Debt Change ⭐ | Novel; related to Bradshaw, Richardson & Sloan (2006) on external financing | -1 | 0.0027 | 0.135 | 0.53 | 0.25 | 0.22 | ❌ | rejected |
-| `value_rank_change` | Value Rank Change (12m) ⭐ | Novel; motivated by Asness, Moskowitz & Pedersen (2013) on value and momentum as complements | +1 | 0.0046 | 0.150 | 0.73 | 0.18 | 0.16 | ✅ | rejected |
+| `value_rank_change` | Value Rank Change (12m) ⭐ | Novel; motivated by Asness, Moskowitz & Pedersen (2013) on value and momentum as complements | +1 | 0.0055 | 0.176 | 0.86 | 0.21 | 0.18 | ✅ | rejected |
 
 ## Definitions
 

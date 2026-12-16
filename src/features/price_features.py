@@ -394,10 +394,17 @@ def amihud_illiq(ctx: FeatureContext) -> pd.DataFrame:
          formula="mean(volume) over 21d / shares outstanding",
          inputs=["volume", "shares_outstanding"], availability_lag_days=0, expected_sign=-1)
 def turnover_21(ctx: FeatureContext) -> pd.DataFrame:
+    # Yahoo multiplies pre-split volume by the split ratio, so adjusted volume
+    # must be divided by the subsequent split factor to be comparable with
+    # as-reported share counts. Dollar volume (close x volume) is invariant to
+    # this, since price is divided by the same factor -- so amihud_illiq and
+    # dollar_vol_21 are unaffected.
     vol21 = ctx.volume.rolling(21, min_periods=15).mean().reindex(ctx.rebal)
+    vol21_actual = vol21 / ctx.split_factor.reindex(columns=vol21.columns).fillna(1.0)
     sh = ctx.f("shares_outstanding").unstack("ticker").reindex(ctx.rebal)
     sh = sh.reindex(columns=vol21.columns)
-    return pd.DataFrame(safe_div(vol21.to_numpy(), sh.to_numpy()), index=vol21.index, columns=vol21.columns)
+    return pd.DataFrame(safe_div(vol21_actual.to_numpy(), sh.to_numpy()),
+                        index=vol21.index, columns=vol21.columns)
 
 
 @feature(id="dollar_vol_21", name="Dollar Volume (1m)", category="liquidity",

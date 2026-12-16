@@ -41,7 +41,7 @@ cross-section and so carry zero cross-sectional information.
 - **TTM from four consecutive quarters**, available only on the filing date of
   the last constituent quarter.
 - **Membership step-filled from prior snapshots only.**
-- Verified by `src/validation/leakage_audit.py`: **11/11 checks pass**,
+- Verified by `src/validation/leakage_audit.py`: **13/13 checks pass**,
   including an independent recomputation of the as-of join across 329,323
   sampled values.
 
@@ -58,7 +58,18 @@ These were found by building the checks, not assumed absent.
 | **ASC 606 tag discontinuity** — picking one "best" XBRL tag per ticker discarded a decade of `Revenues`/`SalesRevenueNet` history | ~130 tickers of revenue history | Fixed by coalescing tags by filing date. Revenue coverage in 2011 went 281 → 413 tickers. |
 | **Membership forward-fill** — ffilling a sparse True matrix made every former member a permanent member (EMC "in the index" in 2026, nine years post-acquisition) | all removed names | Fixed: absent from snapshot = False before step-filling. |
 
+| **Split-adjustment look-ahead** — Yahoo back-adjusts price and volume to today's split basis while SEC share counts are as-reported, so market cap was wrong by exactly the *subsequent* split factor (AAPL Jan-2011: $11.2B vs ~$310B actual) | every market-cap-scaled feature | Fixed by recovering the as-traded price via a cumulative split factor (`src/data/splits.py`). **This was look-ahead, not a units error**: firms split after appreciating, so the bug made future winners look cheap. It invalidated the project's original headline conclusion. Two audit checks now pin market cap to externally known values. |
+
 Genuine extreme returns retained: 2 (`HIG` +102% on 2008-12-05, `MRNA`).
+
+**How the split bug was found, and why it matters methodologically.** The
+leakage gate validated filing dates, label alignment, membership and duplicates
+— all unit-*agnostic* checks. None asked whether two correctly-dated quantities
+shared a *basis*. The bug surfaced only because an unrelated insider-transaction
+dataset reported AAPL at $339/share where the panel said $12. The lesson: any
+computation combining quantities from two different sources needs a check that
+they share a basis, pinned to an external reference value — date validation
+alone is not sufficient.
 
 ## Known limitations
 
