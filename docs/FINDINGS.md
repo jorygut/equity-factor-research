@@ -286,6 +286,72 @@ dispersed and generally higher than the index's.
 
 ---
 
+## 7b. Extended robustness: does it survive things that should not matter?
+
+### Horizon (features re-screened independently at each horizon)
+
+| Horizon | Features | IC | IC-IR | t-NW | Sharpe | **Net** | Turnover |
+|---|---|---|---|---|---|---|---|
+| 1 day | 21 | 0.033 | 0.56 | 1.84 | 0.42 | 0.27 | 2.07 |
+| 5 days | 17 | 0.025 | 0.56 | 1.96 | 0.48 | 0.42 | 1.37 |
+| **21 days** | 18 | 0.031 | **0.98** | **3.98** | 0.93 | **1.02** | 0.49 |
+
+The signal is **present at every horizon** at a consistent magnitude (IC
+0.025–0.033) — so the 21-day result is not a horizon that was implicitly
+selected. What differs is survivability: at 1 and 5 days the IC is just as
+large but far noisier period-to-period (IC-IR 0.56 vs 0.98), and turnover of
+1.4–2.1×/month destroys the net return. **The 21-day horizon wins on cost, not
+on signal.**
+
+### Portfolio construction
+
+| Construction | Sharpe | **Net** | t-NW | Max DD | Turnover |
+|---|---|---|---|---|---|
+| Long–short terciles | 0.76 | 0.75 | 2.72 | −11.5% | 0.39 |
+| Long–short quintiles | 1.03 | 1.02 | 3.72 | −10.9% | 0.49 |
+| Long–short deciles | 1.05 | 1.03 | 4.12 | −14.8% | 0.62 |
+| Top tercile vs. universe | 0.91 | 0.89 | 3.39 | −5.2% | 0.19 |
+| **Top quintile vs. universe** | 1.36 | **1.35** | **5.17** | **−2.9%** | 0.25 |
+| Top decile vs. universe | 1.39 | 1.37 | 5.05 | −5.3% | 0.31 |
+
+Robust across every cut — and it surfaces a practically important finding:
+**the edge is concentrated in the long leg.** A benchmark-relative long book
+(top quintile minus the equal-weighted universe) achieves a *higher* net Sharpe
+(1.35 vs 1.02) with half the turnover and a max drawdown of −2.9% versus −10.9%.
+It earns less in absolute terms (+6.0%/yr vs +8.9%) but far more per unit of
+risk. That matters because the short leg is where borrow costs, hard-to-borrow
+constraints and short squeezes live — none of which is modelled here.
+
+(This is an active-weight portfolio measured against the universe, not an
+unhedged long position; its volatility is tracking error, not market risk.)
+
+### What the model actually uses (SHAP)
+
+| Feature | Share of attribution | SHAP direction | Univariate t |
+|---|---|---|---|
+| `shareholder_yield` | 12.9% | +0.85 | 2.95 |
+| `fcf_yield` | 12.5% | +0.91 | 3.54 |
+| `ind_adj_fcf_yield` | 9.8% | **−0.87** | 3.04 |
+| `rnd_to_mcap` | 7.4% | +0.76 | 3.45 |
+| `piotroski_f` | 7.3% | +0.42 | 2.12 |
+| `operating_profitability` | 6.9% | +0.70 | 3.08 |
+| `sales_yield` | 6.5% | +0.76 | 3.12 |
+
+The attribution matches the univariate feature table — the model is driven by
+payout and cash-flow yield, exactly the features that survived screening. No
+hidden driver, which is the main thing this check is for.
+
+**One caution.** `ind_adj_fcf_yield` and `ebit_to_ev` carry SHAP directions
+OPPOSITE to their univariate signs (−0.87 and −0.62, both expected +1). This is
+a collinearity/suppressor effect: they are highly correlated with `fcf_yield`,
+so conditional on it the model is using their *difference*, not their level.
+SHAP directions should not be read as standalone economic signs when features
+are this correlated. The `__isna` indicators are also actively used
+(`rnd_to_mcap__isna`, direction −0.93), confirming that missingness is
+informative, as intended by design.
+
+---
+
 ## 8. Limitations
 
 0. **Model selection is not statistically resolved.** See Section 1: no top
