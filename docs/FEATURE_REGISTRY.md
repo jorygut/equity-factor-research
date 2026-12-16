@@ -1,13 +1,13 @@
 # Feature Registry
 
-_Auto-generated 2026-12-16 20:55 UTC — do not edit by hand._
+_Auto-generated 2026-12-16 21:37 UTC — do not edit by hand._
 _Regenerate with_ `python -m src.reporting.feature_docs`
 
 Every feature computed in this project is listed here, whether or not it worked. Features that failed are kept deliberately: the count of things tried is the denominator in the multiple-testing correction applied to the final model, so deleting the failures would inflate every headline number downstream.
 
-- **Registered features:** 75
-- **Evaluated at horizon 21d:** 75
-- **Total feature × horizon tests run:** 225
+- **Registered features:** 88
+- **Evaluated at horizon 21d:** 88
+- **Total feature × horizon tests run:** 264
 
 ## Column meanings
 
@@ -172,6 +172,34 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `dist_sma_200` | Distance from 200-day SMA | Brock, Lakonishok & LeBaron (1992) | +1 | -0.0058 | -0.092 | -0.53 | 0.00 | -0.02 | ❌ | rejected |
 | `macd_norm` | MACD (normalized) | Appel (1979); evaluated in Neely et al. (2014) | +1 | -0.0031 | -0.058 | -0.29 | -0.02 | -0.07 | ❌ | rejected |
 | `rsi_14` | RSI (14) | Wilder (1978); tested in Lo, Mamaysky & Wang (2000) | -1 | -0.0128 | -0.272 | -1.30 | 0.29 | 0.22 | ✅ | rejected |
+
+### Text  (4)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `filing_8k_intensity` | 8-K Filing Intensity ⭐ | Novel; related to Niessner (2015) on disclosure timing | +0 | -0.0074 | -0.330 | -1.48 | -0.15 | -0.17 | — | rejected |
+| `filing_delay` | Filing Delay ⭐ | Alford, Jones & Zmijewski (1994); Bartov & Konchitchki (2017) | -1 | -0.0059 | -0.285 | -1.14 | 0.30 | 0.25 | ✅ | rejected |
+| `filing_delay_change` | Filing Delay Change (YoY) ⭐ | Novel; extends the filing-delay literature to its change | -1 | -0.0036 | -0.245 | -1.02 | 0.08 | 0.05 | ✅ | rejected |
+| `filing_size_change` | 10-K Size Change (YoY) ⭐ | Proxy for Cohen, Malloy & Nguyen (2020), 'Lazy Prices' | -1 | -0.0064 | -0.404 | -1.81 | 0.47 | 0.45 | ✅ | rejected |
+
+### Interaction  (3)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `beta_x_volregime` | Beta x Volatility Regime ⭐ | Novel; motivated by Frazzini & Pedersen (2014) and Moreira & Muir (2017) | -1 | 0.0080 | 0.090 | 0.40 | -0.19 | -0.20 | ❌ | rejected |
+| `ivol_x_termstructure` | Idio Vol x VIX Term Structure ⭐ | Novel; motivated by Ang et al. (2006) and the variance risk premium literature (Bollerslev, Tauchen & Zhou 2009) | -1 | 0.0137 | 0.243 | 1.02 | -0.20 | -0.24 | ❌ | rejected |
+| `value_x_creditregime` | Value x Credit Regime ⭐ | Novel; motivated by the distress-risk reading of value (Fama & French 1996; Campbell, Hilscher & Szilagyi 2008) | +1 | 0.0014 | 0.037 | 0.15 | -0.06 | -0.08 | ✅ | rejected |
+
+### Discovery  (6)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `beta_asymmetry` | Downside minus Upside Beta ⭐ | Novel composite of Ang, Chen & Xing (2006) | +1 | 0.0098 | 0.256 | 1.09 | 0.52 | 0.49 | ✅ | rejected |
+| `capex_to_depreciation` | Capex / Depreciation ⭐ | Novel; motivated by Titman, Wei & Xie (2004) | -1 | -0.0070 | -0.264 | -0.99 | 0.22 | 0.21 | ✅ | rejected |
+| `cash_conversion` | Cash Conversion ⭐ | Novel composite; motivated by Sloan (1996) and Dechow (1994) | +1 | -0.0006 | -0.024 | -0.10 | -0.20 | -0.22 | ❌ | rejected |
+| `ivol_rank_change` | Idio Vol Rank Change (6m) ⭐ | Novel; extends Ang et al. (2006) to rank dynamics | -1 | 0.0044 | 0.149 | 0.59 | -0.23 | -0.27 | ❌ | rejected |
+| `net_debt_change` | Net Debt Change ⭐ | Novel; related to Bradshaw, Richardson & Sloan (2006) on external financing | -1 | 0.0027 | 0.135 | 0.53 | 0.25 | 0.22 | ❌ | rejected |
+| `value_rank_change` | Value Rank Change (12m) ⭐ | Novel; motivated by Asness, Moskowitz & Pedersen (2013) on value and momentum as complements | +1 | 0.0046 | 0.150 | 0.73 | 0.18 | 0.16 | ✅ | rejected |
 
 ## Definitions
 
@@ -887,3 +915,127 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Inputs:** adj_close
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** -1
+
+### Text
+
+#### `filing_8k_intensity` — 8-K Filing Intensity ⭐ *novel*
+
+- **Source:** Novel; related to Niessner (2015) on disclosure timing
+- **Hypothesis:** Material-event filings cluster when a firm is in flux. Direction is genuinely ambiguous -- events can be good or bad -- so the sign is left agnostic and the feature is offered to the model as an uncertainty measure.
+- **Formula:** `count of 8-K filings over the trailing 365 days`
+- **Inputs:** sec_filings_meta
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +0
+
+#### `filing_delay` — Filing Delay ⭐ *novel*
+
+- **Source:** Alford, Jones & Zmijewski (1994); Bartov & Konchitchki (2017)
+- **Hypothesis:** Companies file late when results are bad or accounting is contested; filing delay predicts negative returns.
+- **Formula:** `days from period end to filing date, latest 10-K/10-Q`
+- **Inputs:** sec_filings_meta
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `filing_delay_change` — Filing Delay Change (YoY) ⭐ *novel*
+
+- **Source:** Novel; extends the filing-delay literature to its change
+- **Hypothesis:** A company filing LATER than it did a year ago is deteriorating, even if its absolute delay is still normal. The change should be more informative than the level, which is dominated by stable firm-specific reporting habits.
+- **Formula:** `delay of latest 10-K - delay of previous 10-K`
+- **Inputs:** sec_filings_meta
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `filing_size_change` — 10-K Size Change (YoY) ⭐ *novel*
+
+- **Source:** Proxy for Cohen, Malloy & Nguyen (2020), 'Lazy Prices'
+- **Hypothesis:** Firms that materially rewrite their annual report are signalling deterioration; filings change most when something is wrong. Lazy Prices finds changers underperform non-changers.
+- **Formula:** `log(10-K bytes / previous 10-K bytes)`
+- **Inputs:** sec_filings_meta
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+- **Notes:** BYTE SIZE IS A PROXY for text change, not the Lazy Prices signal itself; true similarity needs ~50GB of filing text. Validated against real text similarity on a subsample in validate_proxy().
+
+### Interaction
+
+#### `beta_x_volregime` — Beta x Volatility Regime ⭐ *novel*
+
+- **Source:** Novel; motivated by Frazzini & Pedersen (2014) and Moreira & Muir (2017)
+- **Hypothesis:** Betting-against-beta should pay MORE when volatility is elevated and leverage constraints bind hardest. Centering the VIX term on its expanding median lets the sign of the interaction flip between calm and stressed regimes, which a plain product cannot do once ranks are taken per date.
+- **Formula:** `beta_252 * (VIX - expanding_median(VIX))`
+- **Inputs:** adj_close, mkt_rf, vix
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `ivol_x_termstructure` — Idio Vol x VIX Term Structure ⭐ *novel*
+
+- **Source:** Novel; motivated by Ang et al. (2006) and the variance risk premium literature (Bollerslev, Tauchen & Zhou 2009)
+- **Hypothesis:** The idiosyncratic-volatility discount should be strongest when the VIX curve is inverted (near-term fear), because that is when lottery demand and short-horizon risk aversion are most dislocated.
+- **Formula:** `ivol_252 * (VIX9D/VIX3M - expanding_median)`
+- **Inputs:** adj_close, vix9d, vix3m
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `value_x_creditregime` — Value x Credit Regime ⭐ *novel*
+
+- **Source:** Novel; motivated by the distress-risk reading of value (Fama & French 1996; Campbell, Hilscher & Szilagyi 2008)
+- **Hypothesis:** If value compensates for distress risk, its payoff should depend on credit conditions: value should do worst when credit is deteriorating and best as credit recovers.
+- **Formula:** `book_to_market_rank * (HYG/LQD - expanding_median)`
+- **Inputs:** equity, close, shares_outstanding, hyg, lqd
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+### Discovery
+
+#### `beta_asymmetry` — Downside minus Upside Beta ⭐ *novel*
+
+- **Source:** Novel composite of Ang, Chen & Xing (2006)
+- **Hypothesis:** A stock that participates fully in declines but not in rallies has an unattractive payoff profile that should be compensated. The asymmetry is the signal; either beta alone is mostly a market-exposure proxy.
+- **Formula:** `beta(r_m<0) - beta(r_m>0) over 252 days`
+- **Inputs:** adj_close, mkt_rf
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `capex_to_depreciation` — Capex / Depreciation ⭐ *novel*
+
+- **Source:** Novel; motivated by Titman, Wei & Xie (2004)
+- **Hypothesis:** Capex far above depreciation is expansion rather than maintenance. Scaling by depreciation (the firm's own replacement need) is more comparable across industries than scaling by assets, which conflates capital intensity with over-investment.
+- **Formula:** `capex_ttm / depreciation_ttm, clipped to [0, 10]`
+- **Inputs:** capex, depreciation
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `cash_conversion` — Cash Conversion ⭐ *novel*
+
+- **Source:** Novel composite; motivated by Sloan (1996) and Dechow (1994)
+- **Hypothesis:** Operating cash flow relative to reported earnings measures how much of profit is real. Unlike accruals scaled by assets, this is scale-free and comparable across asset-light and asset-heavy firms.
+- **Formula:** `cfo_ttm / net_income_ttm, clipped to [-5, 5]`
+- **Inputs:** cfo, netinc
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `ivol_rank_change` — Idio Vol Rank Change (6m) ⭐ *novel*
+
+- **Source:** Novel; extends Ang et al. (2006) to rank dynamics
+- **Hypothesis:** A stock whose idiosyncratic volatility is RISING relative to peers is deteriorating; the change should predict returns beyond the level, which is already captured by ivol_capm_252.
+- **Formula:** `rank(ivol_252)_t - rank(ivol_252)_{t-6m}`
+- **Inputs:** adj_close, mkt_rf
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `net_debt_change` — Net Debt Change ⭐ *novel*
+
+- **Source:** Novel; related to Bradshaw, Richardson & Sloan (2006) on external financing
+- **Hypothesis:** Firms actively deleveraging are strengthening; firms adding net debt are either stretching or funding over-investment. Measured as a change so it is not a leverage-level proxy.
+- **Formula:** `(net_debt - net_debt_4q_ago) / assets_4q_ago`
+- **Inputs:** debt_lt, debt_current, cash, assets
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `value_rank_change` — Value Rank Change (12m) ⭐ *novel*
+
+- **Source:** Novel; motivated by Asness, Moskowitz & Pedersen (2013) on value and momentum as complements
+- **Hypothesis:** A stock becoming CHEAPER relative to peers (rising value rank) without a fundamental cause is being sold off and should subsequently recover. This measures the change in relative valuation rather than its level, so it is not a value proxy.
+- **Formula:** `rank(fcf_yield)_t - rank(fcf_yield)_{t-12m}`
+- **Inputs:** cfo, capex, close, shares_outstanding
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
