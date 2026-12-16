@@ -1,0 +1,236 @@
+"""
+Turn dated XBRL facts into an as-of-date fundamentals panel.
+
+Design decisions that matter for correctness:
+
+AS-REPORTED, NOT RESTATED. For each (ticker, concept, period_end) we keep the
+EARLIEST filing. That is the number the market actually saw when the period was
+first reported. Using the latest restatement instead would hand the model
+information that did not exist at decision time -- restatements of the 2008
+figures were filed in 2010.
+
+INSTANT vs DURATION. Balance-sheet items (Assets, Equity) are instantaneous and
+used directly. Income and cash-flow items are flows over a period and must be
+aggregated to a trailing twelve months before they can be compared across firms
+with different fiscal calendars or mixed quarterly/annual reporting.
+
+TTM CONSTRUCTION. Preference order: (1) four consecutive quarters, (2) an annual
+figure. A TTM value becomes available on the filing date of its LAST constituent
+quarter, never earlier.
+
+STEP FUNCTION ON `filed`. The panel is a right-continuous step function of the
+filing date: as of date t, each concept carries the value from the most recent
+period_end among everything filed on or before t. No interpolation, no
+forward-looking fill.
+
+Run: python -m src.data.pit_fundamentals
+"""
+from __future__ import annotations
+import numpy as np
+import pandas as pd
+from src.config import RAW, PROCESSED
+from src.data.sec_fundamentals import TAGS
+from src.logging_utils import get_logger
+
+log = get_logger("data.pit")
+
+FACTS = RAW / "sec_facts_long.parquet"
+PIT_QUARTERLY = PROCESSED / "fundamentals_quarterly_pit.parquet"
+
+# Concepts that are stocks (balance-sheet instants) rather than flows.
+INSTANT_CONCEPTS = {
+    "assets", "assets_current", "liabilities", "liabilities_current", "equity",
+    "cash", "inventory", "receivables", "ppe", "debt_lt", "debt_current",
+    "shares_outstanding",
+}
+# Flows aggregated to TTM.
+FLOW_CONCEPTS = {
+    "revenue", "cogs", "gross_profit", "opinc", "netinc", "cfo", "capex",
+    "rnd", "sgna", "sbc", "tax", "interest_exp", "dividends", "buyback",
+    "depreciation",
+}
+# Per-share / average-share items: use the latest period's value, not a sum.
+LATEST_CONCEPTS = {"eps_diluted", "shares_diluted", "shares_basic"}
+
+Q_MIN, Q_MAX = 60, 120        # days defining a "quarter"
+A_MIN, A_MAX = 330, 400       # days defining a "year"
+
+
+def _classify(df: pd.DataFrame) -> pd.DataFrame:
+    dur = (df["period_end"] - df["period_start"]).dt.days
+    kind = pd.Series("other", index=df.index, dtype=object)
+    kind[df["period_start"].isna()] = "instant"
+    kind[(dur >= Q_MIN) & (dur <= Q_MAX)] = "quarter"
+    kind[(dur >= A_MIN) & (dur <= A_MAX)] = "annual"
+    kind[(dur > Q_MAX) & (dur < A_MIN)] = "interim"   # H1/9M cumulative
+    df = df.copy()
+    df["kind"] = kind
+    df["duration_days"] = dur
+    return df
+
+
+def _as_reported(df: pd.DataFrame, tag_priority: dict[str, int] | None = None) -> pd.DataFrame:
+    """Earliest-filed value per (ticker, concept, period_end, kind).
+
+    Ties on filing date are broken by tag priority (the order tags are listed in
+    TAGS). Selecting by filing date rather than by a single preferred tag is what
+    keeps history continuous across accounting-standard changes: ASC 606
+    introduced RevenueFromContractWithCustomer* in 2018-19, and picking one
+    "best" tag per ticker silently discarded a decade of Revenues/SalesRevenueNet
+    history for every filer who switched.
+
+    Caveat recorded honestly: coalescing tags can splice slightly different
+    definitions of the same concept across the switch date. For rank-normalized
+    cross-sectional features this is a far smaller problem than losing the
+    pre-2019 sample entirely, but it is a real seam in the data.
+    """
+    df = df.copy()
+    df["_tagprio"] = df["tag"].map(tag_priority or {}).fillna(999).astype(int)
+    df = df.sort_values(["filed", "_tagprio"])
+    return (df.groupby(["ticker", "concept", "period_end", "kind"], as_index=False)
+              .agg(value=("value", "first"), filed=("filed", "first"), form=("form", "first")))
+
+
+def _ttm_from_quarters(q: pd.DataFrame) -> pd.DataFrame:
+    """Four-consecutive-quarter TTM. Availability = filing of the last quarter.
+
+    Implemented with shifts rather than groupby/rolling: pandas cannot roll over
+    datetimes, and a per-group lambda over ~9k (ticker, concept) groups is slow.
+    Group boundaries are enforced by checking that the row 3 positions back
+    belongs to the same (ticker, concept).
+    """
+    if q.empty:
+        return pd.DataFrame(columns=["ticker", "concept", "period_end", "value", "filed", "source"])
+
+    q = q.sort_values(["ticker", "concept", "period_end"]).reset_index(drop=True)
+    v = q["value"].to_numpy(dtype="float64")
+    pe = q["period_end"].to_numpy("datetime64[ns]")
+    fl = q["filed"].to_numpy("datetime64[ns]")
+
+    n = len(q)
+    ttm = np.full(n, np.nan)
+    span = np.full(n, np.nan)
+    filed_max = np.empty(n, dtype="datetime64[ns]")
+    filed_max[:] = np.datetime64("NaT")
+
+    if n > 3:
+        ttm[3:] = v[3:] + v[2:-1] + v[1:-2] + v[:-3]
+        span[3:] = (pe[3:] - pe[:-3]).astype("timedelta64[D]").astype(float)
+        filed_max[3:] = np.maximum.reduce([fl[3:], fl[2:-1], fl[1:-2], fl[:-3]])
+
+    # A window is only valid if all 4 rows share the same (ticker, concept).
+    key = (q["ticker"].astype(str) + "\x00" + q["concept"].astype(str)).to_numpy()
+    same = np.zeros(n, dtype=bool)
+    if n > 3:
+        same[3:] = key[3:] == key[:-3]
+
+    ok = same & np.isfinite(ttm) & (span >= 300) & (span <= 430)
+    out = pd.DataFrame({
+        "ticker": q["ticker"].to_numpy()[ok],
+        "concept": q["concept"].to_numpy()[ok],
+        "period_end": pe[ok],
+        "value": ttm[ok],
+        "filed": filed_max[ok],
+    })
+    return out.assign(source="ttm_4q")
+
+
+def _ttm_from_annual(a: pd.DataFrame) -> pd.DataFrame:
+    return (a[["ticker", "concept", "period_end", "value", "filed"]]
+            .assign(source="annual"))
+
+
+def build_pit_quarterly(force: bool = False) -> pd.DataFrame:
+    """Long table: (ticker, concept, period_end, value, filed, source)."""
+    if PIT_QUARTERLY.exists() and not force:
+        return pd.read_parquet(PIT_QUARTERLY)
+
+    facts = pd.read_parquet(FACTS)
+    log.info("raw facts: %d rows", len(facts))
+
+    facts = _classify(facts)
+    tag_priority = {t: i for concept, tags in TAGS.items() for i, t in enumerate(tags)}
+    rep = _as_reported(facts, tag_priority)
+    log.info("as-reported: %d rows", len(rep))
+
+    inst = rep[(rep["kind"] == "instant") & rep["concept"].isin(INSTANT_CONCEPTS)]
+    inst = inst[["ticker", "concept", "period_end", "value", "filed"]].assign(source="instant")
+
+    flow = rep[rep["concept"].isin(FLOW_CONCEPTS)]
+    ttm_q = _ttm_from_quarters(flow[flow["kind"] == "quarter"])
+    ttm_a = _ttm_from_annual(flow[flow["kind"] == "annual"])
+    # Quarterly TTM wins where both exist for the same period_end.
+    ttm = pd.concat([ttm_q, ttm_a], ignore_index=True)
+    ttm["prio"] = (ttm["source"] == "ttm_4q").astype(int)
+    ttm = (ttm.sort_values("prio", ascending=False)
+              .drop_duplicates(["ticker", "concept", "period_end"])
+              .drop(columns="prio"))
+
+    latest = rep[rep["concept"].isin(LATEST_CONCEPTS) & rep["kind"].isin(["quarter", "annual"])]
+    latest = latest[["ticker", "concept", "period_end", "value", "filed"]].assign(source="latest")
+
+    out = pd.concat([inst, ttm, latest], ignore_index=True)
+    out = out.sort_values(["ticker", "concept", "period_end"]).reset_index(drop=True)
+
+    # Drop corrupt filer data: a period cannot end materially after the filing
+    # that reports it. These are XBRL entry errors (e.g. AAL tagging a period
+    # ending 2027-07-17 inside a 2026 filing), ~20 rows in 730k, and they would
+    # otherwise inject impossible future values into the as-of panel.
+    bad = out["filed"] < out["period_end"] - pd.Timedelta(days=5)
+    if bad.any():
+        log.warning("dropping %d rows where period_end postdates filing (filer errors): %s",
+                    int(bad.sum()), out.loc[bad, "concept"].value_counts().to_dict())
+        out = out[~bad].reset_index(drop=True)
+
+    out.to_parquet(PIT_QUARTERLY, index=False)
+    log.info("pit quarterly: %d rows, %d tickers, %d concepts",
+             len(out), out["ticker"].nunique(), out["concept"].nunique())
+    return out
+
+
+def asof_panel(dates: pd.DatetimeIndex, tickers: list[str] | None = None,
+               concepts: list[str] | None = None) -> pd.DataFrame:
+    """
+    As-of fundamentals on `dates`: wide (date, ticker) x concept.
+
+    For each (ticker, concept) we keep only filings that ADVANCE the period
+    frontier, then step-fill onto the requested dates by filing date. A filing
+    that reports an older period than one already public adds nothing and is
+    dropped, which prevents a late-filed prior-year restatement from appearing
+    to be the newest data.
+    """
+    pit = build_pit_quarterly()
+    if tickers is not None:
+        pit = pit[pit["ticker"].isin(tickers)]
+    if concepts is not None:
+        pit = pit[pit["concept"].isin(concepts)]
+
+    pit = pit.sort_values(["ticker", "concept", "filed", "period_end"])
+    frontier = pit.groupby(["ticker", "concept"])["period_end"].cummax()
+    pit = pit[pit["period_end"] >= frontier]
+    pit = pit.drop_duplicates(["ticker", "concept", "filed"], keep="last")
+
+    dates = pd.DatetimeIndex(sorted(set(pd.DatetimeIndex(dates).normalize())))
+    frames = []
+    for concept, grp in pit.groupby("concept", sort=False):
+        w = (grp.pivot_table(index="filed", columns="ticker", values="value", aggfunc="last")
+                .sort_index())
+        # Union the filing dates with the target dates, ffill, then select.
+        w = w.reindex(w.index.union(dates)).ffill().reindex(dates)
+        s = w.stack(future_stack=True).rename(concept)
+        frames.append(s)
+    out = pd.concat(frames, axis=1)
+    out.index.names = ["date", "ticker"]
+    return out.reset_index()
+
+
+if __name__ == "__main__":
+    pit = build_pit_quarterly(force=True)
+    print("\n=== source mix ===")
+    print(pit["source"].value_counts().to_string())
+    print("\n=== concepts ===")
+    print(pit.groupby("concept").agg(rows=("value", "size"), tickers=("ticker", "nunique"),
+                                     first=("period_end", "min"), last=("period_end", "max")).to_string())
+    lag = (pit["filed"] - pit["period_end"]).dt.days
+    print("\n=== availability lag (filed - period_end), days ===")
+    print({q: int(lag.quantile(q)) for q in (0.05, 0.25, 0.5, 0.75, 0.95, 0.99)})

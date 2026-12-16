@@ -40,3 +40,29 @@ COST_IMPACT_COEF  = 0.1       # Amihud-scaled impact multiplier
 COST_COMMISSION_BPS = 0.5
 
 SEED = 42
+
+# ── Modeling frequency ───────────────────────────────────────────────────────
+# Primary cross-section is monthly with a ~21-trading-day forward label, matching
+# Gu, Kelly & Xiu (2020). This is also what 8GB of RAM allows: a daily panel of
+# 596 names x 4,900 days x ~200 features would be >2GB before pandas overhead,
+# while monthly is ~140k rows and fits comfortably. A weekly/5-day panel is built
+# as a secondary robustness check.
+REBAL_FREQ = "ME"            # month-end cross-sections
+REBAL_FREQ_FAST = "W-FRI"    # secondary weekly panel
+
+# Fundamentals are only usable once XBRL filing was phased in (2009-2011).
+# Before 2011 fewer than half the universe has any filed data, so the
+# fundamentals-inclusive sample starts here. Price-only features still use the
+# full 2007+ history.
+FUNDAMENTAL_START = "2011-01-01"
+
+# Daily history is clipped to each ticker's index-membership window plus a
+# warmup buffer. 500 calendar days (~340 trading days) covers the longest
+# feature lookback (12-month momentum needs 252 bars) with margin.
+WARMUP_DAYS = 500
+POST_MEMBERSHIP_DAYS = 60
+
+# A ticker with more than this many >100% single-day returns inside its
+# membership window is treated as a corrupted adjustment series and dropped
+# entirely. Genuine cases exist (HIG +102% on 2008-12-05) but are isolated.
+MAX_EXTREME_RETURNS = 2
