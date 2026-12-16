@@ -8,34 +8,57 @@ everything tried is used to deflate the headline numbers.
 
 ## 1. Headline result
 
-A LightGBM model on **9 features**, trained walk-forward with purge and embargo,
-out-of-sample **2016-02 to 2026-10 (129 months, 11 folds)**:
+A LightGBM model on a **reduced feature set (16 inputs)**, trained walk-forward
+with purge and embargo, out-of-sample **2016-02 to 2026-10 (129 months,
+11 folds)**:
 
 | Metric | Value |
 |---|---|
-| Rank IC | **+0.0317** (IR 1.12, Newey–West t **3.61**, hit rate 62.8%) |
-| Quintile long–short Sharpe | 1.059 gross / **1.038 net** |
-| Annualized return | +8.57% gross / **+8.39% net** |
-| Turnover | 0.56×/month |
-| Max drawdown | −9.1% |
-| **Deflated Sharpe** (262 trials) | **0.721** |
-| FF5 + momentum alpha | **+7.21%/yr**, t = 3.60, p = 0.0003, R² = 0.413 |
-| Sector-neutral net Sharpe | 0.97 |
+| Rank IC | **+0.0313** (IR 0.98, Newey–West t **3.81**, hit rate ~63%) |
+| Quintile long–short Sharpe | 1.034 gross / **1.016 net** |
+| Turnover | 0.49×/month |
+| Max drawdown | −10.9% |
+| **Deflated Sharpe** (332 trials) | **0.664** |
+| FF5 + momentum alpha (nearest variant) | **+7.21%/yr**, t = 3.60, p = 0.0003, R² = 0.413 |
+| Sector-neutral net Sharpe (nearest variant) | 0.97 |
 
-Model: `L8_lgbm_clusters_recency:smooth` — LightGBM, recency-weighted
-(4-year half-life), on the 9 correlation-cluster representatives, with
-predictions EWMA-smoothed (α = 0.5) to cut turnover.
+Model: `L4_lgbm_kept:smooth` — LightGBM on the features that passed
+significance screening, with predictions EWMA-smoothed (α = 0.5) to cut
+turnover. Three near-identical variants (`L5_lgbm_clusters`,
+`L8_lgbm_clusters_recency`, and a rank-ensemble of all three) land within
+0.04 Sharpe of it.
 
-Features used: `fcf_yield`, `sales_yield`, `buyback_yield`, `rnd_to_mcap`,
-`operating_profitability`, `piotroski_f`, `net_share_issuance`, `turnover_21`,
-`size_log_mcap`.
+Core features: `fcf_yield`, `sales_yield`, `buyback_yield`, `rnd_to_mcap`,
+`operating_profitability`, `ind_adj_profitability`, `piotroski_f`,
+`net_share_issuance`, `turnover_21`, `size_log_mcap`.
+
+### The most important caveat in this document
+
+**None of the top models is statistically distinguishable from any other — and
+that includes the zero-fit baseline.** Paired Newey–West tests on monthly
+long-short returns:
+
+| Comparison | Difference | t | p | Verdict |
+|---|---|---|---|---|
+| best vs. `L5_lgbm_clusters` | +0.42%/yr | +0.43 | 0.665 | not distinguishable |
+| best vs. `L8_lgbm_clusters_recency` | +0.98%/yr | +0.68 | 0.496 | not distinguishable |
+| best vs. `L10_lgbm_kept_shallow` | +0.85%/yr | +1.19 | 0.233 | not distinguishable |
+| best vs. rank-ensemble | −0.18%/yr | −0.27 | 0.785 | not distinguishable |
+| **best vs. equal-weight composite** | **+2.06%/yr** | **+0.95** | **0.343** | **not distinguishable** |
+
+The standard error of an annualized Sharpe on 129 months is ≈ **0.30**. A
+headline gap of 1.016 vs 0.566 against the no-fit composite therefore sits
+*inside* one standard error of the difference. The learners' advantage is
+**suggestive — visible more reliably in IC t-statistics (3.81 vs 2.70) than in
+Sharpe — but not statistically established.** Anyone reading the Sharpe table
+and concluding "ML beat the baseline" is over-reading 11 years of monthly data.
 
 **Honest framing.** An IC of 0.03 and a net Sharpe of ~1.0 in large-cap US
-equities is a credible result, not a remarkable one. It is in line with the
-published literature (Gu, Kelly & Xiu 2020 and successors) and is what a
-correctly-validated pipeline should produce. The deflated Sharpe of 0.72 means
-there is roughly a **1-in-4 chance this is a false positive** given how much was
-searched. It is not proof of an exploitable edge.
+equities is a credible result, not a remarkable one. It matches the published
+literature (Gu, Kelly & Xiu 2020 and successors) and is what a
+correctly-validated pipeline should produce. The deflated Sharpe of 0.66 means
+roughly a **1-in-3 chance this is a false positive** given the 332 trials run.
+It is not proof of an exploitable edge.
 
 ---
 
@@ -54,13 +77,19 @@ The cause was not that ML does not work — it was feature count:
 > nothing like 76,543 independent observations. Fitting 89 parameters against
 > ~130 effective observations cannot work.
 
-Restricting the same model to 9 features roughly doubled the information ratio:
+Restricting the same model to ~9-16 features roughly doubled the information
+ratio:
 
 | Feature set | IC-IR | Net Sharpe |
 |---|---|---|
-| 89 features | 0.57 | 0.58 |
-| 16 kept features | 0.97 | 0.89 |
-| **9 cluster representatives** | **1.12** | **1.04** |
+| All 97 features | 0.63 | 0.40 |
+| 16 kept features | 0.98 | **1.02** |
+| 9 cluster representatives | **1.05** | 0.98 |
+
+(Per the caveat in Section 1, the gap between the reduced sets and the baseline
+is suggestive rather than proven; the gap between 97 features and a reduced set
+is the robust part of this finding, and it reproduced across two independent
+runs with 88 and 97 features.)
 
 A corollary, also counterintuitive: **hyperparameter tuning actively hurt**
 (net Sharpe 0.49 tuned vs 0.91 untuned). The inner validation split is small
@@ -70,10 +99,10 @@ enough that Optuna overfits it.
 
 ## 3. Feature results
 
-All 88 features × 3 horizons = **264 tests**, every one recorded in
+All 97 features × 3 horizons = **291 tests**, every one recorded in
 `FEATURE_REGISTRY.md`.
 
-**13 of 88 survive** at the 21-day horizon (|Newey–West t| ≥ 2) — but clustering
+**15 of 97 survive** at the 21-day horizon (|Newey–West t| ≥ 2) — but clustering
 at |corr| > 0.5 leaves only **8 genuinely independent groups**. The entire
 value/yield complex (`fcf_yield`, `cashflow_yield`, `earnings_yield`,
 `ebit_to_ev`, `sales_yield`) collapses into one. Reported as 8 discoveries,
@@ -133,6 +162,41 @@ Ranking `beta × vix` within a date gives an **identical ordering** to ranking
 positive date-level scalar. Regime interactions are therefore only meaningful if
 the regime term is **centered** so its sign can flip; here that uses an expanding
 (point-in-time) median.
+
+---
+
+## 4b. Industry-relative features: a clean decomposition test
+
+Nine industry features were added to test whether effects sit at the stock level
+or the industry level. The expected signs were pre-registered as usual.
+
+**2 of 9 survive**, and the comparison is informative:
+
+| Unadjusted | t | Industry-adjusted | t |
+|---|---|---|---|
+| `operating_profitability` | +3.08 | `ind_adj_profitability` | **+3.19** |
+| `fcf_yield` | +3.54 | `ind_adj_fcf_yield` | +3.04 |
+| `book_to_market` | +1.00 | `ind_adj_book_to_market` | +1.29 |
+| `mom_12_1` | −0.26 | `rel_to_industry_mom` | −0.29 |
+| `ivol_capm_252` | −0.16 | `ind_adj_ivol` | −0.34 |
+
+Two conclusions:
+
+1. **FCF yield is genuine stock selection, not a sector tilt.** It survives
+   industry adjustment (t = 3.04), so its power does not come from being long
+   cheap sectors. Profitability is marginally *stronger* within industry, as
+   Asness, Porter & Stevens (2000) predict.
+
+2. **Momentum is dead at every level of aggregation.** Industry momentum itself
+   is t = 0.51 and industry-relative stock momentum is t = −0.29. Moskowitz &
+   Grinblatt's (1999) proposition — that momentum is really an industry effect —
+   does not rescue it here. The non-replication is not an artifact of measuring
+   it at the wrong level.
+
+Adding all nine to the model changed nothing material: the top variants moved
+within ±0.04 Sharpe, i.e. inside noise. Together with Section 4 this is
+consistent evidence that the model **saturates at roughly 9–16 features**, which
+is what the effective-sample-size argument predicts.
 
 ---
 
@@ -224,11 +288,14 @@ dispersed and generally higher than the index's.
 
 ## 8. Limitations
 
+0. **Model selection is not statistically resolved.** See Section 1: no top
+   model is distinguishable from another, or from the no-fit composite, on 129
+   months. The reported winner is the largest point estimate, not a proven best.
 1. **Survivorship gap (the material one).** 309 of 982 ever-members (31%) have
    no free price history. Rank IC is comparatively robust to this; portfolio
    Sharpe is optimistic, because the missing names are disproportionately
    bankruptcies and takeovers — both tails are clipped. See `DATA_CARD.md`.
-2. **Deflated Sharpe 0.72** means ~1-in-4 odds of a false positive given 262
+2. **Deflated Sharpe 0.66** means ~1-in-3 odds of a false positive given 332
    trials. Not proof.
 3. **Large caps only.** Most published anomaly premia concentrate in small caps.
 4. **Fundamentals begin 2011** (XBRL phase-in), so the usable sample is 15 years.

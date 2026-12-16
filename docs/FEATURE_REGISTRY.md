@@ -1,13 +1,13 @@
 # Feature Registry
 
-_Auto-generated 2026-12-16 21:37 UTC — do not edit by hand._
+_Auto-generated 2026-12-16 21:59 UTC — do not edit by hand._
 _Regenerate with_ `python -m src.reporting.feature_docs`
 
 Every feature computed in this project is listed here, whether or not it worked. Features that failed are kept deliberately: the count of things tried is the denominator in the multiple-testing correction applied to the final model, so deleting the failures would inflate every headline number downstream.
 
-- **Registered features:** 88
-- **Evaluated at horizon 21d:** 88
-- **Total feature × horizon tests run:** 264
+- **Registered features:** 97
+- **Evaluated at horizon 21d:** 97
+- **Total feature × horizon tests run:** 291
 
 ## Column meanings
 
@@ -23,10 +23,11 @@ Every feature computed in this project is listed here, whether or not it worked.
 
 ## Results by category
 
-### Momentum  (8)
+### Momentum  (10)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
+| `industry_mom_12_1` | Industry Momentum (12-1) | Moskowitz & Grinblatt (1999) | +1 | 0.0052 | 0.094 | 0.51 | 0.12 | 0.10 | ✅ | rejected |
 | `mom_12_1` | Momentum 12-1 | Jegadeesh & Titman (1993); Asness, Moskowitz & Pedersen (2013) | +1 | -0.0034 | -0.053 | -0.26 | 0.02 | 0.00 | ❌ | rejected |
 | `mom_6_1` | Momentum 6-1 | Jegadeesh & Titman (1993) | +1 | -0.0097 | -0.166 | -0.93 | -0.03 | -0.06 | ❌ | rejected |
 | `mom_consistency` | Momentum Consistency | Grinblatt & Moskowitz (2004), 'Predicting stock price movements from past returns: the role of consistency' | +1 | 0.0047 | 0.090 | 0.45 | 0.06 | 0.04 | ✅ | rejected |
@@ -35,16 +36,18 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `mom_vol_scaled` | Volatility-Scaled Momentum | Barroso & Santa-Clara (2015); Moreira & Muir (2017) | +1 | -0.0026 | -0.041 | -0.21 | 0.03 | 0.01 | ❌ | rejected |
 | `prox_52w_high` | 52-Week High Proximity | George & Hwang (2004) | +1 | -0.0079 | -0.112 | -0.54 | -0.13 | -0.16 | ❌ | rejected |
 | `prox_52w_low` | 52-Week Low Proximity | George & Hwang (2004); Bhootra & Hur (2013) | +1 | 0.0025 | 0.049 | 0.24 | 0.17 | 0.14 | ✅ | rejected |
+| `rel_to_industry_mom` | Momentum Relative to Industry | Moskowitz & Grinblatt (1999); Asness, Porter & Stevens (2000) | +1 | -0.0032 | -0.061 | -0.29 | 0.01 | -0.01 | ❌ | rejected |
 
-### Reversal  (3)
+### Reversal  (4)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
+| `industry_mom_1m` | Industry Reversal (1m) | Hameed & Mian (2015), 'Industries and Stock Return Reversals' | -1 | -0.0011 | -0.020 | -0.10 | 0.21 | 0.15 | ✅ | rejected |
 | `rev_1m` | Short-Term Reversal (1m) | Jegadeesh (1990); Lehmann (1990) | -1 | -0.0023 | -0.045 | -0.23 | 0.13 | 0.06 | ✅ | rejected |
 | `rev_1w` | Short-Term Reversal (1w) | Da, Liu & Schaumburg (2014) | -1 | -0.0109 | -0.249 | -1.13 | 0.17 | 0.10 | ✅ | rejected |
 | `rev_lt` | Long-Term Reversal (36-13) | De Bondt & Thaler (1985) | -1 | 0.0135 | 0.260 | 0.96 | -0.08 | -0.10 | ❌ | rejected |
 
-### Value  (8)
+### Value  (10)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -54,6 +57,8 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `earnings_yield` | Earnings Yield | Basu (1977) | +1 | 0.0239 | 0.718 | 3.04 | 0.64 | 0.62 | ✅ | kept |
 | `ebit_to_ev` | EBIT / Enterprise Value | Gray & Vogel (2012), 'Analyzing Valuation Measures' | +1 | 0.0190 | 0.551 | 2.30 | 0.47 | 0.46 | ✅ | kept |
 | `fcf_yield` | Free Cash Flow Yield | Hou, Xue & Zhang (2015); practitioner standard | +1 | 0.0298 | 0.827 | 3.54 | 0.86 | 0.85 | ✅ | kept |
+| `ind_adj_book_to_market` | Industry-Adjusted Book-to-Market | Cohen & Polk (1998); Asness, Porter & Stevens (2000) | +1 | 0.0101 | 0.322 | 1.29 | 0.29 | 0.28 | ✅ | rejected |
+| `ind_adj_fcf_yield` | Industry-Adjusted FCF Yield | Asness, Porter & Stevens (2000), applied to the strongest standalone feature in this project | +1 | 0.0209 | 0.739 | 3.04 | 0.71 | 0.70 | ✅ | kept |
 | `rnd_to_mcap` | R&D to Market Cap | Chan, Lakonishok & Sougiannis (2001) | +1 | 0.0303 | 0.725 | 3.45 | 1.06 | 1.06 | ✅ | kept |
 | `sales_yield` | Sales Yield | Barbee, Mukherji & Raines (1996) | +1 | 0.0278 | 0.784 | 3.12 | 0.71 | 0.71 | ✅ | kept |
 
@@ -70,13 +75,14 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `piotroski_f` | Piotroski F-Score | Piotroski (2000) | +1 | 0.0100 | 0.453 | 2.12 | 0.02 | -0.01 | ✅ | kept |
 | `sbc_to_revenue` | Stock Comp Intensity ⭐ | Novel; motivated by the earnings-quality literature | -1 | 0.0117 | 0.273 | 1.25 | -0.27 | -0.27 | ❌ | rejected |
 
-### Profitability  (7)
+### Profitability  (8)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `cfroa` | Cash Flow Return on Assets | Sloan (1996); Piotroski (2000) | +1 | 0.0112 | 0.292 | 1.15 | 0.21 | 0.21 | ✅ | rejected |
 | `gross_margin` | Gross Margin | Novy-Marx (2013) | +1 | 0.0075 | 0.203 | 0.79 | 0.06 | 0.05 | ✅ | rejected |
 | `gross_profitability` | Gross Profitability | Novy-Marx (2013), 'The Other Side of Value' | +1 | 0.0116 | 0.329 | 1.20 | 0.16 | 0.15 | ✅ | rejected |
+| `ind_adj_profitability` | Industry-Adjusted Profitability | Novy-Marx (2013); Asness, Frazzini & Pedersen (2019) QMJ | +1 | 0.0138 | 0.769 | 3.19 | 0.69 | 0.67 | ✅ | kept |
 | `operating_margin` | Operating Margin | Soliman (2008), DuPont analysis | +1 | -0.0008 | -0.024 | -0.09 | -0.17 | -0.18 | ❌ | rejected |
 | `operating_profitability` | Operating Profitability | Fama & French (2015), five-factor model (RMW) | +1 | 0.0148 | 0.707 | 3.08 | 0.60 | 0.59 | ✅ | kept |
 | `roa` | Return on Assets | Balakrishnan, Bartov & Faurel (2010) | +1 | 0.0068 | 0.171 | 0.67 | 0.09 | 0.08 | ✅ | rejected |
@@ -96,7 +102,7 @@ Every feature computed in this project is listed here, whether or not it worked.
 |---|---|---|---|---|---|---|---|---|---|---|
 | `size_log_mcap` | Size (log market cap) | Banz (1981); Fama & French (1992) | -1 | -0.0182 | -0.556 | -2.36 | 0.40 | 0.39 | ✅ | kept |
 
-### Volatility  (16)
+### Volatility  (17)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -104,6 +110,7 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `beta_downside` | Downside Beta | Ang, Chen & Xing (2006) | +1 | 0.0121 | 0.149 | 0.66 | 0.27 | 0.26 | ✅ | rejected |
 | `coskewness` | Coskewness | Harvey & Siddique (2000) | -1 | 0.0054 | 0.120 | 0.53 | 0.09 | 0.06 | ❌ | rejected |
 | `downside_vol_252` | Downside Semi-Deviation (12m) | Ang, Chen & Xing (2006), 'Downside Risk' | +1 | 0.0054 | 0.073 | 0.31 | 0.23 | 0.22 | ✅ | rejected |
+| `ind_adj_ivol` | Industry-Adjusted Idiosyncratic Vol | Ang et al. (2006), industry-adjusted | -1 | -0.0038 | -0.081 | -0.34 | -0.09 | -0.10 | ✅ | rejected |
 | `ivol_capm_21` | Idiosyncratic Volatility (1m, CAPM) | Ang, Hodrick, Xing & Zhang (2006) | -1 | -0.0035 | -0.069 | -0.31 | -0.10 | -0.15 | ✅ | rejected |
 | `ivol_capm_252` | Idiosyncratic Volatility (12m, CAPM) | Ang, Hodrick, Xing & Zhang (2006) | -1 | -0.0024 | -0.038 | -0.16 | -0.13 | -0.13 | ✅ | rejected |
 | `kurt_252` | Realized Kurtosis (12m) | Amaya, Christoffersen, Jacobs & Vasquez (2015) | +0 | 0.0054 | 0.185 | 0.83 | 0.25 | 0.23 | — | rejected |
@@ -190,13 +197,15 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `ivol_x_termstructure` | Idio Vol x VIX Term Structure ⭐ | Novel; motivated by Ang et al. (2006) and the variance risk premium literature (Bollerslev, Tauchen & Zhou 2009) | -1 | 0.0137 | 0.243 | 1.02 | -0.20 | -0.24 | ❌ | rejected |
 | `value_x_creditregime` | Value x Credit Regime ⭐ | Novel; motivated by the distress-risk reading of value (Fama & French 1996; Campbell, Hilscher & Szilagyi 2008) | +1 | 0.0014 | 0.037 | 0.15 | -0.06 | -0.08 | ✅ | rejected |
 
-### Discovery  (6)
+### Discovery  (8)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `beta_asymmetry` | Downside minus Upside Beta ⭐ | Novel composite of Ang, Chen & Xing (2006) | +1 | 0.0098 | 0.256 | 1.09 | 0.52 | 0.49 | ✅ | rejected |
 | `capex_to_depreciation` | Capex / Depreciation ⭐ | Novel; motivated by Titman, Wei & Xie (2004) | -1 | -0.0070 | -0.264 | -0.99 | 0.22 | 0.21 | ✅ | rejected |
 | `cash_conversion` | Cash Conversion ⭐ | Novel composite; motivated by Sloan (1996) and Dechow (1994) | +1 | -0.0006 | -0.024 | -0.10 | -0.20 | -0.22 | ❌ | rejected |
+| `corr_to_industry` | Correlation to Own Industry ⭐ | Novel; motivated by Pukthuanthong & Roll (2009) on integration measured by co-movement | +1 | -0.0000 | -0.001 | -0.00 | 0.12 | 0.11 | ❌ | rejected |
+| `ind_return_dispersion` | Industry Return Dispersion ⭐ | Novel; related to Connor & Korajczyk return-dispersion work and Garcia & Urosevic (2013) | -1 | 0.0092 | 0.189 | 0.95 | -0.39 | -0.44 | ❌ | rejected |
 | `ivol_rank_change` | Idio Vol Rank Change (6m) ⭐ | Novel; extends Ang et al. (2006) to rank dynamics | -1 | 0.0044 | 0.149 | 0.59 | -0.23 | -0.27 | ❌ | rejected |
 | `net_debt_change` | Net Debt Change ⭐ | Novel; related to Bradshaw, Richardson & Sloan (2006) on external financing | -1 | 0.0027 | 0.135 | 0.53 | 0.25 | 0.22 | ❌ | rejected |
 | `value_rank_change` | Value Rank Change (12m) ⭐ | Novel; motivated by Asness, Moskowitz & Pedersen (2013) on value and momentum as complements | +1 | 0.0046 | 0.150 | 0.73 | 0.18 | 0.16 | ✅ | rejected |
@@ -206,6 +215,15 @@ Every feature computed in this project is listed here, whether or not it worked.
 Full specification of each feature: what it measures, why it should work, and how it is computed.
 
 ### Momentum
+
+#### `industry_mom_12_1` — Industry Momentum (12-1)
+
+- **Source:** Moskowitz & Grinblatt (1999)
+- **Hypothesis:** Industries, not individual stocks, carry momentum; industry momentum subsumes much of individual stock momentum. This matters here because individual momentum did NOT replicate, so the industry version is the direct test of whether the effect simply sits at a different level of aggregation.
+- **Formula:** `equal-weighted mean of peer-sector 12-1 momentum`
+- **Inputs:** adj_close, sector
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
 
 #### `mom_12_1` — Momentum 12-1
 
@@ -279,7 +297,25 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
 
+#### `rel_to_industry_mom` — Momentum Relative to Industry
+
+- **Source:** Moskowitz & Grinblatt (1999); Asness, Porter & Stevens (2000)
+- **Hypothesis:** Stock momentum measured against industry peers rather than the whole market. If momentum is purely an industry effect, this should carry NO signal once industry momentum is available -- a direct decomposition test.
+- **Formula:** `rank(mom_12_1) - sector mean of rank(mom_12_1)`
+- **Inputs:** adj_close, sector
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
 ### Reversal
+
+#### `industry_mom_1m` — Industry Reversal (1m)
+
+- **Source:** Hameed & Mian (2015), 'Industries and Stock Return Reversals'
+- **Hypothesis:** Industry-level returns reverse at the monthly horizon as liquidity providers are compensated for absorbing industry-wide order flow.
+- **Formula:** `equal-weighted mean of peer-sector 1-month return`
+- **Inputs:** adj_close, sector
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
 
 #### `rev_1m` — Short-Term Reversal (1m)
 
@@ -361,6 +397,24 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Hypothesis:** Cash generation net of maintenance investment is the cleanest value signal.
 - **Formula:** `(cfo_ttm - capex_ttm) / market_cap`
 - **Inputs:** cfo, capex, shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `ind_adj_book_to_market` — Industry-Adjusted Book-to-Market
+
+- **Source:** Cohen & Polk (1998); Asness, Porter & Stevens (2000)
+- **Hypothesis:** Within-industry value is stronger than across-industry value: comparing a bank's book-to-market with a software firm's mostly measures the industry, whereas comparing it with other banks measures mispricing.
+- **Formula:** `rank(B/M) - sector mean of rank(B/M)`
+- **Inputs:** equity, close, shares_outstanding, sector
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `ind_adj_fcf_yield` — Industry-Adjusted FCF Yield
+
+- **Source:** Asness, Porter & Stevens (2000), applied to the strongest standalone feature in this project
+- **Hypothesis:** FCF yield was the best single feature tested here (t = 3.54). If its power comes from sector tilts, industry-adjusting should weaken it; if from genuine stock selection, adjusting should preserve or improve it.
+- **Formula:** `rank(fcf_yield) - sector mean of rank(fcf_yield)`
+- **Inputs:** cfo, capex, close, shares_outstanding, sector
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
 
@@ -488,6 +542,15 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
 
+#### `ind_adj_profitability` — Industry-Adjusted Profitability
+
+- **Source:** Novy-Marx (2013); Asness, Frazzini & Pedersen (2019) QMJ
+- **Hypothesis:** Profitability levels differ structurally across industries, so within-industry profitability should be the cleaner quality signal.
+- **Formula:** `rank(operating_profitability) - sector mean`
+- **Inputs:** revenue, cogs, sgna, interest_exp, equity, sector
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
 #### `operating_margin` — Operating Margin
 
 - **Source:** Soliman (2008), DuPont analysis
@@ -601,6 +664,15 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Inputs:** adj_close
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
+
+#### `ind_adj_ivol` — Industry-Adjusted Idiosyncratic Vol
+
+- **Source:** Ang et al. (2006), industry-adjusted
+- **Hypothesis:** Volatility levels are structurally different across industries (utilities vs biotech), so the IVOL anomaly should be measured within industry.
+- **Formula:** `rank(ivol_252) - sector mean of rank(ivol_252)`
+- **Inputs:** adj_close, mkt_rf, sector
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
 
 #### `ivol_capm_21` — Idiosyncratic Volatility (1m, CAPM)
 
@@ -1012,6 +1084,24 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Inputs:** cfo, netinc
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
+
+#### `corr_to_industry` — Correlation to Own Industry ⭐ *novel*
+
+- **Source:** Novel; motivated by Pukthuanthong & Roll (2009) on integration measured by co-movement
+- **Hypothesis:** A stock decoupling from its own industry is either idiosyncratically troubled or undergoing a business change. Low co-movement with peers should predict lower returns because it signals unmodelled firm-specific risk.
+- **Formula:** `252-day correlation of daily returns with the equal-weighted peer-sector return`
+- **Inputs:** adj_close, sector
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `ind_return_dispersion` — Industry Return Dispersion ⭐ *novel*
+
+- **Source:** Novel; related to Connor & Korajczyk return-dispersion work and Garcia & Urosevic (2013)
+- **Hypothesis:** Stocks in industries where peer returns are widely dispersed face more idiosyncratic uncertainty, and high dispersion marks industries in transition. Assigned at the industry level, so this is an industry-risk measure rather than a stock one.
+- **Formula:** `cross-sectional std of 1-month peer returns within sector`
+- **Inputs:** adj_close, sector
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
 
 #### `ivol_rank_change` — Idio Vol Rank Change (6m) ⭐ *novel*
 
