@@ -1,13 +1,13 @@
 # Feature Registry
 
-_Auto-generated 2026-12-16 22:23 UTC — do not edit by hand._
+_Auto-generated 2026-12-16 22:30 UTC — do not edit by hand._
 _Regenerate with_ `python -m src.reporting.feature_docs`
 
 Every feature computed in this project is listed here, whether or not it worked. Features that failed are kept deliberately: the count of things tried is the denominator in the multiple-testing correction applied to the final model, so deleting the failures would inflate every headline number downstream.
 
-- **Registered features:** 97
-- **Evaluated at horizon 21d:** 97
-- **Total feature × horizon tests run:** 291
+- **Registered features:** 104
+- **Evaluated at horizon 21d:** 104
+- **Total feature × horizon tests run:** 312
 
 ## Column meanings
 
@@ -155,6 +155,18 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `buyback_yield` | Buyback Yield | Ikenberry, Lakonishok & Vermaelen (1995) | +1 | 0.0169 | 0.493 | 2.12 | 0.44 | 0.43 | ✅ | kept |
 | `net_share_issuance` | Net Share Issuance | Pontiff & Woodgate (2008); Daniel & Titman (2006) | -1 | -0.0196 | -0.640 | -2.78 | 0.38 | 0.36 | ✅ | kept |
 | `shareholder_yield` | Total Shareholder Yield | Boudoukh, Michaely, Richardson & Roberts (2007) | +1 | 0.0185 | 0.448 | 1.77 | 0.30 | 0.29 | ✅ | rejected |
+
+### Insider  (7)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `insider_buy_sell_ratio_12m` | Insider Buy/Sell Ratio (12m) ⭐ | Seyhun (1998), 'Investment Intelligence from Insider Trading' | +1 | 0.0048 | 0.189 | 0.78 | 0.22 | 0.21 | ✅ | rejected |
+| `insider_buy_value_6m` | Insider PURCHASES only (6m, % of mkt cap) ⭐ | Lakonishok & Lee (2001) | +1 | 0.0029 | 0.129 | 0.61 | 0.12 | 0.10 | ✅ | rejected |
+| `insider_buyer_count_6m` | Distinct Insider Buyers (6m) ⭐ | Seyhun (1986) | +1 | 0.0025 | 0.119 | 0.55 | 0.09 | 0.07 | ✅ | rejected |
+| `insider_net_buy_shares_12m` | Insider Net Buying (12m, % shares out) ⭐ | Jeng, Metrick & Zeckhauser (2003) | +1 | 0.0049 | 0.160 | 0.63 | 0.25 | 0.24 | ✅ | rejected |
+| `insider_net_buy_value_6m` | Insider Net Buying (6m, % of mkt cap) ⭐ | Lakonishok & Lee (2001); Jeng, Metrick & Zeckhauser (2003) | +1 | 0.0116 | 0.405 | 1.77 | 0.50 | 0.47 | ✅ | rejected |
+| `insider_officer_net_buy_6m` | Officer/Director Net Buying (6m) ⭐ | Lakonishok & Lee (2001); Fidrmuc, Goergen & Renneboog (2006) | +1 | 0.0132 | 0.464 | 2.06 | 0.58 | 0.56 | ✅ | kept |
+| `insider_sell_value_6m` | Insider SALES only (6m, % of mkt cap) ⭐ | Lakonishok & Lee (2001) | +0 | -0.0131 | -0.477 | -2.06 | -0.66 | -0.69 | — | kept |
 
 ### Earnings  (4)
 
@@ -898,6 +910,72 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Inputs:** dividends, buyback, shares_outstanding, close
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
+
+### Insider
+
+#### `insider_buy_sell_ratio_12m` — Insider Buy/Sell Ratio (12m) ⭐ *novel*
+
+- **Source:** Seyhun (1998), 'Investment Intelligence from Insider Trading'
+- **Hypothesis:** The balance of buying to selling activity, measured by transaction COUNT rather than value, so a single large sale does not dominate. Scale-free and comparable across firms.
+- **Formula:** `(n_buys - n_sells) / (n_buys + n_sells) over trailing 365d`
+- **Inputs:** insider_transactions
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `insider_buy_value_6m` — Insider PURCHASES only (6m, % of mkt cap) ⭐ *novel*
+
+- **Source:** Lakonishok & Lee (2001)
+- **Hypothesis:** Purchases are the informative side: insiders buy only to profit, whereas they sell for liquidity and diversification. Purchase-only should beat the net measure.
+- **Formula:** `sum(purchase value over trailing 182d) / market_cap`
+- **Inputs:** insider_transactions, close, shares_outstanding
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `insider_buyer_count_6m` — Distinct Insider Buyers (6m) ⭐ *novel*
+
+- **Source:** Seyhun (1986)
+- **Hypothesis:** Consensus among insiders is more informative than a single large trade: several independent buyers means several people reached the same conclusion.
+- **Formula:** `count of distinct reporting owners buying in trailing 182d`
+- **Inputs:** insider_transactions
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `insider_net_buy_shares_12m` — Insider Net Buying (12m, % shares out) ⭐ *novel*
+
+- **Source:** Jeng, Metrick & Zeckhauser (2003)
+- **Hypothesis:** Share-count version over a longer window: insider information decays slowly, and the share measure is immune to the price errors that affect value measures.
+- **Formula:** `sum(signed shares over 365d) / shares_outstanding`
+- **Inputs:** insider_transactions, shares_outstanding
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `insider_net_buy_value_6m` — Insider Net Buying (6m, % of mkt cap) ⭐ *novel*
+
+- **Source:** Lakonishok & Lee (2001); Jeng, Metrick & Zeckhauser (2003)
+- **Hypothesis:** Net insider purchases signal that people with private information believe the stock is cheap; scaled by market cap so the signal is comparable across firm sizes.
+- **Formula:** `sum(signed trade value over trailing 182d) / market_cap`
+- **Inputs:** insider_transactions, close, shares_outstanding
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+- **Notes:** Trade value is recomputed as shares x market close, never the filer-reported price (which contains gross errors).
+
+#### `insider_officer_net_buy_6m` — Officer/Director Net Buying (6m) ⭐ *novel*
+
+- **Source:** Lakonishok & Lee (2001); Fidrmuc, Goergen & Renneboog (2006)
+- **Hypothesis:** Officers and directors are better informed than 10% beneficial owners, whose trades are often portfolio rebalancing. Restricting to them should sharpen the signal.
+- **Formula:** `signed value from officer/director filings (182d) / market_cap`
+- **Inputs:** insider_transactions, close, shares_outstanding
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `insider_sell_value_6m` — Insider SALES only (6m, % of mkt cap) ⭐ *novel*
+
+- **Source:** Lakonishok & Lee (2001)
+- **Hypothesis:** Sales are expected to carry LITTLE information, since they are dominated by liquidity and diversification motives. Included as the control that makes the purchase result interpretable; a strong result here would suggest the purchase signal is really a trading-activity proxy.
+- **Formula:** `-sum(sale value over trailing 182d) / market_cap`
+- **Inputs:** insider_transactions, close, shares_outstanding
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +0
 
 ### Earnings
 

@@ -300,6 +300,60 @@ is what the effective-sample-size argument predicts.
 
 ---
 
+## 6b. Insider trading: the control invalidates the signal
+
+A genuinely new information source (SEC structured Form 3/4/5 datasets,
+**243,753 cleaned open-market transactions, 2011–2026Q1**), added because the
+saturation evidence said the price/fundamental space was exhausted. Seven
+features, signs pre-registered, including a deliberate **control**.
+
+| Feature | IC | t-NW | Status |
+|---|---|---|---|
+| `insider_officer_net_buy_6m` | 0.013 | **+2.07** | kept |
+| `insider_sell_value_6m` *(control)* | −0.013 | **−2.06** | kept |
+| `insider_net_buy_value_6m` | 0.012 | +1.77 | rejected |
+| `insider_buy_sell_ratio_12m` | 0.005 | +0.79 | rejected |
+| `insider_net_buy_shares_12m` | 0.005 | +0.63 | rejected |
+| **`insider_buy_value_6m`** *(purchases only)* | 0.003 | **+0.61** | rejected |
+| `insider_buyer_count_6m` *(Seyhun consensus)* | 0.003 | +0.55 | rejected |
+
+**The control does its job, and it kills the result.** When writing
+`insider_sell_value_6m` the registry entry stated: *"a strong result here would
+suggest the purchase signal is really a trading-activity proxy."* That is
+exactly what happened:
+
+- The control is **as significant as the signal** (|t| = 2.06 vs 2.07).
+- `insider_officer_net_buy_6m` correlates **−0.94** with the control, and
+  `insider_net_buy_value_6m` correlates **−0.96**. The "net buying" features
+  are, numerically, *negative selling activity*.
+- Sales outnumber purchases **12× by count and 13× by value** ($662B vs $52B),
+  so any net measure is mechanically dominated by selling.
+- **The literature's core claim does not replicate.** Lakonishok & Lee (2001)
+  and Jeng, Metrick & Zeckhauser (2003) find PURCHASES are the informative side.
+  Purchase-only here is t = 0.61, and Seyhun's (1986) consensus measure is
+  t = 0.55 — nothing.
+
+So the two "significant" insider features measure **selling activity, not
+information**. A plausible reason for the non-replication: the published results
+concentrate in small caps, where an insider purchase is material relative to
+market cap. In S&P 500 mega-caps, insider purchases are rare and tiny.
+
+Inside the model, they add nothing detectable (paired by month, same folds):
+
+| Variant | Features | IC | IC t | Net Sharpe | Diff vs. baseline | p |
+|---|---|---|---|---|---|---|
+| accounting only | 6 | 0.0214 | 3.89 | **0.969** | — | — |
+| + kept insider | 8 | 0.0230 | 4.27 | 0.814 | −0.47%/yr | 0.653 |
+| + all insider | 14 | 0.0245 | **4.48** | 0.758 | −0.76%/yr | 0.539 |
+| insider only | 8 | 0.0078 | 1.33 | 0.322 | −3.14%/yr | 0.137 |
+
+A nuance worth recording: insider features *raise* rank IC and its t-statistic
+while *lowering* portfolio Sharpe. They improve the ordering across the middle of
+the cross-section but not in the extreme quintiles, which is what a long-short
+book actually trades. Neither difference is statistically detectable.
+
+---
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same
