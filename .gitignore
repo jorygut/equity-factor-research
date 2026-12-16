@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+data/raw/
+data/interim/
+data/processed/
+*.parquet
+*.duckdb
+*.db
+logs/*.log
+.cache/
+*.sqlite
+results/runs/*/artifacts/
+.DS_Store
+.ipynb_checkpoints/
