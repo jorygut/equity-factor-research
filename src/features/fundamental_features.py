@@ -299,9 +299,19 @@ def capex_intensity(ctx): return _ratio(_s(ctx, "capex"), _s(ctx, "assets"))
          formula="log(shares_outstanding / shares_outstanding_4q_ago)",
          inputs=["shares_outstanding"], availability_lag_days=0, expected_sign=-1)
 def net_share_issuance(ctx):
-    L = _lag(ctx, "shares_outstanding", 4)
-    r = _ratio(L["shares_outstanding_lag0"], L["shares_outstanding_lag4"])
-    return np.log(r.where(r > 0))
+    # MUST use the split-adjusted, cleaned share series. On raw counts a 2:1
+    # split reads as log(2) = +0.69 of "issuance" that never happened -- 70% of
+    # split events in this sample produced exactly that spurious spike -- and
+    # filer errors (CSX reporting 1.0 share) produce values above 20 in logs.
+    sh = ctx.shares_clean
+    r = sh / sh.shift(12)                     # 12 monthly rebalances = 1 year
+    out = np.log(r.where(r > 0))
+    s = out.stack(future_stack=True)
+    s.index.names = ["date", "ticker"]
+    # Genuine annual share-count changes beyond +/-50% are essentially always
+    # data errors or transformative M&A; clipped rather than dropped so the
+    # observation is retained.
+    return s.clip(-0.5, 0.5)
 
 
 @feature(id="buyback_yield", name="Buyback Yield", category="issuance",
@@ -434,6 +444,14 @@ def earnings_vol(ctx):
 # COMPOSITE SCORES
 # ══════════════════════════════════════════════════════════════════════════
 
+def _issuance_ok(ctx, idx) -> pd.Series:
+    """Piotroski's no-new-issuance test, on the split-adjusted share series."""
+    sh = ctx.shares_clean
+    r = (sh / sh.shift(12)).stack(future_stack=True)
+    r.index.names = ["date", "ticker"]
+    return (r.reindex(idx) <= 1.001)
+
+
 @feature(id="piotroski_f", name="Piotroski F-Score", category="quality",
          citation="Piotroski (2000)",
          hypothesis="A nine-point checklist of profitability, leverage and "
@@ -468,7 +486,7 @@ def piotroski_f(ctx):
                     < pd.Series(safe_div(g("debt_lt", 4).to_numpy(), a4.to_numpy()), index=idx),
         "liq_up": pd.Series(safe_div(g("assets_current", 0).to_numpy(), g("liabilities_current", 0).to_numpy()), index=idx)
                   > pd.Series(safe_div(g("assets_current", 4).to_numpy(), g("liabilities_current", 4).to_numpy()), index=idx),
-        "no_issue": g("shares_outstanding", 0) <= g("shares_outstanding", 4) * 1.001,
+        "no_issue": _issuance_ok(ctx, idx),
         "margin_up": margin_change(ctx).reindex(idx) > 0,
         "turnover_up": pd.Series(safe_div(g("revenue", 0).to_numpy(), a0.to_numpy()), index=idx)
                        > pd.Series(safe_div(g("revenue", 4).to_numpy(), a4.to_numpy()), index=idx),
@@ -479,7 +497,7 @@ def piotroski_f(ctx):
         "roa_up": roa0.notna() & roa4.notna(), "accrual_ok": cfo0.notna() & a0.notna() & roa0.notna(),
         "lev_down": g("debt_lt", 0).notna() & g("debt_lt", 4).notna(),
         "liq_up": g("assets_current", 0).notna() & g("assets_current", 4).notna(),
-        "no_issue": g("shares_outstanding", 0).notna() & g("shares_outstanding", 4).notna(),
+        "no_issue": _issuance_ok(ctx, idx).notna(),
         "margin_up": margin_change(ctx).reindex(idx).notna(),
         "turnover_up": g("revenue", 0).notna() & g("revenue", 4).notna(),
     }

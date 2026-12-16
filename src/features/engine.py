@@ -140,21 +140,39 @@ class FeatureContext:
         return cf.reindex(index=self.rebal, columns=self.px.columns).fillna(1.0)
 
     @cached_property
-    def market_cap(self) -> pd.Series:
-        """PIT market cap: AS-TRADED close x most recently filed share count.
+    def shares_clean(self) -> pd.DataFrame:
+        """Cleaned shares outstanding on TODAY's split basis (wide date x ticker).
 
-        Both terms must be on the same share basis. Yahoo's close is adjusted to
-        today's split basis while SEC share counts are as-reported, so the close
-        is un-adjusted via `split_factor` first. Without that step AAPL's Jan-2011
-        market cap comes out at $11.2B instead of ~$310B -- an error of exactly
-        the 28x subsequent split factor, and one that leaks future information.
+        Raw SEC cover-page counts contain gross filer errors -- CSX reported 1.0
+        share in 2011-04 -- affecting 205 of 595 tickers. See src/data/shares.py.
         """
-        sh = self.f("shares_outstanding")
-        px_actual = self.close_rebal * self.split_factor
-        px = px_actual.stack(future_stack=True)
+        from src.data.shares import build as build_shares
+        sh = build_shares(dates=self.rebal)
+        return sh.reindex(index=self.rebal, columns=self.px.columns)
+
+    @cached_property
+    def market_cap(self) -> pd.Series:
+        """PIT market cap = split-ADJUSTED price x split-ADJUSTED share count.
+
+        Both terms on today's basis, which is algebraically identical to
+        as-traded price x as-reported shares but computable from a share series
+        that can be cleaned. Two distinct bugs are closed here:
+
+          1. Mixing adjusted prices with as-reported share counts embeds FUTURE
+             split events (AAPL Jan-2011: $11.2B instead of ~$310B).
+          2. Raw share counts contain filer errors severe enough to corrupt
+             market cap outright for a third of the universe.
+        """
+        # `close` (split-adjusted ONLY), never `adj_close` (also
+        # dividend-adjusted). Using adj_close understates historical market cap
+        # by the cumulative dividend factor -- JNJ Jan-2011 comes out at $104B
+        # instead of ~$165B, and the error is largest for the highest-yielding
+        # firms, which is its own cross-sectional bias.
+        px = self.close_rebal.stack(future_stack=True)
         px.index.names = ["date", "ticker"]
-        mc = (px * sh.reindex(px.index)).rename("market_cap")
-        return mc
+        sh = self.shares_clean.stack(future_stack=True)
+        sh.index.names = ["date", "ticker"]
+        return (px * sh.reindex(px.index)).rename("market_cap")
 
 
 # ── helpers shared by many features ──────────────────────────────────────────

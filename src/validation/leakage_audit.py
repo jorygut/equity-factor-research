@@ -202,11 +202,51 @@ def audit_market_cap() -> None:
     check("market cap: index median in a plausible range", ok,
           f"median ${recent.median():.1f}B, {100*recent.between(5,200).mean():.0f}% of months in $5-200B")
 
+    # BROAD check, not just reference points. The six-point check passed while a
+    # third of the universe had corrupt share counts, because the reference
+    # names happened to be clean. Every S&P 500 member should be worth at least
+    # $1bn, and jumps between consecutive months should be bounded by what
+    # prices can actually do.
+    bn = mc.dropna() / 1e9
+    too_small = float((bn < 1.0).mean())
+    check("market cap: <0.5% of member-months below $1bn", too_small < 0.005,
+          f"{100*too_small:.2f}% of member-months below $1bn")
+
+    w = mc.unstack("ticker").sort_index()
+    ratio = (w / w.shift(1)).stack(future_stack=True).dropna()
+    jumpy = float(((ratio > 3) | (ratio < 1 / 3)).mean())
+    check("market cap: month-to-month jumps are rare", jumpy < 0.005,
+          f"{100*jumpy:.2f}% of consecutive months move >3x")
+
+
+def audit_shares() -> None:
+    """Share counts must be split-consistent and free of filer unit errors."""
+    from src.features.engine import FeatureContext
+    ctx = FeatureContext.build()
+    sh = ctx.shares_clean
+
+    # Upper bound is 30bn, not 20bn: NVDA genuinely has ~24bn shares after its
+    # 2024 10:1 split, as do AAPL (14.5bn) and GOOG (12.3bn). A tighter bound
+    # flags the largest legitimate companies in the index.
+    last = sh.ffill().iloc[-1].dropna()
+    bad = int(((last < 1e6) | (last > 3e10)).sum())
+    check("shares: latest counts all plausible", bad == 0,
+          f"{bad} tickers outside 1M-30B shares (max {last.max():,.0f})")
+
+    # On a split-ADJUSTED series, year-over-year changes above ~50% are data
+    # errors or transformative M&A, not routine. A split would show up here as
+    # exactly log(ratio) if the adjustment were wrong.
+    chg = np.log(sh / sh.shift(12)).stack(future_stack=True).dropna()
+    big = float((chg.abs() > 0.69).mean())
+    check("shares: no split signatures in YoY change", big < 0.02,
+          f"{100*big:.2f}% of firm-years change by more than 2x")
+
 
 def run_all() -> pd.DataFrame:
     RESULTS.clear()
     audit_prices()
     audit_market_cap()
+    audit_shares()
     audit_membership()
     audit_labels()
     audit_fundamentals_asof()

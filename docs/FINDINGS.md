@@ -8,55 +8,57 @@ everything tried is used to deflate the headline numbers.
 
 ## 1. Headline result
 
-> **A note on what changed.** An earlier version of this document reported a
-> net Sharpe of 1.04 driven by value and payout features. That result was
-> contaminated by a **split-adjustment look-ahead bug** (Section 2). Every
-> market-cap-scaled feature was affected. The numbers below are post-fix. The
-> bug was found late, by accident, while validating an unrelated dataset.
+> **Read Section 2 before quoting any number here.** This document has been
+> revised twice. Three separate data-quality bugs were found *after* the first
+> results were produced, and **each fix reduced the apparent edge**:
+>
+> | Stage | Net Sharpe | Deflated Sharpe |
+> |---|---|---|
+> | Original (contaminated) | 1.016 | 0.664 |
+> | After split-adjustment fix | 0.969 | 0.597 |
+> | **After share-count fix (current)** | **0.804** | **0.369** |
+>
+> That monotone decline is the single most informative result in the project.
 
-LightGBM on the features that passed significance screening, trained
-walk-forward with purge and embargo, out-of-sample **2016-02 to 2026-10
-(129 months, 11 folds)**:
+LightGBM (shallow) on the screened feature set, walk-forward with purge and
+embargo, out-of-sample **2016-02 to 2026-10 (129 months, 11 folds)**:
 
 | Metric | Value |
 |---|---|
-| Rank IC | **+0.0214** (IR 1.05, Newey–West t **3.89**, hit rate 63.6%) |
-| Quintile long–short Sharpe | 1.011 gross / **0.969 net** |
-| Annualized return | +5.16% gross / **+4.95% net** |
-| Turnover | 0.69×/month |
-| Max drawdown | **−5.9%** |
-| **Deflated Sharpe** (332 trials) | **0.597** |
-| FF5 + momentum alpha | **+4.59%/yr**, t = 3.04, p = 0.0024, R² = 0.083 |
-| Sector-neutral net Sharpe | 0.764 |
+| Rank IC | **+0.0246** (IR 1.05, Newey–West t **3.83**, hit rate ~63%) |
+| Quintile long–short Sharpe | 0.833 gross / **0.804 net** |
+| Annualized return | +5.52% gross / **+5.33% net** |
+| Turnover | 0.63×/month |
+| Max drawdown | **−6.2%** |
+| **Deflated Sharpe** (349 trials) | **0.369** |
+| FF5 + momentum alpha | **+4.74%/yr**, t = 3.33, p = 0.0009, R² = 0.327 |
+| Sector-neutral net Sharpe | 0.707 |
+| Positive OOS years | **11/11 by return**, 10/11 by IC |
 
-Model: `L4_lgbm_kept:smooth` — LightGBM on the screened feature set, with
-predictions EWMA-smoothed (α = 0.5) to cut turnover.
+### What this actually supports
 
-### The most important caveat in this document
+**A deflated Sharpe of 0.37 means the result is MORE LIKELY THAN NOT a false
+positive**, given the 349 trials run in this project. That is the honest
+headline. The supporting evidence is genuinely mixed:
 
-**None of the top models is statistically distinguishable from any other — and
-that includes the zero-fit baseline.** Paired Newey–West tests on monthly
-long-short returns:
+*In favour:* 11/11 positive out-of-sample years; alpha of +4.74%/yr at t = 3.33
+against FF5+momentum; IC t-statistic of 3.83; survives sector-neutralization
+(0.707) and costs up to 30bps/side; and the surviving features
+(profitability, share issuance) are among the best-replicated anomalies in the
+literature.
 
-| Comparison | Difference | t | p | Verdict |
-|---|---|---|---|---|
-| best vs. `L10_lgbm_kept_shallow` | +0.32%/yr | +0.52 | 0.605 | not distinguishable |
-| best vs. rank-ensemble | +0.23%/yr | +0.31 | 0.756 | not distinguishable |
-| best vs. `L8_lgbm_clusters_recency` | +0.88%/yr | +0.74 | 0.457 | not distinguishable |
-| best vs. `L5_lgbm_clusters` | +0.93%/yr | +0.87 | 0.385 | not distinguishable |
-| **best vs. equal-weight composite** | **+1.44%/yr** | **+0.98** | **0.329** | **not distinguishable** |
+*Against:* the deflated Sharpe; the fact that no model is statistically
+distinguishable from a zero-fit baseline (below); and — most importantly — that
+the estimate fell by 21% with each round of bug-fixing, which is not the
+behaviour of a robust result.
 
-The standard error of an annualized Sharpe on 129 months is ≈ **0.30**, so a
-0.97-vs-0.54 headline gap against the no-fit composite sits *inside* one
-standard error of the difference. The learners' advantage is **suggestive —
-clearer in IC t-statistics (3.89 vs 2.90) than in Sharpe — but not statistically
-established.**
+### No model is distinguishable from the baseline
 
-**Honest framing.** An IC of 0.021 and a net Sharpe of ~0.97 in large-cap US
-equities is a credible result, not a remarkable one, and matches the published
-literature. The deflated Sharpe of 0.60 means roughly a **2-in-5 chance this is
-a false positive** given the 332 trials run. It is not proof of an exploitable
-edge.
+Paired Newey–West tests on monthly long-short returns put every candidate,
+including the no-fit equal-weight composite, within noise of the winner
+(p = 0.23–0.76). The standard error of an annualized Sharpe on 129 months is
+≈ **0.30**. The learners' advantage is visible more reliably in IC
+t-statistics than in Sharpe, and is **not statistically established**.
 
 ---
 
@@ -138,6 +140,46 @@ plausible $5–200B range. Both are now part of the 13-check gate.
 sufficient. Any computation that multiplies or divides quantities from two
 different sources needs a check that they share a basis, pinned to an external
 reference value.
+
+### 2b. The systematic bug hunt that followed
+
+Because the split bug was found by accident, every computation combining
+quantities from different sources was then audited deliberately. That found
+**three more defects**, two of them material:
+
+**(i) Corrupt share counts — 205 of 595 tickers (34%).** CSX reported
+`shares_outstanding = 1.0` on 2011-04-01 (it had ~370 million). Across the
+universe there are 780 consecutive jumps exceeding 5×. A bad share count
+corrupts market cap outright, so this reached every market-cap-scaled feature —
+including the ones the split fix had just repaired.
+
+**(ii) Splits contaminating share-issuance features.** `net_share_issuance`
+divides share counts a year apart, so a 2:1 split read as log(2) = +0.69 of
+"issuance" that never occurred. **70% of split events produced exactly such a
+spurious spike**, and filer errors pushed some values above 20 in logs (a
+billion-fold share increase). This was a *kept* feature. Fixing it made the
+signal **stronger** (t = −2.78 → −2.91, net Sharpe 0.36 → 0.48), which is the
+expected direction when removing noise rather than signal.
+
+**(iii) A dividend-adjustment regression I introduced while fixing (i).**
+Switching market cap to `adj_close` silently applied dividend adjustment too,
+understating JNJ's 2011 market cap at $104B against ~$165B — with the error
+largest for the highest-yielding firms, i.e. its own cross-sectional bias. Only
+`close` (split-adjusted, *not* dividend-adjusted) is correct here. Caught by the
+same reference-value check.
+
+Also fixed: a missing-data bug in my own fallback logic (pivoting on
+`shares_outstanding` alone omitted the 25 tickers that never tag it, so
+reindexing the diluted-share fallback to those columns discarded exactly the
+tickers the fallback existed to rescue). Tickers with no share data: 24 → 6.
+
+**The gate grew from 11 checks to 17**, and the new ones are deliberately
+*broad* rather than spot-checks — the original six-point market-cap check passed
+while a third of the universe had corrupt share counts, because the six
+reference names happened to be clean. The additions test the whole distribution:
+share counts within plausible bounds, no split signatures in year-over-year
+share changes, under 0.5% of member-months below $1bn, and month-to-month market
+cap jumps above 3× being rare.
 
 ---
 

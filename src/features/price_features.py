@@ -399,11 +399,11 @@ def turnover_21(ctx: FeatureContext) -> pd.DataFrame:
     # as-reported share counts. Dollar volume (close x volume) is invariant to
     # this, since price is divided by the same factor -- so amihud_illiq and
     # dollar_vol_21 are unaffected.
+    # Yahoo's volume is already on today's split basis, as is shares_clean, so
+    # the ratio is consistent with no further adjustment.
     vol21 = ctx.volume.rolling(21, min_periods=15).mean().reindex(ctx.rebal)
-    vol21_actual = vol21 / ctx.split_factor.reindex(columns=vol21.columns).fillna(1.0)
-    sh = ctx.f("shares_outstanding").unstack("ticker").reindex(ctx.rebal)
-    sh = sh.reindex(columns=vol21.columns)
-    return pd.DataFrame(safe_div(vol21_actual.to_numpy(), sh.to_numpy()),
+    sh = ctx.shares_clean.reindex(columns=vol21.columns)
+    return pd.DataFrame(safe_div(vol21.to_numpy(), sh.to_numpy()),
                         index=vol21.index, columns=vol21.columns)
 
 

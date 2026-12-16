@@ -30,7 +30,7 @@ from src.logging_utils import get_logger
 
 log = get_logger("models.robustness")
 
-BEST_DEFAULT = "L4_lgbm_kept:smooth"
+BEST_DEFAULT = "L10_lgbm_kept_shallow:smooth"
 
 
 def load_best(name: str = BEST_DEFAULT) -> tuple[pd.Series, pd.Series]:
