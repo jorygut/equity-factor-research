@@ -56,8 +56,18 @@ def walk_forward_folds(dates: pd.DatetimeIndex, horizon: int,
 
     folds, i = [], 0
     test_start = dates[dates >= first_test].min() if (dates >= first_test).any() else None
-    while test_start is not None and test_start <= dates.max():
-        test_end = test_start + pd.DateOffset(months=test_months)
+    while test_start is not None:
+        # Test windows must be strictly non-overlapping. Advancing to the first
+        # date >= the previous window's end (rather than > it) makes consecutive
+        # windows share a boundary date, which produces duplicate (date, ticker)
+        # keys in the stitched out-of-sample predictions and breaks every
+        # downstream reindex.
+        boundary = test_start + pd.DateOffset(months=test_months)
+        test_dates = dates[(dates >= test_start) & (dates < boundary)]
+        if len(test_dates) == 0:
+            break
+        test_end = test_dates.max()
+
         # Purge + embargo: training must end far enough before the test window
         # that no training label resolves inside it and no feature window overlaps.
         gap = pd.Timedelta(days=int(np.ceil((horizon + PURGE_DAYS + EMBARGO_DAYS) * 365 / 252)))
@@ -65,9 +75,10 @@ def walk_forward_folds(dates: pd.DatetimeIndex, horizon: int,
         train_start = (train_end - pd.DateOffset(years=rolling_years)) if rolling_years else start
         if train_end > train_start:
             folds.append(Fold(fold=i, train_start=train_start, train_end=train_end,
-                              test_start=test_start, test_end=min(test_end, dates.max())))
+                              test_start=test_start, test_end=test_end))
             i += 1
-        nxt = dates[dates >= test_end]
+
+        nxt = dates[dates > test_end]
         test_start = nxt.min() if len(nxt) else None
     return folds
 
@@ -114,3 +125,15 @@ if __name__ == "__main__":
         print(f"\n=== horizon {h}d: {len(folds)} folds ===")
         print(describe(folds).to_string(index=False))
         print("no-overlap verified:", verify_no_overlap(folds, h))
+
+
+def verify_disjoint_tests(folds: list[Fold]) -> bool:
+    """Test windows must not overlap, or stitched OOS predictions duplicate keys."""
+    ok = True
+    for a, b in zip(folds[:-1], folds[1:]):
+        if b.test_start <= a.test_end:
+            log.error("folds %d/%d test windows overlap: %s..%s vs %s..%s",
+                      a.fold, b.fold, a.test_start.date(), a.test_end.date(),
+                      b.test_start.date(), b.test_end.date())
+            ok = False
+    return ok
