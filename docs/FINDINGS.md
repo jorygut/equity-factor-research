@@ -40,6 +40,50 @@ embargo, out-of-sample **2016-02 to 2026-10 (129 months, 11 folds)**:
 Surviving features (4 of 111): `ind_adj_profitability`,
 `operating_profitability`, `net_share_issuance`, `buyback_yield`.
 
+### Probability of Backtest Overfitting — the strongest evidence against the headline
+
+Combinatorially symmetric cross-validation (Bailey, Borwein, López de Prado &
+Zhu 2017) over 12,870 splits of the 129 out-of-sample months:
+
+| Strategy set | PBO | IS→OOS degradation slope |
+|---|---|---|
+| As-reported (N=28) | 0.306 | **−0.671** |
+| **With smoothing-α as a trial (N=70)** | **0.488** | **−0.728** |
+
+The **slope** is the number that matters. +1.0 would mean in-sample ranking
+transfers perfectly out of sample; 0 would mean selection is uninformative.
+Measured at **−0.67 to −0.73, picking the in-sample winner is actively
+counterproductive** — the models that look best in-sample do systematically
+worse out of sample.
+
+And the alpha grid is the honest accounting. The EWMA smoothing parameter was
+set once at 0.5, never varied, and never counted as a trial — yet it moves the
+headline model's net Sharpe by **+0.40**, three times the +0.13 average. That
+model ranks **6th of 14 on raw predictions (0.517)** and 1st only after
+smoothing (0.921); the genuinely best raw model (`L3_ridge_kept`, 0.672) gets
+*worse* when smoothed. A rank inversion that large between a model and its own
+EWMA is the signature of selection on noise. Counting α as the free parameter
+it is pushes PBO to 0.488 with a median logit of +0.03 — **model selection here
+is a coin flip**.
+
+PBO is reported as a *lower bound*: CSCV sees only the strategies in the
+matrix, not the 419 trials actually run. It complements the deflated Sharpe
+rather than replacing it.
+
+### A fifth bug: the feature-selection step leaks
+
+`src/models/experiments.py` chooses its feature set (`kept`, `reps`, `best`)
+from `results_store.latest()`, which is computed by `validation/evaluate.py`
+over the **full 2008–2026 sample** — including every walk-forward test window.
+The purged CV *inside* each model is correct; the selection step **in front of
+it** is not. All five final candidates had their inputs chosen with knowledge
+of the out-of-sample period.
+
+This is a genuine look-ahead and is not yet fixed. It is recorded here rather
+than silently corrected, because the 419-trial history and every number in this
+document were produced under it. The fix (per-fold selection inside the
+training window) is expected to *lower* the headline further.
+
 ### What this actually supports
 
 A deflated Sharpe of **0.52** means the result is, after accounting for 370
@@ -469,6 +513,41 @@ evaluation: the point estimate is encouraging and the evidence is absent.
 **What this means practically:** short interest and attention are the most
 promising untested leads here. Both need longer histories than free sources
 provide — which is a purchasing decision, not a modelling one.
+
+---
+
+## 6d. Published anomalies that do not replicate in this universe
+
+A running tally, because the pattern has become the project's central empirical
+finding. Every entry below was pre-registered with an expected sign and tested
+identically.
+
+| Effect | Source | Result |
+|---|---|---|
+| Momentum — 10 variants (12-1, 6-1, intermediate, recent, consistency, vol-scaled, industry, industry-relative, **overnight**, **intraday**) | Jegadeesh-Titman; Novy-Marx; Moskowitz-Grinblatt; **Lou-Polk-Skouras (2019)** | **all null**, best \|t\| = 1.11 |
+| Earnings-announcement premium | Frazzini & Lamont (2007) | t = −0.11, wrong sign |
+| Announcement-return drift (EAR) | Chan, Jegadeesh & Lakonishok (1996) | t = +0.18 |
+| Strategic reporting delay | DeHaan, Shevlin & Thornock (2015) | t = −0.12 |
+| Adverse corporate events (8-K) | Palmrose et al.; Hennes et al. | t = −0.49, **beaten by its own volume control** (−1.51) |
+| Retail attention | Da, Engelberg & Gao (2011) | right sign ×3, none significant |
+| Insider purchases | Lakonishok & Lee (2001) | t = +0.61; control correlated −0.94 |
+| Short interest | Boehmer, Jones & Zhang (2008) | right sign, underpowered (2018+) |
+| Value (market-cap scaled) | Fama-French; Basu | fails once market cap is computed correctly |
+
+**The Lou-Polk-Skouras test is the most informative of these**, because it was
+a specific published *explanation* for one of this project's own negative
+results: momentum is supposedly an overnight effect masked by intraday
+reversal, so a null close-to-close momentum is what LPS predict. Testing it
+directly, **both legs carry the wrong sign** (overnight t = −1.11, intraday
+t = +0.55). Momentum is not masked here. It is absent.
+
+What survives: profitability and share issuance — pure accounting measures,
+computed from financial statements, with no market-price input.
+
+Under the **Harvey, Liu & Zhu (2016)** hurdle of |t| ≥ 3.0 appropriate after
+this much searching, even that shortlist reduces to two:
+`ind_adj_profitability` (3.19) and `operating_profitability` (3.08).
+`net_share_issuance` (−2.91) and `buyback_yield` (2.16) do not clear it.
 
 ---
 

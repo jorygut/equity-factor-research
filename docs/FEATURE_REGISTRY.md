@@ -1,13 +1,13 @@
 # Feature Registry
 
-_Auto-generated 2026-12-17 00:14 UTC — do not edit by hand._
+_Auto-generated 2026-12-17 16:46 UTC — do not edit by hand._
 _Regenerate with_ `python -m src.reporting.feature_docs`
 
 Every feature computed in this project is listed here, whether or not it worked. Features that failed are kept deliberately: the count of things tried is the denominator in the multiple-testing correction applied to the final model, so deleting the failures would inflate every headline number downstream.
 
-- **Registered features:** 111
-- **Evaluated at horizon 21d:** 111
-- **Total feature × horizon tests run:** 333
+- **Registered features:** 124
+- **Evaluated at horizon 21d:** 124
+- **Total feature × horizon tests run:** 372
 
 ## Column meanings
 
@@ -23,26 +23,29 @@ Every feature computed in this project is listed here, whether or not it worked.
 
 ## Results by category
 
-### Momentum  (10)
+### Momentum  (12)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `industry_mom_12_1` | Industry Momentum (12-1) | Moskowitz & Grinblatt (1999) | +1 | 0.0052 | 0.094 | 0.51 | 0.12 | 0.10 | ✅ | rejected |
+| `intraday_mom_12_1` | Intraday Momentum (12-1) | Lou, Polk & Skouras (2019, JFE) | -1 | 0.0059 | 0.110 | 0.55 | -0.13 | -0.15 | ❌ | rejected |
 | `mom_12_1` | Momentum 12-1 | Jegadeesh & Titman (1993); Asness, Moskowitz & Pedersen (2013) | +1 | -0.0034 | -0.053 | -0.26 | 0.02 | 0.00 | ❌ | rejected |
 | `mom_6_1` | Momentum 6-1 | Jegadeesh & Titman (1993) | +1 | -0.0097 | -0.166 | -0.93 | -0.03 | -0.06 | ❌ | rejected |
 | `mom_consistency` | Momentum Consistency | Grinblatt & Moskowitz (2004), 'Predicting stock price movements from past returns: the role of consistency' | +1 | 0.0047 | 0.090 | 0.45 | 0.06 | 0.04 | ✅ | rejected |
 | `mom_intermediate` | Intermediate Momentum (12-7) | Novy-Marx (2012), 'Is momentum really momentum?' | +1 | 0.0043 | 0.077 | 0.33 | 0.00 | -0.02 | ✅ | rejected |
 | `mom_recent` | Recent Momentum (6-2) | Novy-Marx (2012) | +1 | -0.0070 | -0.124 | -0.74 | 0.03 | -0.00 | ❌ | rejected |
 | `mom_vol_scaled` | Volatility-Scaled Momentum | Barroso & Santa-Clara (2015); Moreira & Muir (2017) | +1 | -0.0026 | -0.041 | -0.21 | 0.03 | 0.01 | ❌ | rejected |
+| `overnight_mom_12_1` | Overnight Momentum (12-1) | Lou, Polk & Skouras (2019, JFE), 'A tug of war' | +1 | -0.0101 | -0.245 | -1.11 | -0.09 | -0.11 | ❌ | rejected |
 | `prox_52w_high` | 52-Week High Proximity | George & Hwang (2004) | +1 | -0.0079 | -0.112 | -0.54 | -0.13 | -0.16 | ❌ | rejected |
 | `prox_52w_low` | 52-Week Low Proximity | George & Hwang (2004); Bhootra & Hur (2013) | +1 | 0.0025 | 0.049 | 0.24 | 0.17 | 0.14 | ✅ | rejected |
 | `rel_to_industry_mom` | Momentum Relative to Industry | Moskowitz & Grinblatt (1999); Asness, Porter & Stevens (2000) | +1 | -0.0032 | -0.061 | -0.29 | 0.01 | -0.01 | ❌ | rejected |
 
-### Reversal  (4)
+### Reversal  (5)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `industry_mom_1m` | Industry Reversal (1m) | Hameed & Mian (2015), 'Industries and Stock Return Reversals' | -1 | -0.0011 | -0.020 | -0.10 | 0.21 | 0.15 | ✅ | rejected |
+| `overnight_rev_1m` | Overnight Reversal (1m) | Berkman, Koch, Tuttle & Zhang (2012, JFQA) | -1 | -0.0099 | -0.235 | -1.21 | 0.30 | 0.23 | ✅ | rejected |
 | `rev_1m` | Short-Term Reversal (1m) | Jegadeesh (1990); Lehmann (1990) | -1 | -0.0023 | -0.045 | -0.23 | 0.13 | 0.06 | ✅ | rejected |
 | `rev_1w` | Short-Term Reversal (1w) | Da, Liu & Schaumburg (2014) | -1 | -0.0109 | -0.249 | -1.13 | 0.17 | 0.10 | ✅ | rejected |
 | `rev_lt` | Long-Term Reversal (36-13) | De Bondt & Thaler (1985) | -1 | 0.0135 | 0.260 | 0.96 | -0.08 | -0.10 | ❌ | rejected |
@@ -177,10 +180,11 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `insider_officer_net_buy_6m` | Officer/Director Net Buying (6m) ⭐ | Lakonishok & Lee (2001); Fidrmuc, Goergen & Renneboog (2006) | +1 | 0.0045 | 0.141 | 0.57 | 0.30 | 0.28 | ✅ | rejected |
 | `insider_sell_value_6m` | Insider SALES only (6m, % of mkt cap) ⭐ | Lakonishok & Lee (2001) | +0 | -0.0028 | -0.089 | -0.35 | -0.24 | -0.26 | — | rejected |
 
-### Earnings  (4)
+### Earnings  (5)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
+| `ea_car3` | Earnings Announcement Return (CAR[-1,+1]) | Chan, Jegadeesh & Lakonishok (1996); Brandt, Kishore, Santa-Clara & Venkatachalam (2008) | +1 | 0.0009 | 0.037 | 0.18 | 0.01 | -0.05 | ✅ | rejected |
 | `earnings_growth_yoy` | Earnings Growth (YoY, TTM) | Hou, Xue & Zhang (2015) | +1 | -0.0006 | -0.020 | -0.07 | -0.06 | -0.07 | ❌ | rejected |
 | `margin_change` | Gross Margin Change (YoY) | Piotroski (2000), F-score component | +1 | 0.0009 | 0.034 | 0.16 | 0.15 | 0.14 | ✅ | rejected |
 | `revenue_growth_yoy` | Revenue Growth (YoY, TTM) | Lakonishok, Shleifer & Vishny (1994) | -1 | 0.0018 | 0.054 | 0.20 | -0.07 | -0.08 | ❌ | rejected |
@@ -226,7 +230,7 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `ivol_x_termstructure` | Idio Vol x VIX Term Structure ⭐ | Novel; motivated by Ang et al. (2006) and the variance risk premium literature (Bollerslev, Tauchen & Zhou 2009) | -1 | 0.0137 | 0.243 | 1.02 | -0.20 | -0.24 | ❌ | rejected |
 | `value_x_creditregime` | Value x Credit Regime ⭐ | Novel; motivated by the distress-risk reading of value (Fama & French 1996; Campbell, Hilscher & Szilagyi 2008) | +1 | -0.0072 | -0.158 | -0.60 | -0.36 | -0.37 | ❌ | rejected |
 
-### Discovery  (8)
+### Discovery  (10)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -237,7 +241,21 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `ind_return_dispersion` | Industry Return Dispersion ⭐ | Novel; related to Connor & Korajczyk return-dispersion work and Garcia & Urosevic (2013) | -1 | 0.0092 | 0.189 | 0.95 | -0.39 | -0.44 | ❌ | rejected |
 | `ivol_rank_change` | Idio Vol Rank Change (6m) ⭐ | Novel; extends Ang et al. (2006) to rank dynamics | -1 | 0.0044 | 0.149 | 0.59 | -0.23 | -0.27 | ❌ | rejected |
 | `net_debt_change` | Net Debt Change ⭐ | Novel; related to Bradshaw, Richardson & Sloan (2006) on external financing | -1 | 0.0027 | 0.135 | 0.53 | 0.25 | 0.22 | ❌ | rejected |
+| `nominal_log_price` | Nominal Log Share Price ⭐ | Birru & Wang (2016), 'Nominal price illusion' — CONTROL | +0 | -0.0038 | -0.085 | -0.35 | -0.12 | -0.13 | — | rejected |
+| `overnight_share_252` | Overnight Share of Return ⭐ | Berkman et al. (2012); Lou, Polk & Skouras (2019) | -1 | -0.0077 | -0.198 | -0.87 | 0.01 | -0.01 | ✅ | rejected |
 | `value_rank_change` | Value Rank Change (12m) ⭐ | Novel; motivated by Asness, Moskowitz & Pedersen (2013) on value and momentum as complements | +1 | 0.0051 | 0.164 | 0.80 | 0.16 | 0.14 | ✅ | rejected |
+
+### Event  (7)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `adverse_8k_12m` | Adverse 8-K Events (12m) | Palmrose, Richardson & Scholz (2004) [restatements]; Hennes, Leone & Miller (2014) [auditor changes]; Li, Shroff, Venkataraman & Zhang (2011) [impairments] | -1 | -0.0021 | -0.107 | -0.49 | -0.04 | -0.04 | ✅ | rejected |
+| `days_to_expected_ea` | Days to Expected Announcement | Frazzini & Lamont (2007, JFE) | -1 | 0.0000 | 0.001 | 0.00 | -0.03 | -0.19 | ❌ | rejected |
+| `ea_delay_vs_norm` | Earnings Reporting Delay vs Own Norm | Chambers & Penman (1984); DeHaan, Shevlin & Thornock (2015, JAE) | -1 | -0.0004 | -0.027 | -0.12 | 0.03 | 0.01 | ✅ | rejected |
+| `ea_expected_month` | Expected Earnings Month | Frazzini & Lamont (2007, JFE), 'The earnings announcement premium' | +1 | -0.0005 | -0.024 | -0.11 | 0.11 | -0.02 | ❌ | rejected |
+| `item_402_24m` | Restatement Flag (item 4.02, 24m) | Palmrose, Richardson & Scholz (2004) | -1 | -0.0182 | -0.521 | -2.17 | 0.01 | 0.01 | ✅ | kept |
+| `item_502_12m` | Officer Departure 8-K Count (CONTROL) | None — registered as a CONTROL | +0 | 0.0022 | 0.137 | 0.58 | 0.14 | 0.10 | — | rejected |
+| `item_801_12m` | Other-Events 8-K Count (CONTROL) | None — registered as a disclosure-volume CONTROL | +0 | -0.0065 | -0.334 | -1.51 | -0.12 | -0.14 | — | rejected |
 
 ## Definitions
 
@@ -253,6 +271,16 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Inputs:** adj_close, sector
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
+
+#### `intraday_mom_12_1` — Intraday Momentum (12-1)
+
+- **Source:** Lou, Polk & Skouras (2019, JFE)
+- **Hypothesis:** The intraday leg of past returns REVERSES, pulling against the overnight leg. Registered as the CONTROL for the overnight hypothesis: if both legs load with the same sign, the result is ordinary momentum re-expressed, not the LPS tug-of-war.
+- **Formula:** `sum of log intraday (open-to-close) returns over [t-252, t-21]`
+- **Inputs:** open, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+- **Notes:** CONTROL for overnight_mom_12_1.
 
 #### `mom_12_1` — Momentum 12-1
 
@@ -308,6 +336,15 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
 
+#### `overnight_mom_12_1` — Overnight Momentum (12-1)
+
+- **Source:** Lou, Polk & Skouras (2019, JFE), 'A tug of war'
+- **Hypothesis:** Momentum is predominantly an overnight effect: the persistent component of past returns accrues between the close and the next open. Close-to-close momentum nets this against an offsetting intraday reversal, which is why it can appear absent -- as it does in this sample.
+- **Formula:** `sum of log overnight returns over [t-252, t-21]`
+- **Inputs:** open, close, adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
 #### `prox_52w_high` — 52-Week High Proximity
 
 - **Source:** George & Hwang (2004)
@@ -343,6 +380,15 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Hypothesis:** Industry-level returns reverse at the monthly horizon as liquidity providers are compensated for absorbing industry-wide order flow.
 - **Formula:** `equal-weighted mean of peer-sector 1-month return`
 - **Inputs:** adj_close, sector
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `overnight_rev_1m` — Overnight Reversal (1m)
+
+- **Source:** Berkman, Koch, Tuttle & Zhang (2012, JFQA)
+- **Hypothesis:** Attention-driven retail buying at the open pushes overnight returns above fundamentals; the move reverses intraday over subsequent sessions. Recent overnight strength should therefore predict lower returns.
+- **Formula:** `sum of log overnight returns over the last 21 days`
+- **Inputs:** open, close, adj_close
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** -1
 
@@ -1035,6 +1081,15 @@ Full specification of each feature: what it measures, why it should work, and ho
 
 ### Earnings
 
+#### `ea_car3` — Earnings Announcement Return (CAR[-1,+1])
+
+- **Source:** Chan, Jegadeesh & Lakonishok (1996); Brandt, Kishore, Santa-Clara & Venkatachalam (2008)
+- **Hypothesis:** The market-adjusted return around the earnings announcement itself predicts continued drift. EAR-based PEAD is documented to be at least as strong and more persistent than SUE-based PEAD, and unlike `sue` this uses a true announcement date rather than a seasonal random walk.
+- **Formula:** `sum of market-adjusted returns over [-1, +1] trading days around the most recent item-2.02 filing`
+- **Inputs:** sec_filings_meta, adj_close, mkt_rf
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
 #### `earnings_growth_yoy` — Earnings Growth (YoY, TTM)
 
 - **Source:** Hou, Xue & Zhang (2015)
@@ -1284,6 +1339,25 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** -1
 
+#### `nominal_log_price` — Nominal Log Share Price ⭐ *novel*
+
+- **Source:** Birru & Wang (2016), 'Nominal price illusion' — CONTROL
+- **Hypothesis:** Nominal share price is an arbitrary management choice with no claim on fundamentals. Registered purely as a CONTROL: several candidate constructions (notably truncated fractional differentiation of log price) leak the nominal price level, and this feature is how that is detected rather than discovered.
+- **Formula:** `log(close x cumulative split factor) = log(as-traded price)`
+- **Inputs:** close, split_factor
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +0
+- **Notes:** CONTROL. Not a hypothesis. If a memory/trend feature is significant and correlates strongly with this, the finding is price illusion, not the intended effect.
+
+#### `overnight_share_252` — Overnight Share of Return ⭐ *novel*
+
+- **Source:** Berkman et al. (2012); Lou, Polk & Skouras (2019)
+- **Hypothesis:** The fraction of total movement occurring overnight proxies for a retail clientele. Retail-dominated names are more prone to attention-driven overpricing and should subsequently underperform.
+- **Formula:** `sum(overnight log return) / sum(|total log return|) over 252 days`
+- **Inputs:** open, close, adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
 #### `value_rank_change` — Value Rank Change (12m) ⭐ *novel*
 
 - **Source:** Novel; motivated by Asness, Moskowitz & Pedersen (2013) on value and momentum as complements
@@ -1292,3 +1366,72 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Inputs:** cfo, capex, close, shares_outstanding
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
+
+### Event
+
+#### `adverse_8k_12m` — Adverse 8-K Events (12m)
+
+- **Source:** Palmrose, Richardson & Scholz (2004) [restatements]; Hennes, Leone & Miller (2014) [auditor changes]; Li, Shroff, Venkataraman & Zhang (2011) [impairments]
+- **Hypothesis:** Restatements, auditor changes, impairments, listing deficiencies and bankruptcies all signal deteriorating fundamentals or governance, and are followed by continued underperformance. Combined because each is individually too rare in a large-cap universe to test (165 restatements across 123 tickers here).
+- **Formula:** `count of 8-Ks carrying item 4.01, 4.02, 2.06, 3.01 or 1.03 in the trailing 365 days`
+- **Inputs:** sec_filings_meta
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `days_to_expected_ea` — Days to Expected Announcement
+
+- **Source:** Frazzini & Lamont (2007, JFE)
+- **Hypothesis:** Continuous form of the announcement premium: the closer a firm is to its expected announcement date, the stronger the attention effect. Negative sign because FEWER days to the event means a higher expected return.
+- **Formula:** `(last year's announcement date + 365) - t, clipped to [0, 90]`
+- **Inputs:** sec_filings_meta
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `ea_delay_vs_norm` — Earnings Reporting Delay vs Own Norm
+
+- **Source:** Chambers & Penman (1984); DeHaan, Shevlin & Thornock (2015, JAE)
+- **Hypothesis:** Firms delay announcing bad news. The delay RELATIVE TO THE FIRM'S OWN habit is informative where the absolute level is mostly a stable reporting style, so this is measured as a deviation from the firm's trailing median.
+- **Formula:** `days(period_end -> 2.02 filing) minus the firm's trailing 4-announcement median`
+- **Inputs:** sec_filings_meta
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `ea_expected_month` — Expected Earnings Month
+
+- **Source:** Frazzini & Lamont (2007, JFE), 'The earnings announcement premium'
+- **Hypothesis:** Stocks earn a premium in the month they are EXPECTED to announce earnings, because attention-driven buying concentrates ahead of the event. This is a predictable-event premium rather than a firm characteristic, so it is orthogonal to every other feature here.
+- **Formula:** `1 if the firm filed an item-2.02 8-K in the same calendar month one year ago, else 0`
+- **Inputs:** sec_filings_meta
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+- **Notes:** Binary, roughly 25% ones; days_to_expected_ea is the continuous companion. Uses only announcements from >=12 months earlier, so no current-year information enters.
+
+#### `item_402_24m` — Restatement Flag (item 4.02, 24m)
+
+- **Source:** Palmrose, Richardson & Scholz (2004)
+- **Hypothesis:** Item 4.02 is a formal statement that previously issued financial statements can no longer be relied upon. It carries roughly a -9% announcement return plus subsequent drift. Tested separately from the composite because it is the single most severe code.
+- **Formula:** `1 if any item-4.02 8-K in the trailing 730 days`
+- **Inputs:** sec_filings_meta
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+- **Notes:** Very rare (165 filings, 123 tickers). Expect low power; a null here is uninformative rather than a rejection.
+
+#### `item_502_12m` — Officer Departure 8-K Count (CONTROL)
+
+- **Source:** None — registered as a CONTROL
+- **Hypothesis:** Item 5.02 covers officer and director departures, but the items field carries only '5.02' without the sub-letter, so it conflates CEO firings with routine board retirements and with 5.02(e) compensation-plan amendments. Registered as a control for that dilution rather than as a hypothesis.
+- **Formula:** `count of 8-Ks carrying item 5.02 in the trailing 365 days`
+- **Inputs:** sec_filings_meta
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +0
+- **Notes:** CONTROL. Sub-code dilution expected to make this noise.
+
+#### `item_801_12m` — Other-Events 8-K Count (CONTROL)
+
+- **Source:** None — registered as a disclosure-volume CONTROL
+- **Hypothesis:** Item 8.01 'Other Events' is a catch-all with no directional content. It exists to answer one question: if the adverse composite appears to work, does raw filing activity work equally well? If so the finding is a disclosure-volume proxy, not information — exactly the failure the insider sell-side control exposed earlier in this project.
+- **Formula:** `count of 8-Ks carrying item 8.01 in the trailing 365 days`
+- **Inputs:** sec_filings_meta
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +0
+- **Notes:** CONTROL. Not a hypothesis.
