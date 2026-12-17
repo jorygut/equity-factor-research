@@ -1,0 +1,12 @@
+fold,n_selected,features,train_end,test_start
+0,7,"beta_asymmetry,corr_to_industry,ea_expected_month,ind_adj_profitability,item_801_12m,net_share_issuance,piotroski_f",2015-11-29,2016-02-29
+1,6,"buyback_yield,ea_expected_month,ind_adj_profitability,insider_net_buy_shares_12m,item_801_12m,value_x_creditregime",2016-11-28,2017-02-28
+2,8,"beta_asymmetry,buyback_yield,capex_intensity,ea_delay_vs_norm,ea_expected_month,ind_adj_profitability,rev_1w,value_x_creditregime",2017-11-28,2018-02-28
+3,6,"beta_asymmetry,buyback_yield,ind_adj_profitability,item_502_12m,item_801_12m,value_x_creditregime",2018-11-28,2019-02-28
+4,8,"beta_asymmetry,bollinger_pos,buyback_yield,ind_adj_profitability,item_502_12m,item_801_12m,kurt_252,value_x_creditregime",2019-11-28,2020-02-28
+5,5,"beta_asymmetry,ind_adj_profitability,item_502_12m,item_801_12m,value_x_creditregime",2020-12-29,2021-03-31
+6,4,"buyback_yield,ind_adj_profitability,item_801_12m,piotroski_f",2021-12-29,2022-03-31
+7,4,"ind_adj_profitability,item_801_12m,net_share_issuance,piotroski_f",2022-12-29,2023-03-31
+8,7,"asset_turnover,bollinger_pos,earnings_vol,ind_adj_profitability,item_801_12m,net_share_issuance,piotroski_f",2024-01-29,2024-04-30
+9,4,"earnings_vol,ind_adj_profitability,net_share_issuance,piotroski_f",2025-01-28,2025-04-30
+10,3,"net_share_issuance,operating_profitability,piotroski_f",2026-01-28,2026-04-30
