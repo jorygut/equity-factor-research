@@ -1,22 +1,49 @@
-# quant_research
+# equity-factor-research
 
 Cross-sectional equity return prediction with an options extension. Built for
 rigor over speed: point-in-time data, purged walk-forward validation, costs
 applied everywhere, multiple-testing correction on the final result, and every
 negative result kept.
 
+**111 features tested · 333 feature × horizon evaluations · 370 total trials ·
+4 survivors.**
+
 ## Headline
 
-LightGBM on a reduced feature set, out-of-sample 2016-02 → 2026-10
-(129 months, 11 purged folds):
+LightGBM on correlation-cluster representatives, out-of-sample 2016-02 → 2026-10
+(129 months, 11 purged walk-forward folds):
 
 | | |
 |---|---|
-| Rank IC | +0.0214 (Newey–West t = 3.89) |
-| Long–short Sharpe | 1.01 gross / **0.97 net** |
-| Max drawdown | −5.9% |
-| Deflated Sharpe (332 trials) | 0.60 |
-| FF5 + momentum alpha | +4.59%/yr (t = 3.04) |
+| Rank IC | +0.0224 (Newey–West t = 3.45) |
+| Long–short Sharpe | 0.96 gross / **0.92 net** |
+| Max drawdown | −5.3% |
+| FF5 + momentum alpha | +4.89%/yr (t = 3.21, p = 0.0013) |
+| **Deflated Sharpe (370 trials)** | **0.52** |
+
+A deflated Sharpe of 0.52 is **about a coin flip** once the search is accounted
+for, and no model is statistically distinguishable from a zero-fit equal-weight
+baseline (p = 0.153). Read `docs/FINDINGS.md` §1 before quoting any of this.
+
+## The features that survived
+
+Of 111 features tested, **4** clear |Newey–West t| ≥ 2 at the 21-day horizon:
+
+| Feature | Source | IC | IC-IR | t-NW | Net Sharpe | Turnover |
+|---|---|---|---|---|---|---|
+| `ind_adj_profitability` | Novy-Marx (2013); Asness, Porter & Stevens (2000) | +0.014 | 0.77 | **+3.19** | 0.67 | 0.21 |
+| `operating_profitability` | Fama & French (2015), RMW | +0.015 | 0.71 | **+3.08** | 0.59 | 0.19 |
+| `net_share_issuance` | Pontiff & Woodgate (2008) | −0.020 | −0.65 | **−2.91** | 0.48 | 0.36 |
+| `buyback_yield` | Ikenberry, Lakonishok & Vermaelen (1995) | +0.017 | 0.51 | **+2.16** | 0.47 | 0.26 |
+
+All four are **pure accounting** — profitability and share issuance. None
+touches market capitalization, which is why none was affected by the
+split-adjustment bug that destroyed the value features (§2).
+
+Survival is horizon-dependent: **15 of 111** clear the bar at 1 day and **11**
+at 5 days, but those horizons turn over 1.4–2.1×/month and costs erase them.
+See `docs/FEATURE_REGISTRY.md` for all 111 with citations, pre-registered signs
+and measured results — failures included.
 
 **Read `docs/FINDINGS.md` §1 before quoting any of this.** No top model is
 statistically distinguishable from the others — or from a zero-fit equal-weight
