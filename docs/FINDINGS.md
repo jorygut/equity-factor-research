@@ -9,56 +9,62 @@ everything tried is used to deflate the headline numbers.
 ## 1. Headline result
 
 > **Read Section 2 before quoting any number here.** This document has been
-> revised twice. Three separate data-quality bugs were found *after* the first
-> results were produced, and **each fix reduced the apparent edge**:
+> revised repeatedly. **Four data-quality bugs were found after the first
+> results were produced**, and the headline moved every time:
 >
 > | Stage | Net Sharpe | Deflated Sharpe |
 > |---|---|---|
 > | Original (contaminated) | 1.016 | 0.664 |
 > | After split-adjustment fix | 0.969 | 0.597 |
-> | **After share-count fix (current)** | **0.804** | **0.369** |
+> | After share-count fix | 0.804 | 0.369 |
+> | **After insider-basis fix (current)** | **0.921** | **0.524** |
 >
-> That monotone decline is the single most informative result in the project.
+> That sensitivity — a 20% swing in the headline from data plumbing, in both
+> directions — is the single most informative result in the project.
 
-LightGBM (shallow) on the screened feature set, walk-forward with purge and
+LightGBM on correlation-cluster representatives, walk-forward with purge and
 embargo, out-of-sample **2016-02 to 2026-10 (129 months, 11 folds)**:
 
 | Metric | Value |
 |---|---|
-| Rank IC | **+0.0246** (IR 1.05, Newey–West t **3.83**, hit rate ~63%) |
-| Quintile long–short Sharpe | 0.833 gross / **0.804 net** |
-| Annualized return | +5.52% gross / **+5.33% net** |
-| Turnover | 0.63×/month |
-| Max drawdown | **−6.2%** |
-| **Deflated Sharpe** (349 trials) | **0.369** |
-| FF5 + momentum alpha | **+4.74%/yr**, t = 3.33, p = 0.0009, R² = 0.327 |
-| Sector-neutral net Sharpe | 0.707 |
-| Positive OOS years | **11/11 by return**, 10/11 by IC |
+| Rank IC | **+0.0224** (IR 1.00, Newey–West t **3.45**) |
+| Quintile long–short Sharpe | 0.957 gross / **0.921 net** |
+| Annualized return | +5.8% gross / **+5.6% net** |
+| Turnover | 0.72×/month |
+| Max drawdown | **−5.3%** |
+| **Deflated Sharpe** (370 trials) | **0.524** |
+| FF5 + momentum alpha | **+4.89%/yr**, t = 3.21, p = 0.0013, R² = 0.208 |
+| Sector-neutral net Sharpe | 0.605 |
+| Positive OOS years | 10/11 by IC, 9/11 by return |
+
+Surviving features (4 of 111): `ind_adj_profitability`,
+`operating_profitability`, `net_share_issuance`, `buyback_yield`.
 
 ### What this actually supports
 
-**A deflated Sharpe of 0.37 means the result is MORE LIKELY THAN NOT a false
-positive**, given the 349 trials run in this project. That is the honest
-headline. The supporting evidence is genuinely mixed:
+A deflated Sharpe of **0.52** means the result is, after accounting for 370
+trials, **about a coin flip**. The evidence is genuinely mixed and should be
+read as such:
 
-*In favour:* 11/11 positive out-of-sample years; alpha of +4.74%/yr at t = 3.33
-against FF5+momentum; IC t-statistic of 3.83; survives sector-neutralization
-(0.707) and costs up to 30bps/side; and the surviving features
-(profitability, share issuance) are among the best-replicated anomalies in the
-literature.
+*In favour:* alpha of +4.89%/yr at t = 3.21 against FF5+momentum; IC
+t-statistic of 3.45; 10/11 positive out-of-sample years; survives
+sector-neutralization (0.605 net) and costs to 30bps/side; shallow drawdowns
+(−5.3%); and the four surviving features — profitability and share issuance —
+are among the best-replicated anomalies in the literature.
 
-*Against:* the deflated Sharpe; the fact that no model is statistically
-distinguishable from a zero-fit baseline (below); and — most importantly — that
-the estimate fell by 21% with each round of bug-fixing, which is not the
-behaviour of a robust result.
+*Against:* the deflated Sharpe; the fact that no model is distinguishable from
+a zero-fit baseline (p = 0.153); only 4 of 111 features survive; and the
+headline moved 20% on data-plumbing fixes, which is not how a robust result
+behaves.
 
 ### No model is distinguishable from the baseline
 
-Paired Newey–West tests on monthly long-short returns put every candidate,
-including the no-fit equal-weight composite, within noise of the winner
-(p = 0.23–0.76). The standard error of an annualized Sharpe on 129 months is
-≈ **0.30**. The learners' advantage is visible more reliably in IC
-t-statistics than in Sharpe, and is **not statistically established**.
+Every candidate — including the no-fit equal-weight composite — sits within
+noise of the winner (paired Newey–West, p = 0.15–0.60). The standard error of
+an annualized Sharpe on 129 months is ≈ **0.30**, so the 0.92-vs-0.58 gap
+against the composite is inside one standard error of the difference. The
+learners' advantage is visible more reliably in IC t-statistics than in Sharpe
+and is **not statistically established**.
 
 ---
 
