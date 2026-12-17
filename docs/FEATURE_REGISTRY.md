@@ -1,13 +1,13 @@
 # Feature Registry
 
-_Auto-generated 2026-12-16 22:30 UTC — do not edit by hand._
+_Auto-generated 2026-12-17 00:14 UTC — do not edit by hand._
 _Regenerate with_ `python -m src.reporting.feature_docs`
 
 Every feature computed in this project is listed here, whether or not it worked. Features that failed are kept deliberately: the count of things tried is the denominator in the multiple-testing correction applied to the final model, so deleting the failures would inflate every headline number downstream.
 
-- **Registered features:** 104
-- **Evaluated at horizon 21d:** 104
-- **Total feature × horizon tests run:** 312
+- **Registered features:** 111
+- **Evaluated at horizon 21d:** 111
+- **Total feature × horizon tests run:** 333
 
 ## Column meanings
 
@@ -51,28 +51,28 @@ Every feature computed in this project is listed here, whether or not it worked.
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `book_to_market` | Book-to-Market | Rosenberg, Reid & Lanstein (1985); Fama & French (1992) | +1 | -0.0099 | -0.218 | -0.90 | -0.15 | -0.15 | ❌ | rejected |
-| `cashflow_yield` | Cash Flow Yield | Lakonishok, Shleifer & Vishny (1994) | +1 | 0.0061 | 0.137 | 0.53 | 0.22 | 0.21 | ✅ | rejected |
-| `dividend_yield` | Dividend Yield | Litzenberger & Ramaswamy (1979) | +1 | 0.0062 | 0.124 | 0.47 | 0.18 | 0.18 | ✅ | rejected |
-| `earnings_yield` | Earnings Yield | Basu (1977) | +1 | 0.0077 | 0.199 | 0.87 | 0.10 | 0.08 | ✅ | rejected |
-| `ebit_to_ev` | EBIT / Enterprise Value | Gray & Vogel (2012), 'Analyzing Valuation Measures' | +1 | 0.0009 | 0.022 | 0.10 | 0.05 | 0.04 | ✅ | rejected |
-| `fcf_yield` | Free Cash Flow Yield | Hou, Xue & Zhang (2015); practitioner standard | +1 | 0.0162 | 0.395 | 1.65 | 0.41 | 0.40 | ✅ | rejected |
-| `ind_adj_book_to_market` | Industry-Adjusted Book-to-Market | Cohen & Polk (1998); Asness, Porter & Stevens (2000) | +1 | -0.0074 | -0.193 | -0.77 | -0.11 | -0.12 | ❌ | rejected |
-| `ind_adj_fcf_yield` | Industry-Adjusted FCF Yield | Asness, Porter & Stevens (2000), applied to the strongest standalone feature in this project | +1 | 0.0079 | 0.237 | 0.96 | 0.28 | 0.26 | ✅ | rejected |
-| `rnd_to_mcap` | R&D to Market Cap | Chan, Lakonishok & Sougiannis (2001) | +1 | 0.0173 | 0.405 | 1.84 | 0.60 | 0.60 | ✅ | rejected |
-| `sales_yield` | Sales Yield | Barbee, Mukherji & Raines (1996) | +1 | 0.0087 | 0.206 | 0.82 | 0.26 | 0.25 | ✅ | rejected |
+| `book_to_market` | Book-to-Market | Rosenberg, Reid & Lanstein (1985); Fama & French (1992) | +1 | -0.0103 | -0.228 | -0.94 | -0.15 | -0.16 | ❌ | rejected |
+| `cashflow_yield` | Cash Flow Yield | Lakonishok, Shleifer & Vishny (1994) | +1 | 0.0066 | 0.149 | 0.57 | 0.22 | 0.21 | ✅ | rejected |
+| `dividend_yield` | Dividend Yield | Litzenberger & Ramaswamy (1979) | +1 | 0.0059 | 0.118 | 0.45 | 0.19 | 0.18 | ✅ | rejected |
+| `earnings_yield` | Earnings Yield | Basu (1977) | +1 | 0.0073 | 0.188 | 0.82 | 0.10 | 0.09 | ✅ | rejected |
+| `ebit_to_ev` | EBIT / Enterprise Value | Gray & Vogel (2012), 'Analyzing Valuation Measures' | +1 | 0.0018 | 0.045 | 0.20 | 0.04 | 0.03 | ✅ | rejected |
+| `fcf_yield` | Free Cash Flow Yield | Hou, Xue & Zhang (2015); practitioner standard | +1 | 0.0169 | 0.415 | 1.71 | 0.44 | 0.44 | ✅ | rejected |
+| `ind_adj_book_to_market` | Industry-Adjusted Book-to-Market | Cohen & Polk (1998); Asness, Porter & Stevens (2000) | +1 | -0.0075 | -0.195 | -0.76 | -0.13 | -0.14 | ❌ | rejected |
+| `ind_adj_fcf_yield` | Industry-Adjusted FCF Yield | Asness, Porter & Stevens (2000), applied to the strongest standalone feature in this project | +1 | 0.0087 | 0.263 | 1.05 | 0.36 | 0.35 | ✅ | rejected |
+| `rnd_to_mcap` | R&D to Market Cap | Chan, Lakonishok & Sougiannis (2001) | +1 | 0.0175 | 0.402 | 1.80 | 0.63 | 0.62 | ✅ | rejected |
+| `sales_yield` | Sales Yield | Barbee, Mukherji & Raines (1996) | +1 | 0.0084 | 0.198 | 0.78 | 0.25 | 0.24 | ✅ | rejected |
 
 ### Quality  (8)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `altman_z` | Altman Z-Score | Altman (1968) | +1 | 0.0101 | 0.220 | 0.94 | 0.08 | 0.07 | ✅ | rejected |
+| `altman_z` | Altman Z-Score | Altman (1968) | +1 | 0.0081 | 0.174 | 0.74 | 0.07 | 0.06 | ✅ | rejected |
 | `asset_turnover` | Asset Turnover | Soliman (2008), DuPont decomposition | +1 | 0.0151 | 0.434 | 1.79 | 0.54 | 0.53 | ✅ | rejected |
 | `cash_to_assets` | Cash Holdings | Palazzo (2012) | +1 | 0.0167 | 0.398 | 1.77 | 0.51 | 0.51 | ✅ | rejected |
 | `current_ratio` | Current Ratio | Piotroski (2000), F-score liquidity component | +1 | 0.0026 | 0.058 | 0.26 | 0.18 | 0.17 | ✅ | rejected |
 | `earnings_vol` | Earnings Volatility | Dichev & Tang (2009) | -1 | -0.0115 | -0.371 | -1.52 | 0.02 | 0.01 | ✅ | rejected |
 | `leverage` | Book Leverage | Bhandari (1988) | +1 | -0.0049 | -0.153 | -0.66 | -0.09 | -0.10 | ❌ | rejected |
-| `piotroski_f` | Piotroski F-Score | Piotroski (2000) | +1 | 0.0100 | 0.453 | 2.12 | 0.02 | -0.01 | ✅ | kept |
+| `piotroski_f` | Piotroski F-Score | Piotroski (2000) | +1 | 0.0097 | 0.428 | 2.00 | 0.04 | 0.01 | ✅ | rejected |
 | `sbc_to_revenue` | Stock Comp Intensity ⭐ | Novel; motivated by the earnings-quality literature | -1 | 0.0117 | 0.273 | 1.25 | -0.27 | -0.27 | ❌ | rejected |
 
 ### Profitability  (8)
@@ -100,7 +100,7 @@ Every feature computed in this project is listed here, whether or not it worked.
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `size_log_mcap` | Size (log market cap) | Banz (1981); Fama & French (1992) | -1 | -0.0046 | -0.123 | -0.51 | 0.02 | 0.02 | ✅ | rejected |
+| `size_log_mcap` | Size (log market cap) | Banz (1981); Fama & French (1992) | -1 | -0.0046 | -0.123 | -0.52 | 0.02 | 0.01 | ✅ | rejected |
 
 ### Volatility  (17)
 
@@ -132,7 +132,7 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `dollar_vol_21` | Dollar Volume (1m) | Brennan, Chordia & Subrahmanyam (1998) | -1 | -0.0015 | -0.050 | -0.24 | -0.28 | -0.30 | ✅ | rejected |
 | `hl_spread_cs` | High-Low Spread Estimator | Corwin & Schultz (2012) | +1 | -0.0004 | -0.006 | -0.03 | 0.22 | 0.21 | ❌ | rejected |
 | `illiq_trend` | Illiquidity Trend ⭐ | Novel; extends Amihud (2002) to its own time trend | -1 | -0.0025 | -0.061 | -0.31 | 0.15 | 0.08 | ✅ | rejected |
-| `turnover_21` | Share Turnover (1m) | Datar, Naik & Radcliffe (1998) | -1 | 0.0057 | 0.120 | 0.52 | -0.22 | -0.24 | ❌ | rejected |
+| `turnover_21` | Share Turnover (1m) | Datar, Naik & Radcliffe (1998) | -1 | 0.0062 | 0.129 | 0.55 | -0.22 | -0.24 | ❌ | rejected |
 | `zero_ret_days` | Zero-Return Day Frequency | Lesmond, Ogden & Trzcinka (1999) | +1 | -0.0028 | -0.114 | -0.49 | 0.04 | 0.02 | ❌ | rejected |
 
 ### Volume  (2)
@@ -152,21 +152,30 @@ Every feature computed in this project is listed here, whether or not it worked.
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `buyback_yield` | Buyback Yield | Ikenberry, Lakonishok & Vermaelen (1995) | +1 | 0.0169 | 0.493 | 2.12 | 0.44 | 0.43 | ✅ | kept |
-| `net_share_issuance` | Net Share Issuance | Pontiff & Woodgate (2008); Daniel & Titman (2006) | -1 | -0.0196 | -0.640 | -2.78 | 0.38 | 0.36 | ✅ | kept |
-| `shareholder_yield` | Total Shareholder Yield | Boudoukh, Michaely, Richardson & Roberts (2007) | +1 | 0.0185 | 0.448 | 1.77 | 0.30 | 0.29 | ✅ | rejected |
+| `buyback_yield` | Buyback Yield | Ikenberry, Lakonishok & Vermaelen (1995) | +1 | 0.0173 | 0.507 | 2.16 | 0.48 | 0.47 | ✅ | kept |
+| `net_share_issuance` | Net Share Issuance | Pontiff & Woodgate (2008); Daniel & Titman (2006) | -1 | -0.0200 | -0.652 | -2.90 | 0.49 | 0.48 | ✅ | kept |
+| `shareholder_yield` | Total Shareholder Yield | Boudoukh, Michaely, Richardson & Roberts (2007) | +1 | 0.0190 | 0.466 | 1.85 | 0.33 | 0.32 | ✅ | rejected |
+
+### Short Interest  (4)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `days_to_cover` | Days to Cover ⭐ | Boehmer, Jones & Zhang (2008); Hong, Li, Ni, Scheinkman & Yan (2016) | -1 | -0.0114 | -0.447 | -1.55 | 0.54 | 0.48 | ✅ | rejected |
+| `short_interest_change` | Short Interest Change ⭐ | Diether, Lee & Werner (2009); Boehmer, Jones & Zhang (2008) | -1 | 0.0014 | 0.088 | 0.34 | 0.13 | -0.07 | ❌ | rejected |
+| `short_interest_ratio` | Short Interest / Shares Outstanding ⭐ | Asquith, Pathak & Ritter (2005); Boehmer, Jones & Zhang (2008) | -1 | -0.0197 | -0.530 | -1.78 | 0.33 | 0.31 | ✅ | rejected |
+| `short_interest_trend` | Short Interest 6-Report Trend ⭐ | Novel; extends Diether, Lee & Werner (2009) to a longer window | -1 | 0.0033 | 0.153 | 0.61 | -0.06 | -0.14 | ❌ | rejected |
 
 ### Insider  (7)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `insider_buy_sell_ratio_12m` | Insider Buy/Sell Ratio (12m) ⭐ | Seyhun (1998), 'Investment Intelligence from Insider Trading' | +1 | 0.0048 | 0.189 | 0.78 | 0.22 | 0.21 | ✅ | rejected |
-| `insider_buy_value_6m` | Insider PURCHASES only (6m, % of mkt cap) ⭐ | Lakonishok & Lee (2001) | +1 | 0.0029 | 0.129 | 0.61 | 0.12 | 0.10 | ✅ | rejected |
-| `insider_buyer_count_6m` | Distinct Insider Buyers (6m) ⭐ | Seyhun (1986) | +1 | 0.0025 | 0.119 | 0.55 | 0.09 | 0.07 | ✅ | rejected |
-| `insider_net_buy_shares_12m` | Insider Net Buying (12m, % shares out) ⭐ | Jeng, Metrick & Zeckhauser (2003) | +1 | 0.0049 | 0.160 | 0.63 | 0.25 | 0.24 | ✅ | rejected |
-| `insider_net_buy_value_6m` | Insider Net Buying (6m, % of mkt cap) ⭐ | Lakonishok & Lee (2001); Jeng, Metrick & Zeckhauser (2003) | +1 | 0.0116 | 0.405 | 1.77 | 0.50 | 0.47 | ✅ | rejected |
-| `insider_officer_net_buy_6m` | Officer/Director Net Buying (6m) ⭐ | Lakonishok & Lee (2001); Fidrmuc, Goergen & Renneboog (2006) | +1 | 0.0132 | 0.464 | 2.06 | 0.58 | 0.56 | ✅ | kept |
-| `insider_sell_value_6m` | Insider SALES only (6m, % of mkt cap) ⭐ | Lakonishok & Lee (2001) | +0 | -0.0131 | -0.477 | -2.06 | -0.66 | -0.69 | — | kept |
+| `insider_buy_sell_ratio_12m` | Insider Buy/Sell Ratio (12m) ⭐ | Seyhun (1998), 'Investment Intelligence from Insider Trading' | +1 | 0.0037 | 0.147 | 0.61 | 0.22 | 0.21 | ✅ | rejected |
+| `insider_buy_value_6m` | Insider PURCHASES only (6m, % of mkt cap) ⭐ | Lakonishok & Lee (2001) | +1 | 0.0031 | 0.142 | 0.67 | 0.15 | 0.13 | ✅ | rejected |
+| `insider_buyer_count_6m` | Distinct Insider Buyers (6m) ⭐ | Seyhun (1986) | +1 | 0.0026 | 0.127 | 0.59 | 0.16 | 0.13 | ✅ | rejected |
+| `insider_net_buy_shares_12m` | Insider Net Buying (12m, % shares out) ⭐ | Jeng, Metrick & Zeckhauser (2003) | +1 | 0.0132 | 0.474 | 1.87 | 0.46 | 0.45 | ✅ | rejected |
+| `insider_net_buy_value_6m` | Insider Net Buying (6m, % of mkt cap) ⭐ | Lakonishok & Lee (2001); Jeng, Metrick & Zeckhauser (2003) | +1 | 0.0022 | 0.067 | 0.27 | 0.23 | 0.21 | ✅ | rejected |
+| `insider_officer_net_buy_6m` | Officer/Director Net Buying (6m) ⭐ | Lakonishok & Lee (2001); Fidrmuc, Goergen & Renneboog (2006) | +1 | 0.0045 | 0.141 | 0.57 | 0.30 | 0.28 | ✅ | rejected |
+| `insider_sell_value_6m` | Insider SALES only (6m, % of mkt cap) ⭐ | Lakonishok & Lee (2001) | +0 | -0.0028 | -0.089 | -0.35 | -0.24 | -0.26 | — | rejected |
 
 ### Earnings  (4)
 
@@ -176,6 +185,14 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `margin_change` | Gross Margin Change (YoY) | Piotroski (2000), F-score component | +1 | 0.0009 | 0.034 | 0.16 | 0.15 | 0.14 | ✅ | rejected |
 | `revenue_growth_yoy` | Revenue Growth (YoY, TTM) | Lakonishok, Shleifer & Vishny (1994) | -1 | 0.0018 | 0.054 | 0.20 | -0.07 | -0.08 | ❌ | rejected |
 | `sue` | Standardized Unexpected Earnings | Foster, Olsen & Shevlin (1984); Bernard & Thomas (1989) | +1 | 0.0058 | 0.231 | 0.85 | 0.04 | 0.01 | ✅ | rejected |
+
+### Sentiment  (3)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `attention_spike` | Attention Spike (Wikipedia) ⭐ | Da, Engelberg & Gao (2011), 'In Search of Attention' | -1 | -0.0088 | -0.427 | -1.49 | 0.33 | 0.23 | ✅ | rejected |
+| `attention_trend` | Attention Trend (3m vs 12m) ⭐ | Novel; extends Da, Engelberg & Gao (2011) to a slower window | -1 | -0.0099 | -0.473 | -1.57 | 0.34 | 0.29 | ✅ | rejected |
+| `attention_vol` | Attention Volatility ⭐ | Novel; motivated by Andrei & Hasler (2015) on attention and return volatility | -1 | -0.0072 | -0.349 | -1.25 | -0.09 | -0.12 | ✅ | rejected |
 
 ### Seasonality  (1)
 
@@ -207,7 +224,7 @@ Every feature computed in this project is listed here, whether or not it worked.
 |---|---|---|---|---|---|---|---|---|---|---|
 | `beta_x_volregime` | Beta x Volatility Regime ⭐ | Novel; motivated by Frazzini & Pedersen (2014) and Moreira & Muir (2017) | -1 | 0.0080 | 0.090 | 0.40 | -0.19 | -0.20 | ❌ | rejected |
 | `ivol_x_termstructure` | Idio Vol x VIX Term Structure ⭐ | Novel; motivated by Ang et al. (2006) and the variance risk premium literature (Bollerslev, Tauchen & Zhou 2009) | -1 | 0.0137 | 0.243 | 1.02 | -0.20 | -0.24 | ❌ | rejected |
-| `value_x_creditregime` | Value x Credit Regime ⭐ | Novel; motivated by the distress-risk reading of value (Fama & French 1996; Campbell, Hilscher & Szilagyi 2008) | +1 | -0.0070 | -0.154 | -0.58 | -0.34 | -0.35 | ❌ | rejected |
+| `value_x_creditregime` | Value x Credit Regime ⭐ | Novel; motivated by the distress-risk reading of value (Fama & French 1996; Campbell, Hilscher & Szilagyi 2008) | +1 | -0.0072 | -0.158 | -0.60 | -0.36 | -0.37 | ❌ | rejected |
 
 ### Discovery  (8)
 
@@ -220,7 +237,7 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `ind_return_dispersion` | Industry Return Dispersion ⭐ | Novel; related to Connor & Korajczyk return-dispersion work and Garcia & Urosevic (2013) | -1 | 0.0092 | 0.189 | 0.95 | -0.39 | -0.44 | ❌ | rejected |
 | `ivol_rank_change` | Idio Vol Rank Change (6m) ⭐ | Novel; extends Ang et al. (2006) to rank dynamics | -1 | 0.0044 | 0.149 | 0.59 | -0.23 | -0.27 | ❌ | rejected |
 | `net_debt_change` | Net Debt Change ⭐ | Novel; related to Bradshaw, Richardson & Sloan (2006) on external financing | -1 | 0.0027 | 0.135 | 0.53 | 0.25 | 0.22 | ❌ | rejected |
-| `value_rank_change` | Value Rank Change (12m) ⭐ | Novel; motivated by Asness, Moskowitz & Pedersen (2013) on value and momentum as complements | +1 | 0.0055 | 0.176 | 0.86 | 0.21 | 0.18 | ✅ | rejected |
+| `value_rank_change` | Value Rank Change (12m) ⭐ | Novel; motivated by Asness, Moskowitz & Pedersen (2013) on value and momentum as complements | +1 | 0.0051 | 0.164 | 0.80 | 0.16 | 0.14 | ✅ | rejected |
 
 ## Definitions
 
@@ -911,6 +928,45 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
 
+### Short Interest
+
+#### `days_to_cover` — Days to Cover ⭐ *novel*
+
+- **Source:** Boehmer, Jones & Zhang (2008); Hong, Li, Ni, Scheinkman & Yan (2016)
+- **Hypothesis:** Short position relative to daily trading volume measures crowding in the short trade. Unlike the raw ratio this is scaled by liquidity, so it reflects how hard the position would be to exit.
+- **Formula:** `short position / average daily volume (FINRA-reported)`
+- **Inputs:** short_interest
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `short_interest_change` — Short Interest Change ⭐ *novel*
+
+- **Source:** Diether, Lee & Werner (2009); Boehmer, Jones & Zhang (2008)
+- **Hypothesis:** The CHANGE in short interest is more informative than the level: the level is dominated by persistent structural shorting (convertible arbitrage, index hedging), whereas the change reflects new information arriving.
+- **Formula:** `(current short position / previous) - 1, clipped`
+- **Inputs:** short_interest
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `short_interest_ratio` — Short Interest / Shares Outstanding ⭐ *novel*
+
+- **Source:** Asquith, Pathak & Ritter (2005); Boehmer, Jones & Zhang (2008)
+- **Hypothesis:** Heavily-shorted stocks underperform: short sellers are informed, and high short interest also signals binding arbitrage constraints on overpricing.
+- **Formula:** `shares sold short / shares outstanding`
+- **Inputs:** short_interest, shares_outstanding
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+- **Notes:** Short shares are as-traded; shares_clean is on today's split basis, so the short count is converted before dividing.
+
+#### `short_interest_trend` — Short Interest 6-Report Trend ⭐ *novel*
+
+- **Source:** Novel; extends Diether, Lee & Werner (2009) to a longer window
+- **Hypothesis:** A sustained build in short interest over several reports is a stronger signal than one report's change, which is noisy. Measured against the stock's own trailing average so it is not a level proxy.
+- **Formula:** `current short ratio / mean of trailing 6 reports - 1`
+- **Inputs:** short_interest, shares_outstanding
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
 ### Insider
 
 #### `insider_buy_sell_ratio_12m` — Insider Buy/Sell Ratio (12m) ⭐ *novel*
@@ -1015,6 +1071,35 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
 - **Notes:** Seasonal random walk benchmark. No analyst estimates are available free, so this is the expectation model used -- it is the original one from the PEAD literature.
+
+### Sentiment
+
+#### `attention_spike` — Attention Spike (Wikipedia) ⭐ *novel*
+
+- **Source:** Da, Engelberg & Gao (2011), 'In Search of Attention'
+- **Hypothesis:** A surge in retail attention draws in uninformed buying that pushes prices temporarily above fundamentals; the move reverses, so attention spikes predict LOW subsequent returns at the monthly horizon.
+- **Formula:** `log(views_{t-1} / median views over prior 12 months)`
+- **Inputs:** wiki_pageviews
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `attention_trend` — Attention Trend (3m vs 12m) ⭐ *novel*
+
+- **Source:** Novel; extends Da, Engelberg & Gao (2011) to a slower window
+- **Hypothesis:** A sustained rise in attention, as opposed to a one-month spike, reflects a genuine shift in investor interest rather than a single news event, and should behave differently from the spike measure.
+- **Formula:** `log(mean views over 3m / mean views over 12m)`
+- **Inputs:** wiki_pageviews
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `attention_vol` — Attention Volatility ⭐ *novel*
+
+- **Source:** Novel; motivated by Andrei & Hasler (2015) on attention and return volatility
+- **Hypothesis:** Unstable attention indicates a contested narrative and should accompany higher uncertainty and lower risk-adjusted returns.
+- **Formula:** `std of log monthly view changes over 12 months`
+- **Inputs:** wiki_pageviews
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
 
 ### Seasonality
 

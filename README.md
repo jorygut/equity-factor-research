@@ -29,7 +29,7 @@ baseline — on 129 months of data.
 | `docs/FINDINGS.md` | All results, positive and negative |
 | `docs/DATA_CARD.md` | Sources, point-in-time discipline, 6 integrity bugs found, limitations |
 | `docs/METHODOLOGY.md` | Why each validation choice was made |
-| `docs/FEATURE_REGISTRY.md` | All 97 features with citations, hypotheses and measured results (generated) |
+| `docs/FEATURE_REGISTRY.md` | All 111 features with citations, hypotheses and measured results (generated) |
 
 ## Layout
 
@@ -74,6 +74,23 @@ src/reporting/   append-only results store and doc generation
 .venv/bin/python -m src.options.chain_logger --universe --max-expiries 4
 ```
 
+## Data sources
+
+| Source | What | Window |
+|---|---|---|
+| Yahoo Finance | OHLCV, vol complex, Treasury yields, sector ETFs | 2007+ |
+| SEC XBRL company facts | 773k point-in-time fundamentals, 30 concepts | 2009+ |
+| SEC EDGAR submissions | 14.5k 10-Ks, 188k 8-Ks (filing size, delay) | 1993+ |
+| SEC Form 3/4/5 datasets | 285k open-market insider trades | 2011+ |
+| **FINRA consolidated short interest** | 118k reports, 207 settlement dates | 2018+ |
+| **Wikipedia pageviews** | 77k monthly observations, retail attention | 2015+ |
+| Ken French Data Library | FF5 + momentum, risk-free rate | 2000+ |
+| Wikipedia revision history | Point-in-time index membership | 2007+ |
+
+Tried and unavailable: CBOE options (Cloudflare), Stooq (JS wall), FRED
+(TLS-level rejection), SEC 13F structured datasets (404), FINRA daily short
+volume (2018+ only, not pursued).
+
 ## Honest summary
 
 - Volatility is **forecastable** (OOS R² 0.47 on log vol). Returns are **barely**
@@ -82,11 +99,16 @@ src/reporting/   append-only results store and doc generation
   **cannot be timed** (OOS correlation +0.009).
 - 0 of 16 self-designed discovery features worked; only 8 of 15 even had the
   correct pre-registered sign.
-- A **split-adjustment look-ahead bug** (`docs/FINDINGS.md` §2) invalidated the
-  project's first headline. Yahoo adjusts prices to today's split basis while
-  SEC share counts are as-reported, so every market-cap-scaled feature was
-  contaminated with future information. Post-fix, **profitability and share
-  issuance survive; value does not**.
+- **Four data bugs** (`docs/FINDINGS.md` §2) were found after the first results.
+  Each fix reduced the apparent edge: net Sharpe 1.016 → 0.969 → 0.804 → 0.921,
+  deflated Sharpe 0.66 → 0.60 → 0.37 → 0.53. That sensitivity is the most
+  informative thing in the project.
+- Post-fix, **profitability and share issuance survive; value does not**.
+- Short interest and retail attention both show the **predicted sign** but are
+  **underpowered** on the short windows free data allows (2018+ and 2015+).
+- The evaluation pipeline itself passes placebo tests: noise and shuffled
+  labels give IC ≈ 0, the label as a feature gives IC = 1.000, and injected
+  signal is recovered monotonically.
 - Momentum does not replicate in this universe, at any level of aggregation.
 - The single largest source of error is the **survivorship gap**: 31% of
   ever-members have no free price history. That is what CRSP is sold for.

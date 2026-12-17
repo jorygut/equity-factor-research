@@ -36,7 +36,7 @@ class RateLimiter:
 
 # Per-source rate limits (requests/sec). Wikipedia throttles anonymous API
 # traffic aggressively, so it gets the slowest lane.
-RATE_LIMITS = {"sec": SEC_RATE_LIMIT, "wiki": 1.0, "stooq": 2.0, "fred": 3.0, "generic": 5.0}
+RATE_LIMITS = {"sec": SEC_RATE_LIMIT, "wiki": 1.0, "pageviews": 1.0, "stooq": 2.0, "fred": 3.0, "generic": 5.0}
 
 # Wikipedia's API policy asks for a descriptive UA with contact details.
 WIKI_UA = "quant-research/0.1 (gutman.j@northeastern.edu) python-requests"
@@ -83,7 +83,10 @@ def get(url: str, *, kind: str = "generic", params: dict | None = None,
     if kind == "sec":
         h.setdefault("User-Agent", SEC_USER_AGENT)
         h.setdefault("Accept-Encoding", "gzip, deflate")
-    elif kind == "wiki":
+    elif kind in ("wiki", "pageviews"):
+        # Wikimedia's REST API rejects generic browser user-agents and asks for
+        # a descriptive one with contact details; sending Chrome's UA returns
+        # 429 regardless of rate.
         h.setdefault("User-Agent", WIKI_UA)
         h.setdefault("Accept-Encoding", "gzip, deflate")
     else:

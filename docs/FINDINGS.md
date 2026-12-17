@@ -396,6 +396,76 @@ book actually trades. Neither difference is statistically detectable.
 
 ---
 
+## 6c. Three new data sources beyond prices and accounting
+
+Once the price/fundamental space showed saturation, three genuinely orthogonal
+free sources were added. All are point-in-time and all were pre-registered.
+
+| Source | Data | Window | Result |
+|---|---|---|---|
+| **SEC Form 3/4/5** | 284,953 open-market insider trades | 2011–2026 | Control invalidates the signal (§6b) |
+| **FINRA consolidated short interest** | 118,459 reports, 594 tickers, 207 settlement dates | **2018+** | Right sign, underpowered |
+| **Wikipedia pageviews** | 76,564 monthly observations, 596 tickers | **2015-07+** | Right sign, underpowered |
+
+### Short interest (Boehmer, Jones & Zhang 2008)
+
+| Feature | IC | t-NW | Sign correct? |
+|---|---|---|---|
+| `short_interest_ratio` | −0.020 | −1.78 | ✅ |
+| `days_to_cover` | −0.011 | −1.55 | ✅ |
+| `short_interest_trend` | +0.003 | +0.61 | ✗ |
+| `short_interest_change` | +0.001 | +0.34 | ✗ |
+
+The two LEVEL measures carry the predicted negative sign and approach
+significance; the CHANGE measures show nothing, contrary to Diether, Lee &
+Werner (2009).
+
+**This is an underpowered test, not a rejection.** FINRA serves data only from
+2018, giving ~8 years. With an IC-IR of −0.53, the expected t-statistic is
+−0.53 × √8 ≈ −1.5, which is exactly what was observed. The same effect measured
+over the full 15-year sample would reach t ≈ −2.1. The honest conclusion is
+that the window is too short to resolve it.
+
+### Retail attention (Da, Engelberg & Gao 2011)
+
+| Feature | IC | t-NW | Sign correct? |
+|---|---|---|---|
+| `attention_trend` | −0.010 | −1.57 | ✅ |
+| `attention_spike` | −0.009 | −1.49 | ✅ |
+| `attention_vol` | −0.007 | −1.25 | ✅ |
+
+**All three carry the predicted negative sign** — attention spikes precede
+reversal — but none reaches significance on the 2015-07+ window.
+
+Three-for-three on pre-registered signs is weak evidence on its own (p ≈ 0.125
+under a coin-flip null), but it is a categorically different result from this
+project's own 16 invented features, which came in at 8/15 — indistinguishable
+from chance. A published effect reproducing in direction but not in
+significance on a short window is what an underpowered replication looks like;
+an invented effect producing random signs is what noise looks like.
+
+### Do they add to the model?
+
+Tested on 2019+, the only window where all three sources coexist:
+
+| Variant | Features | IC | IC t | Net Sharpe | Diff vs. baseline | p |
+|---|---|---|---|---|---|---|
+| accounting only | 4 | 0.0180 | 2.02 | 0.645 | — | — |
+| **+ all new sources** | 18 | **0.0299** | **3.28** | **0.928** | +2.18%/yr | 0.500 |
+| new sources only | 14 | 0.0126 | 1.48 | −0.305 | −4.87%/yr | 0.113 |
+
+The improvement looks large — IC rises 66% and net Sharpe by 44% — and **it is
+still not claimable.** The walk-forward requirement leaves only **34
+out-of-sample months** on that window, so the paired test returns p = 0.50.
+This is the clearest illustration in the project of why short histories defeat
+evaluation: the point estimate is encouraging and the evidence is absent.
+
+**What this means practically:** short interest and attention are the most
+promising untested leads here. Both need longer histories than free sources
+provide — which is a purchasing decision, not a modelling one.
+
+---
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same

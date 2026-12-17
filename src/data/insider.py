@@ -209,9 +209,29 @@ def clean(df: pd.DataFrame | None = None, force: bool = False) -> pd.DataFrame:
         if filled:
             df.loc[missing, "close"] = pd.concat(filled).reindex(df.index[missing])
 
+    # BASIS CONSISTENCY -- the same class of bug as the market-cap one.
+    # Form 4 share counts are AS TRADED; Yahoo's close is split-adjusted to
+    # today. Multiplying them understates the trade value of any company that
+    # split later, and understates it by exactly the subsequent split factor --
+    # which is future information. Both the validation and the value
+    # computation are therefore done on the as-traded basis.
+    from src.data.splits import cumulative_factor
+    cf_w = cumulative_factor(pd.DatetimeIndex(sorted(df["trans_date"].dropna().unique())),
+                             tickers=sorted(df["ticker"].unique()))
+    cf = pd.Series(1.0, index=df.index)
+    stacked = cf_w.stack(future_stack=True)
+    stacked.index.names = ["trans_date", "ticker"]
+    key = pd.MultiIndex.from_arrays([df["trans_date"], df["ticker"]])
+    cf = pd.Series(stacked.reindex(key).to_numpy(), index=df.index).fillna(1.0)
+    df["split_factor"] = cf
+    df["close_as_traded"] = df["close"] * cf          # un-adjust to as-traded
+
     df["reported_price"] = (df["value"] / df["shares"]).replace([np.inf, -np.inf], np.nan).abs()
-    df["price_ratio"] = df["reported_price"] / df["close"]
-    df["value_mkt"] = df["shares"] * df["close"]
+    df["price_ratio"] = df["reported_price"] / df["close_as_traded"]
+    df["value_mkt"] = df["shares"] * df["close_as_traded"]
+    # Share counts on today's split basis, so they are comparable with the
+    # cleaned shares-outstanding series used by the features.
+    df["shares_adj"] = df["shares"] / cf
 
     # Apply the price sanity test ONLY where a price was actually reported. A
     # blank TRANS_PRICEPERSHARE yields reported_price = 0, which would trip the
@@ -239,7 +259,7 @@ def clean(df: pd.DataFrame | None = None, force: bool = False) -> pd.DataFrame:
     df["shares_out"] = pd.concat(sh_map).reset_index(level=0, drop=True).reindex(df.index) if sh_map else np.nan
     bad_size = (df["shares"].abs() / df["shares_out"]) > MAX_SHARE_FRACTION
 
-    drop = bad_price.fillna(False) | bad_size.fillna(False) | df["close"].isna()
+    drop = bad_price.fillna(False) | bad_size.fillna(False) | df["close_as_traded"].isna()
     log.warning("insider cleaning: dropping %d/%d rows (%.2f%%) -- bad price %d, "
                 "implausible size %d, no market price %d",
                 int(drop.sum()), n0, 100 * drop.mean(),

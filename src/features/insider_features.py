@@ -162,6 +162,10 @@ def insider_buy_sell_ratio_12m(ctx: FeatureContext) -> pd.Series:
          inputs=["insider_transactions", "shares_outstanding"],
          availability_lag_days=0, expected_sign=1, novel=True)
 def insider_net_buy_shares_12m(ctx: FeatureContext) -> pd.Series:
-    sh = _rolling_agg(ctx, _ins(ctx), "shares", 365)
-    so = ctx.f("shares_outstanding").reindex(sh.index)
-    return pd.Series(safe_div(sh.to_numpy(), so.to_numpy()), index=sh.index)
+    # shares_adj (today's split basis) against shares_clean (same basis).
+    # Using as-traded Form 4 counts against an adjusted share series would be
+    # wrong by the subsequent split factor.
+    sh = _rolling_agg(ctx, _ins(ctx), "shares_adj", 365)
+    so = ctx.shares_clean.stack(future_stack=True)
+    so.index.names = ["date", "ticker"]
+    return pd.Series(safe_div(sh.to_numpy(), so.reindex(sh.index).to_numpy()), index=sh.index)
