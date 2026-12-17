@@ -22,6 +22,7 @@ Category = Literal[
     "size", "volatility", "liquidity", "volume", "sentiment", "accruals",
     "issuance", "short_interest", "insider", "earnings", "seasonality",
     "macro", "term_structure", "technical", "text", "interaction", "discovery",
+    "event", "microstructure",
 ]
 
 
