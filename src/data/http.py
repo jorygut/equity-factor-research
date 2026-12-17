@@ -10,7 +10,7 @@ import time, threading
 import requests
 import requests_cache
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
-from src.config import CACHE, SEC_USER_AGENT, SEC_RATE_LIMIT
+from src.config import CACHE, SEC_USER_AGENT, SEC_RATE_LIMIT, CONTACT_EMAIL
 from src.logging_utils import get_logger
 
 log = get_logger("data.http")
@@ -39,7 +39,7 @@ class RateLimiter:
 RATE_LIMITS = {"sec": SEC_RATE_LIMIT, "wiki": 1.0, "pageviews": 1.0, "stooq": 2.0, "fred": 3.0, "generic": 5.0}
 
 # Wikipedia's API policy asks for a descriptive UA with contact details.
-WIKI_UA = "quant-research/0.1 (gutman.j@northeastern.edu) python-requests"
+WIKI_UA = f"quant-research/0.1 ({CONTACT_EMAIL}) python-requests"
 
 _limiters: dict[str, RateLimiter] = {}
 

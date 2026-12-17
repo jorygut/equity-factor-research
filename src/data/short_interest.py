@@ -28,7 +28,7 @@ from __future__ import annotations
 import io, json
 import numpy as np
 import pandas as pd
-from src.config import RAW, SAMPLE_END
+from src.config import RAW, SAMPLE_END, CONTACT_EMAIL
 from src.data.http import get_bytes
 from src.logging_utils import get_logger
 
@@ -46,7 +46,7 @@ def _post(payload: dict) -> str:
     import subprocess
     cmd = ["curl", "-s", "--http1.1", "-m", "120", "-X", "POST", API,
            "-H", "Content-Type: application/json",
-           "-A", "quant-research (gutman.j@northeastern.edu)",
+           "-A", f"quant-research ({CONTACT_EMAIL})",
            "-d", json.dumps(payload)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:

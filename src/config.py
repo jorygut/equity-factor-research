@@ -12,7 +12,11 @@ for _p in (RAW, INTERIM, PROCESSED, REFERENCE, FIGURES, TABLES, RUNS, LOGS, DOCS
     _p.mkdir(parents=True, exist_ok=True)
 
 # ── Identity (SEC requires a descriptive UA with contact) ────────────────────
-SEC_USER_AGENT = os.environ.get("SEC_USER_AGENT", "quant-research jory gutman.j@northeastern.edu")
+# SEC and Wikimedia both require a descriptive User-Agent with a contact
+# address. Set CONTACT_EMAIL in your environment before running any data build;
+# the placeholder below will be rejected by SEC with a 403.
+CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "your.email@example.com")
+SEC_USER_AGENT = os.environ.get("SEC_USER_AGENT", f"quant-research {CONTACT_EMAIL}")
 SEC_RATE_LIMIT = 9.0          # requests/sec; SEC permits 10
 
 # ── Sample window ────────────────────────────────────────────────────────────
