@@ -47,7 +47,7 @@ def fetch_submissions(cik: str) -> pd.DataFrame:
             return pd.DataFrame()
         return pd.DataFrame({k: block[k] for k in
                              ("accessionNumber", "filingDate", "reportDate", "form",
-                              "size", "primaryDocument", "isXBRL")
+                              "size", "primaryDocument", "isXBRL", "items")
                              if k in block})
 
     frames.append(_frame(d.get("filings", {}).get("recent", {})))
@@ -91,9 +91,14 @@ def build(force: bool = False) -> pd.DataFrame:
     out["filingDate"] = pd.to_datetime(out["filingDate"], errors="coerce")
     out["reportDate"] = pd.to_datetime(out["reportDate"], errors="coerce")
     out["size"] = pd.to_numeric(out["size"], errors="coerce")
+    # 8-K item codes: the structured reason the filing was made. 100% populated
+    # back to 1996, but the numbering scheme changed in August 2004 (pre-2004
+    # uses single digits like "5"/"7"), so only 2004+ codes are comparable.
+    out["items"] = out.get("items", pd.Series(index=out.index, dtype=object)).fillna("").astype(str)
     out = out.dropna(subset=["filingDate", "form"])
     out = out[out["filingDate"] <= pd.Timestamp(SAMPLE_END)]
     out = out.rename(columns={"filingDate": "filed", "reportDate": "period_end"})
+    out.loc[out["filed"] < pd.Timestamp("2004-08-23"), "items"] = ""   # pre-reform numbering
     out = out.sort_values(["ticker", "filed"]).reset_index(drop=True)
     out.to_parquet(FILINGS, index=False)
     log.info("filings: %d rows, %d tickers, forms=%s",

@@ -54,6 +54,31 @@ def latest(horizon: int | None = None) -> pd.DataFrame:
     return df.sort_values("evaluated_at").groupby("feature_id", as_index=False).last()
 
 
+# Every parquet in results/tables that records a counted trial. Kept in ONE
+# place because two modules previously maintained divergent lists (374 vs 370),
+# so the deflated Sharpe reported depended on which module you happened to run.
+TRIAL_TABLES = ("model_results.parquet", "experiment_results.parquet",
+                "discovery_test.parquet", "robustness_horizons.parquet")
+
+
+def total_trials() -> int:
+    """Authoritative trial count: feature x horizon tests plus every model variant.
+
+    This is the denominator of the deflated Sharpe ratio, so it must be
+    single-sourced. Any new results table that represents a search decision
+    must be added to TRIAL_TABLES at the time it is created, not afterwards.
+    """
+    n = n_tests()
+    for f in TRIAL_TABLES:
+        p = TABLES / f
+        if p.exists():
+            try:
+                n += len(pd.read_parquet(p))
+            except Exception:
+                pass
+    return int(n)
+
+
 def n_tests() -> int:
     """Total distinct feature x horizon tests run -- the multiple-testing denominator."""
     df = load()

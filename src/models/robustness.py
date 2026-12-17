@@ -45,14 +45,8 @@ def load_best(name: str = BEST_DEFAULT) -> tuple[pd.Series, pd.Series]:
 
 
 def total_trials() -> int:
-    """Every model and feature test run in this project."""
-    n_feat = results_store.n_tests()
-    n_model = 0
-    for f in ("model_results.parquet", "experiment_results.parquet"):
-        p = TABLES / f
-        if p.exists():
-            n_model += len(pd.read_parquet(p))
-    return int(n_feat + n_model)
+    """Delegates to the single authority in results_store (see TRIAL_TABLES)."""
+    return results_store.total_trials()
 
 
 def ls_returns(pred: pd.Series, y: pd.Series, n_q: int = 5) -> pd.Series:

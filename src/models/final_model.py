@@ -37,12 +37,8 @@ CANDIDATES = [
 
 
 def total_trials() -> int:
-    n = results_store.n_tests()
-    for f in ("model_results.parquet", "experiment_results.parquet", "discovery_test.parquet"):
-        p = TABLES / f
-        if p.exists():
-            n += len(pd.read_parquet(p))
-    return int(n)
+    """Delegates to the single authority in results_store (see TRIAL_TABLES)."""
+    return results_store.total_trials()
 
 
 def selection_analysis() -> pd.DataFrame:
