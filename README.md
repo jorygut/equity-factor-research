@@ -8,22 +8,26 @@ negative result kept.
 **111 features tested · 333 feature × horizon evaluations · 370 total trials ·
 4 survivors.**
 
-## Headline
+## Headline — retracted
 
-LightGBM on correlation-cluster representatives, out-of-sample 2016-02 → 2026-10
-(129 months, 11 purged walk-forward folds):
+The original headline (net Sharpe 0.921) **does not survive this repo's own
+audit**. Feature selection was run on the full sample and handed to models
+whose out-of-sample window it overlapped. Re-screening inside each training
+window, changing nothing else:
 
-| | |
-|---|---|
-| Rank IC | +0.0224 (Newey–West t = 3.45) |
-| Long–short Sharpe | 0.96 gross / **0.92 net** |
-| Max drawdown | −5.3% |
-| FF5 + momentum alpha | +4.89%/yr (t = 3.21, p = 0.0013) |
-| **Deflated Sharpe (370 trials)** | **0.52** |
+| | Net Sharpe | IC t |
+|---|---|---|
+| As originally reported | 0.921 | 3.45 |
+| **Leak-free selection** | **0.202** | **1.46** |
 
-A deflated Sharpe of 0.52 is **about a coin flip** once the search is accounted
-for, and no model is statistically distinguishable from a zero-fit equal-weight
-baseline (p = 0.153). Read `docs/FINDINGS.md` §1 before quoting any of this.
+Corroborated by two independent measurements:
+- **PBO = 0.488** with an IS→OOS degradation slope of **−0.73** — in-sample
+  selection is actively counterproductive.
+- **Zero features** are selected in all 11 folds (mean Jaccard 0.49).
+
+**This pipeline has not demonstrated a reliable cross-sectional edge.** The
+value here is the methodology, the audit infrastructure, and the catalogue of
+what does not replicate. See `docs/FINDINGS.md` §1.
 
 ## The features that survived
 

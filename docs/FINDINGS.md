@@ -6,109 +6,70 @@ everything tried is used to deflate the headline numbers.
 
 ---
 
-## 1. Headline result
+## 1. Headline result — retracted
 
-> **Read Section 2 before quoting any number here.** This document has been
-> revised repeatedly. **Four data-quality bugs were found after the first
-> results were produced**, and the headline moved every time:
->
-> | Stage | Net Sharpe | Deflated Sharpe |
-> |---|---|---|
-> | Original (contaminated) | 1.016 | 0.664 |
-> | After split-adjustment fix | 0.969 | 0.597 |
-> | After share-count fix | 0.804 | 0.369 |
-> | **After insider-basis fix (current)** | **0.921** | **0.524** |
->
-> That sensitivity — a 20% swing in the headline from data plumbing, in both
-> directions — is the single most informative result in the project.
+> **The headline of this project does not survive its own audit.** Three
+> independent lines of evidence, each developed after the original result, all
+> point the same way.
 
-LightGBM on correlation-cluster representatives, walk-forward with purge and
-embargo, out-of-sample **2016-02 to 2026-10 (129 months, 11 folds)**:
+### What was reported, and what is left of it
 
-| Metric | Value |
-|---|---|
-| Rank IC | **+0.0224** (IR 1.00, Newey–West t **3.45**) |
-| Quintile long–short Sharpe | 0.957 gross / **0.921 net** |
-| Annualized return | +5.8% gross / **+5.6% net** |
-| Turnover | 0.72×/month |
-| Max drawdown | **−5.3%** |
-| **Deflated Sharpe** (370 trials) | **0.524** |
-| FF5 + momentum alpha | **+4.89%/yr**, t = 3.21, p = 0.0013, R² = 0.208 |
-| Sector-neutral net Sharpe | 0.605 |
-| Positive OOS years | 10/11 by IC, 9/11 by return |
-
-Surviving features (4 of 111): `ind_adj_profitability`,
-`operating_profitability`, `net_share_issuance`, `buyback_yield`.
-
-### Probability of Backtest Overfitting — the strongest evidence against the headline
-
-Combinatorially symmetric cross-validation (Bailey, Borwein, López de Prado &
-Zhu 2017) over 12,870 splits of the 129 out-of-sample months:
-
-| Strategy set | PBO | IS→OOS degradation slope |
+| | Net Sharpe | IC t |
 |---|---|---|
-| As-reported (N=28) | 0.306 | **−0.671** |
-| **With smoothing-α as a trial (N=70)** | **0.488** | **−0.728** |
+| Originally reported | 0.921 | 3.45 |
+| **Leak-free feature selection** | **0.202** | **1.46** |
 
-The **slope** is the number that matters. +1.0 would mean in-sample ranking
-transfers perfectly out of sample; 0 would mean selection is uninformative.
-Measured at **−0.67 to −0.73, picking the in-sample winner is actively
-counterproductive** — the models that look best in-sample do systematically
-worse out of sample.
+Feature selection was performed on the **full 2008–2026 sample** and the
+resulting set handed to models whose out-of-sample window is 2016–2026. The
+purged CV *inside* each fold was correct; the selection step **in front of it**
+saw the test data. Re-screening features inside each fold's training window —
+changing nothing else — removes about **78% of the reported Sharpe** and drops
+the IC t-statistic below significance.
 
-And the alpha grid is the honest accounting. The EWMA smoothing parameter was
-set once at 0.5, never varied, and never counted as a trial — yet it moves the
-headline model's net Sharpe by **+0.40**, three times the +0.13 average. That
-model ranks **6th of 14 on raw predictions (0.517)** and 1st only after
-smoothing (0.921); the genuinely best raw model (`L3_ridge_kept`, 0.672) gets
-*worse* when smoothed. A rank inversion that large between a model and its own
-EWMA is the signature of selection on noise. Counting α as the free parameter
-it is pushes PBO to 0.488 with a median logit of +0.03 — **model selection here
-is a coin flip**.
+This is a retraction, not a refinement.
 
-PBO is reported as a *lower bound*: CSCV sees only the strategies in the
-matrix, not the 419 trials actually run. It complements the deflated Sharpe
-rather than replacing it.
+### The three converging lines of evidence
 
-### A fifth bug: the feature-selection step leaks
+**1. Selection is a coin flip (PBO = 0.488).** CSCV over 12,870 splits gives an
+IS→OOS degradation slope of **−0.73**: the models that look best in-sample do
+systematically *worse* out of sample. +1.0 would mean selection transfers
+perfectly; 0 would mean it is uninformative; negative means it is harmful.
 
-`src/models/experiments.py` chooses its feature set (`kept`, `reps`, `best`)
-from `results_store.latest()`, which is computed by `validation/evaluate.py`
-over the **full 2008–2026 sample** — including every walk-forward test window.
-The purged CV *inside* each model is correct; the selection step **in front of
-it** is not. All five final candidates had their inputs chosen with knowledge
-of the out-of-sample period.
+**2. The headline was mostly one unaccounted parameter.** The EWMA smoothing α
+was set once at 0.5, never varied, never counted as a trial — yet it moves the
+headline model's net Sharpe by **+0.40** against a +0.13 average. That model
+ranks **6th of 14 on raw predictions** and 1st only after smoothing, while the
+best raw model gets *worse* smoothed.
 
-This is a genuine look-ahead and is not yet fixed. It is recorded here rather
-than silently corrected, because the 419-trial history and every number in this
-document were produced under it. The fix (per-fold selection inside the
-training window) is expected to *lower* the headline further.
+**3. The selected features are unstable.** Across 11 folds of honest per-fold
+screening: mean pairwise Jaccard **0.49**, 19 distinct features chosen, and
+**zero features selected in all 11 folds**. A screen that never picks the same
+inputs twice has not found a stable signal.
 
-### What this actually supports
+### Threshold sensitivity — reported because it nearly caused the same error
 
-A deflated Sharpe of **0.52** means the result is, after accounting for 370
-trials, **about a coin flip**. The evidence is genuinely mixed and should be
-read as such:
+| `min_t` | Folds used | OOS months | Mean features | Net Sharpe | IC t |
+|---|---|---|---|---|---|
+| 1.5 | 11/11 | 129 | 16.1 | 0.269 | 1.28 |
+| **2.0** (pre-registered) | **11/11** | **129** | **5.6** | **0.202** | **1.46** |
+| 2.5 | 7/11 | 80 | 2.4 | 0.762 | 2.03 |
 
-*In favour:* alpha of +4.89%/yr at t = 3.21 against FF5+momentum; IC
-t-statistic of 3.45; 10/11 positive out-of-sample years; survives
-sector-neutralization (0.605 net) and costs to 30bps/side; shallow drawdowns
-(−5.3%); and the four surviving features — profitability and share issuance —
-are among the best-replicated anomalies in the literature.
+The 2.5 variant looks far better — and it drops 4 of 11 folds for want of
+features, so it is measured over a shorter, different window. Choosing it
+*because* it scores best would repeat exactly the error being corrected. The
+pre-registered threshold is 2.0, which is the bar `evaluate.py` already uses
+for `kept`, and that is the number reported.
 
-*Against:* the deflated Sharpe; the fact that no model is distinguishable from
-a zero-fit baseline (p = 0.153); only 4 of 111 features survive; and the
-headline moved 20% on data-plumbing fixes, which is not how a robust result
-behaves.
+### The honest position
 
-### No model is distinguishable from the baseline
+**This pipeline has not demonstrated a reliable cross-sectional edge.** Deflated
+Sharpe 0.52, PBO 0.49, leak-free Sharpe 0.20 with t = 1.46. Under the Harvey,
+Liu & Zhu (2016) hurdle of |t| ≥ 3.0 appropriate after 419 trials, exactly two
+features survive — `ind_adj_profitability` (3.19) and `operating_profitability`
+(3.08) — both pure accounting measures with no market-price input.
 
-Every candidate — including the no-fit equal-weight composite — sits within
-noise of the winner (paired Newey–West, p = 0.15–0.60). The standard error of
-an annualized Sharpe on 129 months is ≈ **0.30**, so the 0.92-vs-0.58 gap
-against the composite is inside one standard error of the difference. The
-learners' advantage is visible more reliably in IC t-statistics than in Sharpe
-and is **not statistically established**.
+The value of the work is the methodology, the audit infrastructure, and the
+catalogue of what does *not* replicate. Those are reported in full below.
 
 ---
 
