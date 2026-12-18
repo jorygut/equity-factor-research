@@ -6,7 +6,59 @@ everything tried is used to deflate the headline numbers.
 
 ---
 
-## 1. Headline result — retracted
+## 0. The one clean result
+
+Everything else in this document is contaminated by a 419-trial search of a
+single universe. **This is not.**
+
+A hypothesis was frozen and committed (`docs/PREREGISTRATION_midsmall.md`,
+2026-12-17 09:08) *before* any mid/small-cap data was downloaded: a
+zero-parameter equal-weighted composite of `operating_profitability` (+1),
+`ind_adj_profitability` (+1) and `net_share_issuance` (−1), oriented by
+**published** signs, would have positive rank IC in S&P 400 + 600. Success
+criterion fixed in advance: one-sided Newey–West t > 2.0.
+
+### Result: PASS
+
+| | |
+|---|---|
+| Universe | S&P 400 + 600, **1,156 tickers never searched** |
+| Sample | 189 months, 82,749 observations |
+| Rank IC | **+0.0174** (IR 0.71, hit 58.7%) |
+| **Newey–West t** | **+2.92** |
+| **One-sided p** | **0.00175** |
+| Net Sharpe | 0.620 (turnover 0.37/mo, max DD −14.9%) |
+| Stability | 13/16 positive IC years |
+
+| Secondary | IC | t | Net Sharpe |
+|---|---|---|---|
+| S&P 400 only (189 mo) | 0.0228 | **3.15** | 0.587 |
+| S&P 600 only (68 mo) | 0.0103 | 1.08 | 0.697 |
+| **Excluding every name ever in the S&P 500** | **0.0183** | **2.72** | 0.502 |
+
+**Why this one counts.** Multiple testing applies to *discovery*. This is
+*confirmation*: the hypothesis was fully specified before the data existed, the
+universe was never searched, and the criterion was fixed, so the p-value is
+valid as stated. It adds **1** to the trial count, not 419.
+
+**What it does not show.** The stated prior was that mid/small IC would *exceed*
+the large-cap 0.017 — it clears by a hair. Only the S&P 400 is clearly stronger
+(0.0228); the S&P 600 is *weaker* (0.0103), though on 68 months that is
+underpowered rather than contradictory. Net Sharpe is **lower** than large cap
+(0.620 vs 0.727) and drawdowns are twice as deep (−14.9% vs −7.1%). And the
+three features were themselves found by searching the S&P 500, so the
+composite's *design* still inherits that search even though this *test* does
+not.
+
+**The honest summary:** a simple, zero-parameter combination of profitability
+and share issuance carries a small but real cross-sectional signal that
+survives into a universe it was never fitted to. An IC of 0.017 and a net
+Sharpe near 0.6 is a modest, costly-to-harvest effect — not an exploitable edge
+on its own.
+
+---
+
+## 1. The original headline — retracted
 
 > **The headline of this project does not survive its own audit.** Three
 > independent lines of evidence, each developed after the original result, all

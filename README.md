@@ -8,6 +8,27 @@ negative result kept.
 **111 features tested · 333 feature × horizon evaluations · 370 total trials ·
 4 survivors.**
 
+## The one clean result
+
+A hypothesis frozen and committed **before** the data was downloaded
+(`docs/PREREGISTRATION_midsmall.md`), then tested once on a universe this
+project had never searched:
+
+| | |
+|---|---|
+| Universe | S&P 400 + 600, **1,156 never-searched tickers**, 189 months |
+| Rank IC | **+0.0174**, Newey–West **t = 2.92**, one-sided **p = 0.0018** |
+| Criterion (fixed in advance) | t > 2.0 → **PASS** |
+| Net Sharpe | 0.620 · turnover 0.37/mo · 13/16 positive years |
+
+The signal: an equal-weighted, **zero-parameter** composite of
+`operating_profitability` (+1), `ind_adj_profitability` (+1) and
+`net_share_issuance` (−1), oriented by published signs. Nothing fitted.
+
+This adds **1** to the trial count, not 419 — multiple testing applies to
+discovery, and this is confirmation. It is the only number in the repo not
+contaminated by search.
+
 ## Headline — retracted
 
 The original headline (net Sharpe 0.921) **does not survive this repo's own
