@@ -31,9 +31,38 @@ from src.logging_utils import get_logger
 log = get_logger("data.universe")
 
 API = "https://en.wikipedia.org/w/api.php"
-PAGE = "List of S&P 500 companies"
+
+# Supported indices. The S&P 500 defaults are preserved byte-for-byte so every
+# existing artefact and result continues to reproduce; 400 and 600 are added
+# for the pre-registered out-of-sample confirmation test.
+INDEX_PAGES = {
+    "sp500": "List of S&P 500 companies",
+    "sp400": "List of S&P 400 companies",
+    "sp600": "List of S&P 600 companies",
+}
+
+# Expected constituent count per index, used to reject snapshots that parsed
+# the WRONG TABLE. Early revisions of the S&P 600 page carry a 1,003-row table
+# -- the combined S&P 1000 (MidCap 400 + SmallCap 600) -- which would otherwise
+# enter the panel as if it were the SmallCap 600. An index named "S&P 600" has
+# ~600 members by definition, so this is an objective structural check, not a
+# tuning knob: the bounds come from the index definition and are blind to any
+# outcome.
+INDEX_SIZE = {"sp500": (470, 530), "sp400": (380, 420), "sp600": (570, 630)}
+PAGE = INDEX_PAGES["sp500"]
 REV_INDEX = REFERENCE / "wiki_revisions.parquet"
 MEMBERSHIP = REFERENCE / "sp500_membership.parquet"
+
+
+def _paths(index: str) -> tuple[str, "Path", "Path"]:
+    """Page title and cache paths for an index key."""
+    if index not in INDEX_PAGES:
+        raise ValueError(f"unknown index {index!r}; expected one of {list(INDEX_PAGES)}")
+    if index == "sp500":
+        return PAGE, REV_INDEX, MEMBERSHIP
+    return (INDEX_PAGES[index],
+            REFERENCE / f"wiki_revisions_{index}.parquet",
+            REFERENCE / f"{index}_membership.parquet")
 
 # Column header spellings used by the page across its history.
 TICKER_COLS = ["ticker symbol", "symbol", "ticker"]
@@ -72,30 +101,61 @@ def normalize_ticker(t: str) -> str | None:
     return t
 
 
-def fetch_revision_index(force: bool = False) -> pd.DataFrame:
-    """All revisions of the page: revid + timestamp. Paginated, ~100 calls."""
-    if REV_INDEX.exists() and not force:
-        return pd.read_parquet(REV_INDEX)
-    rows, cont = [], None
+def fetch_revision_index(force: bool = False, index: str = "sp500") -> pd.DataFrame:
+    """Every revision of the page: revid + timestamp.
+
+    Paginates newest-first and VERIFIES completeness before caching. The
+    previous version silently stopped after ~500 revisions for the S&P 400/600
+    pages -- their indices ended at 2026-02-16 while the pages had been edited
+    through 2026-12-12 -- which made every membership snapshot after that date
+    fall back to a stale revision. A truncated revision index is invisible
+    downstream (it just looks like a quiet page), so the completeness check
+    below is the guard rather than the pagination itself.
+    """
+    page, rev_path, _ = _paths(index)
+    if rev_path.exists() and not force:
+        return pd.read_parquet(rev_path)
+
+    rows, cont, pages = [], None, 0
     while True:
-        params = {"action": "query", "prop": "revisions", "titles": PAGE,
-                  "rvlimit": "500", "rvdir": "newer", "rvprop": "ids|timestamp",
+        params = {"action": "query", "prop": "revisions", "titles": page,
+                  "rvlimit": "500", "rvdir": "older", "rvprop": "ids|timestamp",
                   "format": "json", "formatversion": "2"}
         if cont:
             params["rvcontinue"] = cont
-        data = get(API, kind="wiki", params=params).json()
-        page = data["query"]["pages"][0]
-        rows.extend(page.get("revisions", []))
+        # Bypass the HTTP cache: a stale continuation token silently truncates
+        # the walk, which is exactly the failure this function is guarding.
+        data = get(API, kind="wiki", params=params, no_cache=True).json()
+        pg = data["query"]["pages"][0]
+        batch = pg.get("revisions", [])
+        rows.extend(batch)
+        pages += 1
         cont = data.get("continue", {}).get("rvcontinue")
-        if not cont:
+        if not cont or not batch:
             break
-        if len(rows) % 5000 < 500:
-            log.info("revisions fetched: %d", len(rows))
+        if pages % 10 == 0:
+            log.info("[%s] %d revisions fetched", index, len(rows))
+        if pages > 200:                      # ~100k revisions; nothing here is close
+            log.warning("[%s] pagination guard tripped at %d pages", index, pages)
+            break
+
     df = pd.DataFrame(rows)
     df["timestamp"] = pd.to_datetime(df["timestamp"])
-    df = df.sort_values("timestamp").reset_index(drop=True)
-    df.to_parquet(REV_INDEX, index=False)
-    log.info("revision index: %d revisions, %s to %s", len(df),
+    df = df.sort_values("timestamp").drop_duplicates("revid").reset_index(drop=True)
+
+    # Completeness check against the live newest revision.
+    head = get(API, kind="wiki", no_cache=True, params={
+        "action": "query", "prop": "revisions", "titles": page, "rvlimit": "1",
+        "rvdir": "older", "rvprop": "timestamp", "format": "json",
+        "formatversion": "2"}).json()["query"]["pages"][0]
+    newest = pd.Timestamp(head["revisions"][0]["timestamp"])
+    if df["timestamp"].max() < newest - pd.Timedelta(days=1):
+        raise RuntimeError(
+            f"[{index}] revision index truncated: have {df['timestamp'].max()}, "
+            f"page newest is {newest}. Refusing to cache an incomplete history.")
+
+    df.to_parquet(rev_path, index=False)
+    log.info("revision index [%s]: %d revisions, %s to %s", index, len(df),
              df["timestamp"].min().date(), df["timestamp"].max().date())
     return df
 
@@ -121,18 +181,31 @@ def parse_revision(revid: int) -> pd.DataFrame | None:
 
     best = None
     for t in tables:
-        if t.shape[0] < 50:                       # constituent table has ~500 rows
+        if t.shape[0] < 50:                       # constituent table has ~400-600 rows
             continue
         t.columns = [" ".join(map(str, c)) if isinstance(c, tuple) else str(c) for c in t.columns]
+        normed = [_norm(c) for c in t.columns]
+
+        # Reject the "selected changes" table. On the S&P 400/600 pages it has
+        # MORE rows than the constituents table (630 vs 400) and its "Added
+        # Ticker" column matches the ticker substring search, so a naive
+        # largest-table rule picks the wrong one and produces a membership
+        # series built from index ADDITIONS rather than members.
+        if any("added" in c for c in normed) and any("removed" in c for c in normed):
+            continue
+
         tcol = _pick(list(t.columns), TICKER_COLS)
         if tcol is None:
             continue
-        if best is None or t.shape[0] > best[0].shape[0]:
-            best = (t, tcol)
+        # Prefer an exact header match over a substring hit.
+        exact = _norm(tcol) in TICKER_COLS
+        score = (1 if exact else 0, t.shape[0])
+        if best is None or score > best[2]:
+            best = (t, tcol, score)
     if best is None:
         return None
 
-    t, tcol = best
+    t, tcol = best[0], best[1]
     out = pd.DataFrame({"ticker": t[tcol].map(normalize_ticker)})
     for key, cands in (("name", NAME_COLS), ("sector", SECTOR_COLS),
                        ("sub_industry", SUBIND_COLS), ("cik", CIK_COLS)):
@@ -142,18 +215,19 @@ def parse_revision(revid: int) -> pd.DataFrame | None:
     return out if len(out) >= 50 else None
 
 
-def build_membership(force: bool = False) -> pd.DataFrame:
+def build_membership(force: bool = False, index: str = "sp500") -> pd.DataFrame:
     """Monthly PIT membership snapshots -> tidy (date, ticker, sector, ...)."""
-    if MEMBERSHIP.exists() and not force:
-        return pd.read_parquet(MEMBERSHIP)
+    _, _, mem_path = _paths(index)
+    if mem_path.exists() and not force:
+        return pd.read_parquet(mem_path)
 
-    revs = fetch_revision_index()
+    revs = fetch_revision_index(index=index)
     month_ends = pd.date_range(SAMPLE_START, SAMPLE_END, freq="ME", tz="UTC")
 
     # Resume support: a long rate-limited crawl should never restart from zero.
     done: dict = {}
-    if MEMBERSHIP.exists():
-        prev = pd.read_parquet(MEMBERSHIP)
+    if mem_path.exists():
+        prev = pd.read_parquet(mem_path)
         done = {d: g for d, g in prev.groupby("date")}
         log.info("resuming: %d months already built", len(done))
 
@@ -171,18 +245,25 @@ def build_membership(force: bool = False) -> pd.DataFrame:
             missing += 1
             log.warning("no table for %s (revid=%s)", me.date(), revid)
             continue
+        lo, hi = INDEX_SIZE[index]
+        if not (lo <= len(snap) <= hi):
+            missing += 1
+            log.warning("[%s] %s: parsed %d constituents, outside the expected "
+                        "%d-%d for this index -- wrong table, skipping (revid=%s)",
+                        index, me.date(), len(snap), lo, hi, revid)
+            continue
         snap["date"] = me.tz_localize(None).normalize()
         snap["revid"] = revid
         frames.append(snap)
         if len(frames) % 12 == 0:
             log.info("%s -> %d names (%d months done)", me.date(), len(snap), len(frames))
-            pd.concat(frames, ignore_index=True).to_parquet(MEMBERSHIP, index=False)
+            pd.concat(frames, ignore_index=True).to_parquet(mem_path, index=False)
 
     df = pd.concat(frames, ignore_index=True)
     df = df[["date", "ticker", "name", "sector", "sub_industry", "cik", "revid"]]
-    df.to_parquet(MEMBERSHIP, index=False)
-    log.info("membership: %d rows, %d months, %d unique tickers, %d months missing",
-             len(df), df["date"].nunique(), df["ticker"].nunique(), missing)
+    df.to_parquet(mem_path, index=False)
+    log.info("membership [%s]: %d rows, %d months, %d unique tickers, %d months missing",
+             index, len(df), df["date"].nunique(), df["ticker"].nunique(), missing)
     return df
 
 

@@ -71,7 +71,8 @@ def session(name: str) -> requests_cache.CachedSession:
        retry=retry_if_exception_type((requests.RequestException,)),
        reraise=True)
 def get(url: str, *, kind: str = "generic", params: dict | None = None,
-        timeout: int = 30, headers: dict | None = None) -> requests.Response:
+        timeout: int = 30, headers: dict | None = None,
+        no_cache: bool = False) -> requests.Response:
     """GET with caching, rate limiting and exponential backoff.
 
     `kind` selects the cache bucket, rate limit and User-Agent:
@@ -92,7 +93,14 @@ def get(url: str, *, kind: str = "generic", params: dict | None = None,
     else:
         h.setdefault("User-Agent", BROWSER_UA)
 
-    r = session(kind).get(url, params=params, timeout=timeout, headers=h)
+    sess = session(kind)
+    if no_cache:
+        # Paginated walks must not be served from cache: a stale continuation
+        # token truncates the result silently.
+        with sess.cache_disabled():
+            r = sess.get(url, params=params, timeout=timeout, headers=h)
+    else:
+        r = sess.get(url, params=params, timeout=timeout, headers=h)
     if r.status_code != 200:
         log.warning("GET %s -> %s", url[:110], r.status_code)
     r.raise_for_status()

@@ -1,0 +1,6 @@
+sample,n,months,ic,ic_t,one_sided_p,net_sharpe,maxdd,verdict
+POOLED 400+600 (PRIMARY),82749,189,0.0174,2.9193,0.00175,0.6197,-0.149,PASS
+S&P 400 only,37357,189,0.0228,3.1459,0.00083,0.5866,-0.1691,pass
+S&P 600 only,24416,68,0.0103,1.0833,0.13933,0.6974,-0.1462,underpowered
+excl. ever-S&P500 (purest),68390,189,0.0183,2.7168,0.00329,0.5024,-0.1288,pass
+"S&P 500 (searched, reference)",86891,129,0.017,3.205,0.00068,0.727,-0.071,in-sample
