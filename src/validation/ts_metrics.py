@@ -83,18 +83,42 @@ def signal_portfolio(feat: pd.DataFrame, ret: pd.DataFrame, horizon: int,
 
 def evaluate_ts(feat: pd.DataFrame, ret: pd.DataFrame, px: pd.DataFrame,
                 horizon: int = 21, binary: bool = False, label: str = "") -> dict:
-    """Full time-series evaluation of one feature over one asset class."""
+    """Full time-series evaluation of one feature over one asset class.
+
+    Reports TWO portfolio tests, and the second is not optional.
+
+    THE DRIFT TRAP. Several of these asset classes carry enormous structural
+    drift: UVXY loses 90%/yr and SVXY gains 30%/yr by construction, commodity
+    futures bleed roll yield. A signal that merely correlates with being short
+    the decaying instrument earns that drift and produces a significant
+    t-statistic without predicting anything. Measured on this data,
+    `ca_realized_vol` scored t = +3.60 on volatility products and collapsed to
+    t = +0.43 once each instrument's mean return was removed -- it was a
+    dressed-up short-volatility carry trade, not a forecast.
+
+    The demeaned test removes each instrument's own average return before
+    forming the portfolio, so only the TIME VARIATION of the signal can
+    contribute. A feature that survives the raw test but fails the demeaned one
+    is harvesting carry, and is flagged `drift_driven`.
+    """
     fwd = forward_returns(px, horizon)
     ic = per_instrument_ic(feat, fwd)
-
-    # Non-overlapping sampling for the portfolio test, so the Newey-West
-    # correction is not being asked to repair a 21x overlap it cannot see.
-    pnl = signal_portfolio(feat, ret, horizon, binary=binary)
-    pnl_ns = pnl.iloc[::horizon] if horizon > 1 else pnl
-    t, p = newey_west_tstat(pnl_ns)
-    sd = pnl_ns.std(ddof=1)
     per_year = ANNUALIZE / horizon
-    sharpe = float(pnl_ns.mean() / sd * np.sqrt(per_year)) if sd > 0 else np.nan
+
+    def _port(r: pd.DataFrame):
+        pnl = signal_portfolio(feat, r, horizon, binary=binary)
+        pnl = pnl.iloc[::horizon] if horizon > 1 else pnl
+        t, p = newey_west_tstat(pnl)
+        sd = pnl.std(ddof=1)
+        sh = float(pnl.mean() / sd * np.sqrt(per_year)) if sd > 0 else np.nan
+        return pnl, t, p, sh
+
+    pnl_ns, t, p, sharpe = _port(ret)
+    # Drift-neutralised: subtract each instrument's own mean return.
+    _, t_dm, _, sharpe_dm = _port(ret - ret.mean())
+
+    drift_driven = bool(np.isfinite(t) and np.isfinite(t_dm)
+                        and abs(t) >= 2.0 and abs(t_dm) < 2.0)
 
     return {
         "label": label,
@@ -105,6 +129,8 @@ def evaluate_ts(feat: pd.DataFrame, ret: pd.DataFrame, px: pd.DataFrame,
         "n_periods": int(len(pnl_ns)),
         "port_tstat_nw": t, "port_pvalue": p,
         "port_sharpe": sharpe,
+        "port_tstat_demeaned": t_dm, "port_sharpe_demeaned": sharpe_dm,
+        "drift_driven": drift_driven,
         "port_mean_ann": float(pnl_ns.mean() * per_year),
         "_ic": ic, "_pnl": pnl_ns,
     }

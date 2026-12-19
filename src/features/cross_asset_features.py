@@ -243,3 +243,162 @@ def ca_roll_drag(ctx: AssetClassContext) -> pd.DataFrame:
             out[etf] = gap
             out[fut] = gap
     return out
+
+
+# ══════════════════════════════════════════════════════════════════════
+# VALUE  (Asness, Moskowitz & Pedersen 2013, "Value and Momentum Everywhere")
+# ══════════════════════════════════════════════════════════════════════
+
+@feature(id="ca_value_5y", name="Cross-Asset Value (5-year reversal)", category="value",
+         citation="Asness, Moskowitz & Pedersen (2013, JF), "
+                  "'Value and momentum everywhere'",
+         hypothesis="AMP define value consistently across equities, bonds, "
+                    "currencies and commodities as the price level relative to "
+                    "its own long-run past -- for non-equity assets there is no "
+                    "book value, so the 4.5-to-5.5-year-ago price is the "
+                    "anchor. Assets cheap against that anchor subsequently "
+                    "outperform. This is the half of AMP the store was missing: "
+                    "momentum was present in every class, value in none.",
+         formula="-(price / price 5 years ago - 1), i.e. negative long-run return",
+         inputs=["adj_close"], availability_lag_days=0, expected_sign=1,
+         asset_classes=TS_CLASSES, eval_mode="time_series")
+def ca_value_5y(ctx: AssetClassContext) -> pd.DataFrame:
+    # AMP skip the most recent year so value does not overlap with momentum.
+    past = ctx.px.shift(252 * 5)
+    recent = ctx.px.shift(252)
+    return -(recent / past - 1.0)
+
+
+@feature(id="ca_value_momentum_combo", name="Value + Momentum Combination",
+         category="value",
+         citation="Asness, Moskowitz & Pedersen (2013)",
+         hypothesis="AMP's central result is that value and momentum are "
+                    "NEGATIVELY correlated everywhere, so a 50/50 combination "
+                    "has a materially higher Sharpe than either leg. Registered "
+                    "as its own feature so the diversification claim is tested "
+                    "directly rather than assumed.",
+         formula="0.5 * z(value_5y) + 0.5 * z(tsmom_12m), z-scored per date",
+         inputs=["adj_close"], availability_lag_days=0, expected_sign=1,
+         asset_classes=TS_CLASSES, eval_mode="time_series")
+def ca_value_momentum_combo(ctx: AssetClassContext) -> pd.DataFrame:
+    val = -(ctx.px.shift(252) / ctx.px.shift(252 * 5) - 1.0)
+    mom = ctx.px / ctx.px.shift(252) - 1.0
+
+    def _z(df):
+        # Standardise each instrument against its OWN history, not the
+        # cross-section: with 5 instruments a cross-sectional z-score is noise.
+        m = df.rolling(252, min_periods=150).mean()
+        s = df.rolling(252, min_periods=150).std()
+        return pd.DataFrame(_safe((df - m).to_numpy(), s.to_numpy()),
+                            index=df.index, columns=df.columns)
+
+    return 0.5 * _z(val) + 0.5 * _z(mom)
+
+
+@feature(id="ca_long_run_reversal", name="Long-Run Reversal (3y)", category="reversal",
+         citation="De Bondt & Thaler (1985); Asness, Moskowitz & Pedersen (2013)",
+         hypothesis="Shorter-window version of the value anchor, included to "
+                    "test whether the horizon matters. A value effect that "
+                    "appears at 5 years but not 3 is a genuine long-run anchor; "
+                    "one that appears at both is generic mean reversion.",
+         formula="-(price / price 3 years ago - 1)",
+         inputs=["adj_close"], availability_lag_days=0, expected_sign=1,
+         asset_classes=TS_CLASSES, eval_mode="time_series")
+def ca_long_run_reversal(ctx: AssetClassContext) -> pd.DataFrame:
+    return -(ctx.px.shift(252) / ctx.px.shift(252 * 3) - 1.0)
+
+
+# ══════════════════════════════════════════════════════════════════════
+# FX-SPECIFIC
+# ══════════════════════════════════════════════════════════════════════
+
+@feature(id="fx_vol_carry_proxy", name="FX Volatility Risk Proxy", category="volatility",
+         citation="Menkhoff, Sarno, Schmeling & Schrimpf (2012, JF), "
+                  "'Carry trades and global foreign exchange volatility'",
+         hypothesis="Menkhoff et al. show global FX volatility is the risk "
+                    "factor that explains carry-trade returns: high-yield "
+                    "currencies crash precisely when FX volatility spikes. "
+                    "Without foreign short rates the interest differential "
+                    "itself is unavailable here, so the volatility STATE is "
+                    "used directly -- high global FX vol should predict low "
+                    "subsequent returns to risk-seeking currencies.",
+         formula="cross-sectional mean of 60-day FX volatility, applied to all pairs",
+         inputs=["adj_close"], availability_lag_days=0, expected_sign=-1,
+         asset_classes=("fx",), eval_mode="time_series",
+         notes="A STATE variable, identical across pairs, so it times the class "
+               "rather than selecting within it. The true carry signal needs "
+               "foreign short rates, which no free source here provides.")
+def fx_vol_carry_proxy(ctx: AssetClassContext) -> pd.DataFrame:
+    vol = ctx.ret.rolling(60, min_periods=40).std() * np.sqrt(252)
+    glob = vol.mean(axis=1)
+    return pd.DataFrame({c: glob for c in ctx.px.columns}, index=ctx.calendar)
+
+
+# ══════════════════════════════════════════════════════════════════════
+# INDEX-OPTION / VOLATILITY STATE
+# ══════════════════════════════════════════════════════════════════════
+
+@feature(id="opt_variance_risk_premium", name="Variance Risk Premium",
+         category="term_structure",
+         citation="Bollerslev, Tauchen & Zhou (2009, RFS); Carr & Wu (2009)",
+         hypothesis="Implied variance exceeds subsequent realized variance on "
+                    "average -- measured at 3.6 volatility points on this data "
+                    "over 2000-2026 -- and the SIZE of that gap predicts "
+                    "returns to selling volatility. A wide premium favours "
+                    "short-volatility exposure.",
+         formula="VIX^2/10000 minus trailing 21-day realized variance",
+         inputs=["vix", "spy"], availability_lag_days=0, expected_sign=-1,
+         asset_classes=("volatility", "equity_option"), eval_mode="time_series")
+def opt_variance_risk_premium(ctx: AssetClassContext) -> pd.DataFrame:
+    iv = (ctx.bench_series("vix") / 100.0) ** 2
+    spy_r = ctx.bench_series("spy").pct_change()
+    rv = (spy_r ** 2).rolling(21, min_periods=15).mean() * 252
+    s = iv - rv
+    return pd.DataFrame({c: s for c in ctx.px.columns}, index=ctx.calendar)
+
+
+@feature(id="opt_vvix_ratio", name="VVIX / VIX (vol-of-vol)", category="volatility",
+         citation="Park (2015, JFE) on VVIX; Baltussen, van Bekkum & van der "
+                  "Grient (2018) on uncertainty about risk",
+         hypothesis="VVIX measures uncertainty about volatility itself. A high "
+                    "VVIX relative to VIX signals that the volatility surface "
+                    "is unstable, which precedes poor returns to "
+                    "short-volatility positions.",
+         formula="VVIX / VIX",
+         inputs=["vvix", "vix"], availability_lag_days=0, expected_sign=-1,
+         asset_classes=("volatility", "equity_option"), eval_mode="time_series")
+def opt_vvix_ratio(ctx: AssetClassContext) -> pd.DataFrame:
+    s = ctx.bench_series("vvix") / ctx.bench_series("vix")
+    return pd.DataFrame({c: s for c in ctx.px.columns}, index=ctx.calendar)
+
+
+@feature(id="opt_skew_index", name="CBOE SKEW Index", category="volatility",
+         citation="CBOE SKEW; Bali & Murray (2013) on risk-neutral skewness",
+         hypothesis="SKEW prices the cost of out-of-the-money puts, i.e. how "
+                    "much the market is paying for crash protection. Elevated "
+                    "SKEW signals expensive tail insurance and crowded hedging, "
+                    "which precedes poor short-volatility returns.",
+         formula="CBOE SKEW index level",
+         inputs=["skew"], availability_lag_days=0, expected_sign=-1,
+         asset_classes=("volatility", "equity_option"), eval_mode="time_series")
+def opt_skew_index(ctx: AssetClassContext) -> pd.DataFrame:
+    s = ctx.bench_series("skew")
+    return pd.DataFrame({c: s for c in ctx.px.columns}, index=ctx.calendar)
+
+
+@feature(id="opt_iv_rv_spread", name="Implied minus Realized Volatility",
+         category="term_structure",
+         citation="Goyal & Saretto (2009, JFE), 'Cross-section of option returns "
+                  "and stock volatility'",
+         hypothesis="Goyal & Saretto show the gap between implied and recent "
+                    "realized volatility is the strongest single predictor of "
+                    "option returns: when implied sits far above realized, "
+                    "options are expensive and selling them pays.",
+         formula="VIX/100 minus 21-day realized volatility of SPY",
+         inputs=["vix", "spy"], availability_lag_days=0, expected_sign=-1,
+         asset_classes=("volatility", "equity_option"), eval_mode="time_series")
+def opt_iv_rv_spread(ctx: AssetClassContext) -> pd.DataFrame:
+    iv = ctx.bench_series("vix") / 100.0
+    rv = ctx.bench_series("spy").pct_change().rolling(21, min_periods=15).std() * np.sqrt(252)
+    s = iv - rv
+    return pd.DataFrame({c: s for c in ctx.px.columns}, index=ctx.calendar)

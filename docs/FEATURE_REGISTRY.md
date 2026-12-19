@@ -1,14 +1,14 @@
 # Feature Registry
 
-_Auto-generated 2026-12-19 16:41 UTC — do not edit by hand._
+_Auto-generated 2026-12-19 16:57 UTC — do not edit by hand._
 _Regenerate with_ `python -m src.reporting.feature_docs`
 
 Every feature computed in this project is listed here, whether or not it worked. Features that failed are kept deliberately: the count of things tried is the denominator in the multiple-testing correction applied to the final model, so deleting the failures would inflate every headline number downstream.
 
-- **Registered features:** 137
+- **Registered features:** 145
 - **Evaluated at horizon 21d:** 124
-- **Total feature × horizon × asset-class tests:** 443
-- **Total trials (incl. model variants):** 505
+- **Total feature × horizon × asset-class tests:** 469
+- **Total trials (incl. model variants):** 531
 
 ## Coverage by asset class
 
@@ -18,14 +18,14 @@ A feature store is only useful if it records WHERE each feature applies. Book-to
 |---|---|---|
 | `us_equity_large` | 124 | cross-sectional |
 | `us_equity_midsmall` | 124 | cross-sectional |
-| `intl_equity_etf` | 10 | time series |
-| `fixed_income` | 11 | time series |
-| `commodity` | 11 | time series |
-| `fx` | 10 | time series |
-| `crypto` | 10 | time series |
-| `volatility` | 10 | time series |
-| `reit` | 9 | time series |
-| `equity_option` | 0 | — |
+| `intl_equity_etf` | 13 | time series |
+| `fixed_income` | 14 | time series |
+| `commodity` | 14 | time series |
+| `fx` | 14 | time series |
+| `crypto` | 13 | time series |
+| `volatility` | 17 | time series |
+| `reit` | 12 | time series |
+| `equity_option` | 4 | cross-sectional |
 
 ## Results outside US equities
 
@@ -39,11 +39,19 @@ Newey–West t by asset class:
 | `ca_dollar_beta` | +1.01 | +0.32 | +1.75 | +0.62 | +1.17 | — | — |
 | `ca_drawdown` | -0.96 | _-2.16_ | -1.46 | -0.32 | _-2.83_ | _-3.27_ | +1.47 |
 | `ca_equity_beta` | -0.83 | -1.00 | -0.78 | -0.97 | -1.53 | -1.91 | -0.78 |
+| `ca_long_run_reversal` | +1.02 | -0.59 | +0.40 | +0.52 | +0.50 | -1.29 | -0.14 |
 | `ca_realized_vol` | -1.09 | _-2.56_ | _-2.37_ | -0.76 | _-2.18_ | _-2.43_ | **+3.60** |
 | `ca_roll_drag` | +1.44 | — | — | — | — | — | — |
 | `ca_skew_252` | +0.82 | -1.46 | +0.31 | +0.14 | +1.58 | +0.12 | +0.52 |
+| `ca_value_5y` | -0.77 | -0.70 | -0.36 | +0.55 | -0.96 | -0.53 | -0.05 |
+| `ca_value_momentum_combo` | -0.02 | +1.17 | +0.91 | +0.46 | +0.51 | +1.55 | **+2.19** |
 | `ca_vix_term_structure` | — | — | — | — | — | — | **+2.60** |
 | `ca_vol_trend` | -1.21 | _-2.95_ | -1.95 | -0.95 | -1.48 | -1.23 | +1.53 |
+| `fx_vol_carry_proxy` | — | — | — | -0.32 | — | — | — |
+| `opt_iv_rv_spread` | — | — | — | — | — | — | +0.62 |
+| `opt_skew_index` | — | — | — | — | — | — | +1.67 |
+| `opt_variance_risk_premium` | — | — | — | — | — | — | -0.08 |
+| `opt_vvix_ratio` | — | — | — | — | — | — | +1.46 |
 | `tsmom_12m` | -0.08 | +1.82 | **+2.50** | +0.24 | +0.03 | +0.40 | +0.34 |
 | `tsmom_1m` | _-2.29_ | -1.42 | -0.81 | -1.60 | -0.58 | +0.81 | -0.86 |
 | `tsmom_3m` | +0.06 | +1.51 | **+2.60** | +0.37 | +0.41 | -0.46 | +0.08 |
@@ -85,10 +93,11 @@ Newey–West t by asset class:
 | `tsmom_3m` | Time-Series Momentum (3m) | Moskowitz, Ooi & Pedersen (2012) | +1 | — | — | — | — | — | — | — |
 | `tsmom_vol_scaled` | Volatility-Scaled TSMOM | Moskowitz, Ooi & Pedersen (2012); Barroso & Santa-Clara (2015) | +1 | — | — | — | — | — | — | — |
 
-### Reversal  (6)
+### Reversal  (7)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
+| `ca_long_run_reversal` | Long-Run Reversal (3y) | De Bondt & Thaler (1985); Asness, Moskowitz & Pedersen (2013) | +1 | — | — | — | — | — | — | — |
 | `industry_mom_1m` | Industry Reversal (1m) | Hameed & Mian (2015), 'Industries and Stock Return Reversals' | -1 | -0.0011 | -0.020 | -0.10 | 0.21 | 0.15 | ✅ | rejected |
 | `overnight_rev_1m` | Overnight Reversal (1m) | Berkman, Koch, Tuttle & Zhang (2012, JFQA) | -1 | -0.0099 | -0.235 | -1.21 | 0.30 | 0.23 | ✅ | rejected |
 | `rev_1m` | Short-Term Reversal (1m) | Jegadeesh (1990); Lehmann (1990) | -1 | -0.0023 | -0.045 | -0.23 | 0.13 | 0.06 | ✅ | rejected |
@@ -96,11 +105,13 @@ Newey–West t by asset class:
 | `rev_lt` | Long-Term Reversal (36-13) | De Bondt & Thaler (1985) | -1 | 0.0135 | 0.260 | 0.96 | -0.08 | -0.10 | ❌ | rejected |
 | `tsmom_1m` | Time-Series Reversal (1m) | Moskowitz, Ooi & Pedersen (2012); Baltas & Kosowski (2013) | -1 | — | — | — | — | — | — | — |
 
-### Value  (10)
+### Value  (12)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `book_to_market` | Book-to-Market | Rosenberg, Reid & Lanstein (1985); Fama & French (1992) | +1 | -0.0103 | -0.228 | -0.94 | -0.15 | -0.16 | ❌ | rejected |
+| `ca_value_5y` | Cross-Asset Value (5-year reversal) | Asness, Moskowitz & Pedersen (2013, JF), 'Value and momentum everywhere' | +1 | — | — | — | — | — | — | — |
+| `ca_value_momentum_combo` | Value + Momentum Combination | Asness, Moskowitz & Pedersen (2013) | +1 | — | — | — | — | — | — | — |
 | `cashflow_yield` | Cash Flow Yield | Lakonishok, Shleifer & Vishny (1994) | +1 | 0.0066 | 0.149 | 0.57 | 0.22 | 0.21 | ✅ | rejected |
 | `dividend_yield` | Dividend Yield | Litzenberger & Ramaswamy (1979) | +1 | 0.0059 | 0.118 | 0.45 | 0.19 | 0.18 | ✅ | rejected |
 | `earnings_yield` | Earnings Yield | Basu (1977) | +1 | 0.0073 | 0.188 | 0.82 | 0.10 | 0.09 | ✅ | rejected |
@@ -151,7 +162,7 @@ Newey–West t by asset class:
 |---|---|---|---|---|---|---|---|---|---|---|
 | `size_log_mcap` | Size (log market cap) | Banz (1981); Fama & French (1992) | -1 | -0.0046 | -0.123 | -0.52 | 0.02 | 0.01 | ✅ | rejected |
 
-### Volatility  (22)
+### Volatility  (25)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -164,12 +175,15 @@ Newey–West t by asset class:
 | `ca_vol_trend` | Volatility Trend (1m vs 12m) | Moreira & Muir (2017), 'Volatility-managed portfolios' | -1 | — | — | — | — | — | — | — |
 | `coskewness` | Coskewness | Harvey & Siddique (2000) | -1 | 0.0054 | 0.120 | 0.53 | 0.09 | 0.06 | ❌ | rejected |
 | `downside_vol_252` | Downside Semi-Deviation (12m) | Ang, Chen & Xing (2006), 'Downside Risk' | +1 | 0.0054 | 0.073 | 0.31 | 0.23 | 0.22 | ✅ | rejected |
+| `fx_vol_carry_proxy` | FX Volatility Risk Proxy | Menkhoff, Sarno, Schmeling & Schrimpf (2012, JF), 'Carry trades and global foreign exchange volatility' | -1 | — | — | — | — | — | — | — |
 | `ind_adj_ivol` | Industry-Adjusted Idiosyncratic Vol | Ang et al. (2006), industry-adjusted | -1 | -0.0038 | -0.081 | -0.34 | -0.09 | -0.10 | ✅ | rejected |
 | `ivol_capm_21` | Idiosyncratic Volatility (1m, CAPM) | Ang, Hodrick, Xing & Zhang (2006) | -1 | -0.0035 | -0.069 | -0.31 | -0.10 | -0.15 | ✅ | rejected |
 | `ivol_capm_252` | Idiosyncratic Volatility (12m, CAPM) | Ang, Hodrick, Xing & Zhang (2006) | -1 | -0.0024 | -0.038 | -0.16 | -0.13 | -0.13 | ✅ | rejected |
 | `kurt_252` | Realized Kurtosis (12m) | Amaya, Christoffersen, Jacobs & Vasquez (2015) | +0 | 0.0054 | 0.185 | 0.83 | 0.25 | 0.23 | — | rejected |
 | `max_ret_1m` | MAX (highest daily return, 1m) | Bali, Cakici & Whitelaw (2011), 'Maxing Out' | -1 | 0.0026 | 0.044 | 0.20 | -0.26 | -0.31 | ❌ | rejected |
 | `min_ret_1m` | MIN (lowest daily return, 1m) | Bali, Cakici & Whitelaw (2011) | +1 | -0.0042 | -0.069 | -0.32 | -0.24 | -0.29 | ❌ | rejected |
+| `opt_skew_index` | CBOE SKEW Index | CBOE SKEW; Bali & Murray (2013) on risk-neutral skewness | -1 | — | — | — | — | — | — | — |
+| `opt_vvix_ratio` | VVIX / VIX (vol-of-vol) | Park (2015, JFE) on VVIX; Baltussen, van Bekkum & van der Grient (2018) on uncertainty about risk | -1 | — | — | — | — | — | — | — |
 | `semivar_ratio` | Semivariance Ratio | Barndorff-Nielsen, Kinnebrock & Shephard (2010) | -1 | 0.0037 | 0.085 | 0.44 | -0.01 | -0.03 | ❌ | rejected |
 | `skew_252` | Realized Skewness (12m) | Boyer, Mitton & Vorkink (2010) | -1 | 0.0006 | 0.019 | 0.10 | 0.17 | 0.15 | ❌ | rejected |
 | `var_ratio_lo_mac` | Variance Ratio (Lo-MacKinlay) | Lo & MacKinlay (1988) | +0 | -0.0022 | -0.062 | -0.29 | -0.08 | -0.10 | — | rejected |
@@ -255,13 +269,15 @@ Newey–West t by asset class:
 |---|---|---|---|---|---|---|---|---|---|---|
 | `seasonality_same_month` | Same-Calendar-Month Seasonality | Heston & Sadka (2008) | +1 | -0.0122 | -0.334 | -1.39 | -0.00 | -0.11 | ❌ | rejected |
 
-### Term Structure  (3)
+### Term Structure  (5)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `ca_curve_slope` | Yield Curve Slope | Fama & Bliss (1987); Campbell & Shiller (1991); Koijen, Moskowitz, Pedersen & Vrugt (2018) 'Carry' | +1 | — | — | — | — | — | — | — |
 | `ca_roll_drag` | ETF vs Futures Roll Drag ⭐ | Gorton & Rouwenhorst (2006); Erb & Harvey (2006), 'The strategic and tactical value of commodity futures' | -1 | — | — | — | — | — | — | — |
 | `ca_vix_term_structure` | VIX Term Structure (roll yield) | Johnson (2017, JFE), 'Risk premia and the VIX term structure'; Eraker & Wu (2017) on the negative VIX-futures risk premium | +1 | — | — | — | — | — | — | — |
+| `opt_iv_rv_spread` | Implied minus Realized Volatility | Goyal & Saretto (2009, JFE), 'Cross-section of option returns and stock volatility' | -1 | — | — | — | — | — | — | — |
+| `opt_variance_risk_premium` | Variance Risk Premium | Bollerslev, Tauchen & Zhou (2009, RFS); Carr & Wu (2009) | -1 | — | — | — | — | — | — | — |
 
 ### Macro  (1)
 
@@ -466,6 +482,15 @@ Full specification of each feature: what it measures, why it should work, and ho
 
 ### Reversal
 
+#### `ca_long_run_reversal` — Long-Run Reversal (3y)
+
+- **Source:** De Bondt & Thaler (1985); Asness, Moskowitz & Pedersen (2013)
+- **Hypothesis:** Shorter-window version of the value anchor, included to test whether the horizon matters. A value effect that appears at 5 years but not 3 is a genuine long-run anchor; one that appears at both is generic mean reversion.
+- **Formula:** `-(price / price 3 years ago - 1)`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
 #### `industry_mom_1m` — Industry Reversal (1m)
 
 - **Source:** Hameed & Mian (2015), 'Industries and Stock Return Reversals'
@@ -528,6 +553,24 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Hypothesis:** High book-to-market (value) stocks earn higher returns, as compensation for distress risk or from extrapolation errors.
 - **Formula:** `stockholders_equity / market_cap`
 - **Inputs:** equity, shares_outstanding, close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `ca_value_5y` — Cross-Asset Value (5-year reversal)
+
+- **Source:** Asness, Moskowitz & Pedersen (2013, JF), 'Value and momentum everywhere'
+- **Hypothesis:** AMP define value consistently across equities, bonds, currencies and commodities as the price level relative to its own long-run past -- for non-equity assets there is no book value, so the 4.5-to-5.5-year-ago price is the anchor. Assets cheap against that anchor subsequently outperform. This is the half of AMP the store was missing: momentum was present in every class, value in none.
+- **Formula:** `-(price / price 5 years ago - 1), i.e. negative long-run return`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `ca_value_momentum_combo` — Value + Momentum Combination
+
+- **Source:** Asness, Moskowitz & Pedersen (2013)
+- **Hypothesis:** AMP's central result is that value and momentum are NEGATIVELY correlated everywhere, so a 50/50 combination has a materially higher Sharpe than either leg. Registered as its own feature so the diversification claim is tested directly rather than assumed.
+- **Formula:** `0.5 * z(value_5y) + 0.5 * z(tsmom_12m), z-scored per date`
+- **Inputs:** adj_close
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
 
@@ -886,6 +929,16 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
 
+#### `fx_vol_carry_proxy` — FX Volatility Risk Proxy
+
+- **Source:** Menkhoff, Sarno, Schmeling & Schrimpf (2012, JF), 'Carry trades and global foreign exchange volatility'
+- **Hypothesis:** Menkhoff et al. show global FX volatility is the risk factor that explains carry-trade returns: high-yield currencies crash precisely when FX volatility spikes. Without foreign short rates the interest differential itself is unavailable here, so the volatility STATE is used directly -- high global FX vol should predict low subsequent returns to risk-seeking currencies.
+- **Formula:** `cross-sectional mean of 60-day FX volatility, applied to all pairs`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+- **Notes:** A STATE variable, identical across pairs, so it times the class rather than selecting within it. The true carry signal needs foreign short rates, which no free source here provides.
+
 #### `ind_adj_ivol` — Industry-Adjusted Idiosyncratic Vol
 
 - **Source:** Ang et al. (2006), industry-adjusted
@@ -939,6 +992,24 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Inputs:** adj_close
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
+
+#### `opt_skew_index` — CBOE SKEW Index
+
+- **Source:** CBOE SKEW; Bali & Murray (2013) on risk-neutral skewness
+- **Hypothesis:** SKEW prices the cost of out-of-the-money puts, i.e. how much the market is paying for crash protection. Elevated SKEW signals expensive tail insurance and crowded hedging, which precedes poor short-volatility returns.
+- **Formula:** `CBOE SKEW index level`
+- **Inputs:** skew
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `opt_vvix_ratio` — VVIX / VIX (vol-of-vol)
+
+- **Source:** Park (2015, JFE) on VVIX; Baltussen, van Bekkum & van der Grient (2018) on uncertainty about risk
+- **Hypothesis:** VVIX measures uncertainty about volatility itself. A high VVIX relative to VIX signals that the volatility surface is unstable, which precedes poor returns to short-volatility positions.
+- **Formula:** `VVIX / VIX`
+- **Inputs:** vvix, vix
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
 
 #### `semivar_ratio` — Semivariance Ratio
 
@@ -1343,6 +1414,24 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Inputs:** vix9d, vix3m
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
+
+#### `opt_iv_rv_spread` — Implied minus Realized Volatility
+
+- **Source:** Goyal & Saretto (2009, JFE), 'Cross-section of option returns and stock volatility'
+- **Hypothesis:** Goyal & Saretto show the gap between implied and recent realized volatility is the strongest single predictor of option returns: when implied sits far above realized, options are expensive and selling them pays.
+- **Formula:** `VIX/100 minus 21-day realized volatility of SPY`
+- **Inputs:** vix, spy
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `opt_variance_risk_premium` — Variance Risk Premium
+
+- **Source:** Bollerslev, Tauchen & Zhou (2009, RFS); Carr & Wu (2009)
+- **Hypothesis:** Implied variance exceeds subsequent realized variance on average -- measured at 3.6 volatility points on this data over 2000-2026 -- and the SIZE of that gap predicts returns to selling volatility. A wide premium favours short-volatility exposure.
+- **Formula:** `VIX^2/10000 minus trailing 21-day realized variance`
+- **Inputs:** vix, spy
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
 
 ### Macro
 

@@ -63,8 +63,18 @@ def run(asset_classes=TS_CLASSES, horizons=(21,)) -> pd.DataFrame:
                     # testing, so a positive t confirms the hypothesis and a
                     # negative t contradicts it. Calling a significant negative
                     # result "kept" would report a refutation as a discovery.
+                    t_dm = res["port_tstat_demeaned"]
                     if not np.isfinite(t):
                         status = "insufficient_data"
+                    elif t >= 2.0 and res["drift_driven"]:
+                        # Significant raw, insignificant once each instrument's
+                        # mean return is removed. The feature captures the asset
+                        # class's UNCONDITIONAL risk premium rather than timing
+                        # it. That is a real source of return -- the bond term
+                        # premium and the short-volatility premium are both
+                        # genuine -- but it is not prediction, and a model built
+                        # on it is taking a static directional bet.
+                        status = "risk_premium"
                     elif t >= 2.0:
                         status = "kept"
                     elif t <= -2.0:
@@ -87,13 +97,17 @@ def run(asset_classes=TS_CLASSES, horizons=(21,)) -> pd.DataFrame:
                         "ic_tstat_nw": t, "ic_pvalue": res["port_pvalue"],
                         "ic_hit_rate": res["ic_pos_frac"],
                         "ls_return_ann": res["port_mean_ann"],
-                        "ls_sharpe": res["port_sharpe"], "ls_sharpe_net": np.nan,
+                        "ls_sharpe": res["port_sharpe"],
+                        "ls_sharpe_net": res["port_sharpe_demeaned"],
+                        "ls_tstat_demeaned": t_dm,
                         "sign_matches_prior": sign_ok, "status": status,
                         "notes": f"vol-scaled signal portfolio, {res['n_instruments']} instruments, "
-                                 f"{res['n_periods']} non-overlapping periods",
+                                 f"{res['n_periods']} non-overlapping periods; "
+                                 f"drift-neutralised t={t_dm:+.2f}",
                     })
-                    log.info("  %-24s t=%+6.2f  Sharpe=%+5.2f  IC=%+.4f  (%d inst)",
-                             fid, t, res["port_sharpe"], res["ic_mean"], res["n_instruments"])
+                    log.info("  %-24s t=%+6.2f (demeaned %+5.2f)  Sharpe=%+5.2f  %s",
+                             fid, t, t_dm, res["port_sharpe"],
+                             "DRIFT-DRIVEN" if res["drift_driven"] else "")
                 except Exception as e:
                     log.warning("  %-24s FAILED %s: %s", fid, type(e).__name__, e)
 
@@ -112,11 +126,20 @@ if __name__ == "__main__":
     piv = df.pivot_table(index="feature_id", columns="asset_class", values="ic_tstat_nw")
     print("\nNewey-West t-statistic by asset class:")
     print(piv.round(2).fillna(0).to_string())
-    cols = ["asset_class", "feature_id", "ic_tstat_nw", "ls_sharpe", "n_obs"]
-    print("\nCONFIRMED  (t >= +2, hypothesis holds in the predicted direction):")
+    cols = ["asset_class", "feature_id", "ic_tstat_nw", "ls_tstat_demeaned",
+            "ls_sharpe", "n_obs"]
+    print("\nCONFIRMED  (t >= +2 AND survives drift-neutralisation — genuine timing):")
     k = df[df["status"] == "kept"].sort_values("ic_tstat_nw", ascending=False)
     print("  none" if k.empty else k[cols].to_string(index=False, float_format=lambda v: f"{v:9.3f}"))
+    print("\nRISK-PREMIUM  (significant raw; collapses once instrument drift is removed —")
+    print("               captures the class's unconditional premium, does not time it):")
+    d2 = df[df["status"] == "risk_premium"].sort_values("ic_tstat_nw", ascending=False)
+    print("  none" if d2.empty else d2[cols].to_string(index=False, float_format=lambda v: f"{v:9.3f}"))
     print("\nCONTRADICTED  (t <= -2, significant in the OPPOSITE direction):")
     c = df[df["status"] == "contradicted"].sort_values("ic_tstat_nw")
     print("  none" if c.empty else c[cols].to_string(index=False, float_format=lambda v: f"{v:9.3f}"))
+    robust = c[c["ls_tstat_demeaned"].abs() >= 2.0]
+    if not robust.empty:
+        print("\n  of which SURVIVE drift-neutralisation (genuine, inverted effects):")
+        print(robust[cols].to_string(index=False, float_format=lambda v: f"{v:9.3f}"))
     print(f"\ntested: {len(df)} feature x asset-class combinations")
