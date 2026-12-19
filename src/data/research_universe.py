@@ -56,3 +56,26 @@ def cik_map():
              .drop_duplicates("ticker", keep="first"))
     log.info("CIK map: %d tickers", len(out))
     return out
+
+
+def all_daily(cols=("date", "ticker", "close")):
+    """Daily prices across BOTH universes, for anything that prices by ticker.
+
+    insider.clean validates Form 4 trades against the close on the trade date
+    and sources it from panel.build_daily(), which is the S&P 500 panel. Every
+    mid-cap trade therefore found no price and was dropped: insider_raw held
+    1,555 tickers and insider_clean came out with 582, unchanged by widening
+    the roster upstream.
+    """
+    import pandas as pd
+    from src.data.panel import build_daily as large
+    frames = [large()[list(cols)]]
+    try:
+        from src.validation.confirm_midsmall import build_daily as small
+        frames.append(small()[list(cols)])
+    except Exception as e:
+        log.warning("mid-cap daily panel unavailable (%s); large cap only", e)
+    out = (pd.concat(frames, ignore_index=True)
+             .drop_duplicates(["date", "ticker"], keep="first"))
+    log.info("daily panel: %d rows, %d tickers", len(out), out["ticker"].nunique())
+    return out

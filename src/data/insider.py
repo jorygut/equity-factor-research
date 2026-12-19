@@ -186,8 +186,8 @@ def clean(df: pd.DataFrame | None = None, force: bool = False) -> pd.DataFrame:
         return pd.read_parquet(out_path)
 
     df = build() if df is None else df
-    from src.data.panel import build_daily
-    daily = build_daily()[["date", "ticker", "close"]]
+    from src.data.research_universe import all_daily
+    daily = all_daily()
 
     n0 = len(df)
     df = df.merge(daily, left_on=["trans_date", "ticker"], right_on=["date", "ticker"], how="left")
