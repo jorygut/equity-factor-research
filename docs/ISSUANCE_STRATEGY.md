@@ -161,6 +161,34 @@ Prints the variant table and a live dollar-neutral book (487 names, 243 long /
 243 short) with the verdict and both caveats attached to the sheet rather than
 buried in a footnote.
 
+## How long forward validation actually takes
+
+I previously suggested running this on paper for twelve months before
+committing capital. That was too optimistic about what twelve months proves.
+With a net Sharpe of 0.647, the standard error of a Sharpe over *n* monthly
+periods is about `sqrt((1 + S²/2)/n)` annualised:
+
+| Forward data | 95% CI on the Sharpe estimate |
+|---|---|
+| 12 months | [−1.51, +2.80] |
+| 24 months | [−0.88, +2.17] |
+| 60 months | [−0.32, +1.61] |
+| 120 months | [−0.03, +1.33] |
+
+Separating 0.647 from zero at t = 2 needs **139 months — 11.6 years**. A year
+of forward data confirms nothing, and anyone reporting "it worked" after
+twelve months has measured noise. So has anyone reporting the opposite.
+
+What a short forward test *can* do is catch a **break**: a sign reversal, or a
+drawdown outside the backtested distribution. `src/models/paper_track.py`
+records the book monthly and reports realised numbers next to the band they
+would have to escape to mean anything, specifically so a good year cannot be
+mistaken for evidence.
+
+```bash
+.venv/bin/python -m src.models.paper_track    # record this month, print status
+```
+
 ## What would change my mind
 
 - A sixth year of flat performance would make the 2016–2020 window look like
