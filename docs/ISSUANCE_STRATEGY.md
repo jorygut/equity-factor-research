@@ -1,0 +1,94 @@
+# The one strategy the evidence supports
+
+Across 14 model × universe backtests, nothing beat a zero-parameter baseline
+(`BACKTEST.md`). What survived was a single **feature**, traded directly, with
+nothing fitted on top.
+
+## What it is
+
+Short the firms issuing shares, long the firms shrinking their count, inside
+the S&P 400, rebalanced monthly. The signal is
+`log(shares_t / shares_{t-4q})`, with the sign taken from Pontiff & Woodgate
+(2008) and fixed before the mid-cap data was touched.
+
+| Variant | IC t | Net Sharpe | Net ann. | Max DD | Turnover |
+|---|---|---|---|---|---|
+| **raw** | **−3.84** | **0.647** | **+5.2%** | −20.5% | 0.40 |
+| sector-neutral | −3.19 | 0.305 | +2.3% | −19.7% | 0.47 |
+
+Costs barely bite — 0.662 gross against 0.647 net — because 0.40 monthly
+turnover is low for a cross-sectional signal. Capacity is roughly **$626M
+gross** at 1% of ADV: 196 names per rebalance, median ADV $64M, 5th percentile
+$17M.
+
+## Why this correction and not the deflated Sharpe
+
+The feature was **discovered** in a 675-trial search of the large-cap panel.
+Deflating its mid-cap result against 675 would charge the confirmation sample
+for the discovery search. The mid-cap test was pre-registered as one of five,
+with signs committed before the feature matrix was computed, so the applicable
+correction is Bonferroni over those five: **|t| ≥ 2.58**, which −3.84 clears.
+The large-cap result, which the search *did* produce, stays deflated against
+the full count.
+
+## It behaves the same way in two universes
+
+| | S&P 400 mid cap | S&P 500 large cap |
+|---|---|---|
+| full sample | **0.647** (t −3.84) | 0.445 (t −2.90) |
+| 2011–2015 | 0.903 | 0.882 |
+| **2016–2020** | **0.388** (t −1.04) | **−0.043** (t −0.03) |
+| 2021–2026 | 0.721 | 0.764 |
+
+Two things to take from this. The effect is **larger in mid caps than large
+caps**, which is the direction the literature predicts for a
+limits-to-arbitrage anomaly. And the weak window is the *same* in both
+universes, so it is a property of the signal rather than noise in one panel.
+
+## The 2016–2020 dead zone, which I cannot explain
+
+For five years this signal did nothing — t = −1.04 in mid caps and t = −0.03
+in large caps. It never *reversed* in any window measured, but anyone trading
+it should expect multi-year flat stretches.
+
+The obvious mechanical explanation is that the post-2017-tax-reform buyback
+wave compressed cross-sectional dispersion, leaving nothing to rank. **That is
+ruled out by the data.** Mean cross-sectional IQR of the signal was 0.0355 in
+2016–2020 against 0.0367 and 0.0266 in the surrounding periods — *more*
+dispersion in the dead zone, 1.12× the average of its neighbours, while
+2021–2026 had the least dispersion of all and the signal worked fine (0.721).
+The share of firms with positive net issuance was also flat (29.3% against
+34.7% and 29.9%).
+
+I do not know what caused it, and I would rather record that than fit a story
+to it. A five-year flat period is the single largest risk in trading this.
+
+## Things that did not improve it
+
+**Combining with `buyback_yield`**, the other feature that replicated, makes
+it *worse*: net Sharpe 0.587 against 0.647 alone. Once both are oriented by
+their published signs their rank correlation is ≈ +0.60 — buybacks are
+largely the mirror of issuance, so the composite dilutes the stronger signal
+instead of diversifying it.
+
+**Sector-neutralising** halves the Sharpe. Roughly half the raw return is a
+bet across sectors rather than stock selection within them. Whether that is
+acceptable is a portfolio decision, not a statistical one, so both versions
+are reported and neither is called "the" answer.
+
+## How to run it
+
+```bash
+.venv/bin/python -m src.models.issuance_strategy
+```
+
+Prints the variant table and a live dollar-neutral book (487 names, 243 long /
+243 short) with the verdict and both caveats attached to the sheet rather than
+buried in a footnote.
+
+## What would change my mind
+
+- A sixth year of flat performance would make the 2016–2020 window look like
+  the rule rather than the exception.
+- The sign reversing in any annual window. It has not in 16 years across two
+  universes; that would be the first evidence the effect is gone.
