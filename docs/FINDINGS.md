@@ -41,6 +41,30 @@ criterion fixed in advance: one-sided Newey–West t > 2.0.
 universe was never searched, and the criterion was fixed, so the p-value is
 valid as stated. It adds **1** to the trial count, not 419.
 
+### 0b. Which of the three composite legs actually carries it
+
+A second pre-registered test (`PREREGISTRATION_midsmall_sweep.md`, 2026-12-19)
+scored the five large-cap survivors individually on the S&P 400, signs fixed in
+advance. Full detail in **[MIDCAP_REPLICATION.md](MIDCAP_REPLICATION.md)**.
+
+| Feature | Large-cap t | Mid-cap t | Confirms |
+|---|---|---|---|
+| `net_share_issuance`      | −2.91 | **−3.84** | ✅ |
+| `buyback_yield`           | +2.16 | **+2.66** | ✅ |
+| `ind_adj_profitability`   | +3.18 | +1.32 | ❌ |
+| `operating_profitability` | +3.08 | +1.13 | ❌ |
+| `item_402_24m`            | −2.17 | untestable (19 names/date) | — |
+
+**2 of 4 testable confirm**, both past the 5-test Bonferroni threshold of 2.58;
+4 of 5 keep the correct sign. Excluding every ticker ever in the S&P 500 leaves
+45,436 independent observations where `net_share_issuance` holds at −3.46.
+
+This **sharpens §0 rather than extending it**: the composite passed, but the
+issuance leg is doing the work. The two profitability legs — the *strongest*
+large-cap results in this repo — keep their sign and lose significance
+entirely. The transferable effect is share issuance and payout, not
+profitability.
+
 **What it does not show.** The stated prior was that mid/small IC would *exceed*
 the large-cap 0.017 — it clears by a hair. Only the S&P 400 is clearly stronger
 (0.0228); the S&P 600 is *weaker* (0.0103), though on 68 months that is
