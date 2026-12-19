@@ -1,12 +1,59 @@
 # equity-factor-research
 
-Cross-sectional equity return prediction with an options extension. Built for
-rigor over speed: point-in-time data, purged walk-forward validation, costs
-applied everywhere, multiple-testing correction on the final result, and every
-negative result kept.
+A **tested feature store for financial ML, organised by asset class.** Not one
+model of "the market": each class is modelled on its own terms, with an
+evaluation method chosen to match what that class can actually support.
 
-**111 features tested · 333 feature × horizon evaluations · 370 total trials ·
-4 survivors.**
+Built for rigor over speed — point-in-time data, purged walk-forward
+validation, costs applied everywhere, multiple-testing correction, and every
+negative result kept. Most of what follows is negative results, which is the
+point: a feature store whose failures are undocumented is a list of
+suggestions.
+
+**151 features · 10 asset classes · 351 feature × asset-class evaluations ·
+661 total trials · 20 survivors · 181 tests.**
+
+## The store
+
+| Asset class | Features | Tested | Kept | Evaluation | Idio. effN |
+|---|---|---|---|---|---|
+| `us_equity_large` (S&P 500) | 124 | 124 | 5 | cross-sectional | 10.2 |
+| `us_equity_midsmall` (S&P 400) | 124 | 124 | 14 | cross-sectional | 14.2 |
+| `intl_equity_etf` | 13 | 13 | 0 | weak cross-section | 4.7 |
+| `commodity` | 14 | 14 | 0 | time series | 3.5 |
+| `fx` | 14 | 14 | 0 | time series | 3.3 |
+| `fixed_income` | 14 | 14 | 0 | time series | 2.9 |
+| `crypto` | 13 | 13 | 0 | time series | 4.0 |
+| `volatility` (VIX ETPs + futures curve) | 23 | 23 | 1 | time series | 1.9 |
+| `reit` | 12 | 12 | 0 | time series | 1.8 |
+| `equity_option` | 4 | — | — | **awaiting data** | — |
+
+**Why the evaluation method differs by class.** Ranking 1,000 stocks against
+each other every month is a measurement. Ranking 4 FX pairs is not. The
+deciding quantity is **idiosyncratic effective N** — `n/(1+(n-1)ρ)` computed on
+factor-residualised returns — which asks how many independent bets a class
+really offers once everything in it moves together. Only the equity universes
+clear it. Every other class is scored as a time series against each
+instrument's own forward return, using vol-scaled signal portfolios
+(Moskowitz-Ooi-Pedersen) rather than pooled t-tests, because pooling 46
+instruments × 4,000 days as if they were 184,000 independent observations
+inflates t-statistics several-fold.
+
+**Why every time-series result is reported twice.** Several classes carry huge
+structural drift: UVXY loses ~90%/yr by construction, bonds rallied for a
+decade. A signal that merely correlates with holding the drifting side earns
+that drift and prints a significant t-statistic while predicting nothing. Every
+result is therefore also reported with each instrument's own mean return
+removed. `ca_realized_vol` scored t = +3.60 on volatility products and
+collapsed to +0.12 demeaned — a short-volatility carry trade wearing a
+forecast's clothing. Across all classes: **1 of 103 passes drift-
+neutralisation at nominal significance, 0 of 103 survive multiple-testing
+correction**, against ~4.7 expected from noise alone. One survivor is *fewer*
+than chance would produce.
+
+`equity_option` is marked `awaiting_data`, not `0 tested` — the two are
+different states. It has no instrument panel; per-name chains must be
+collected forward. See [Gaps](#gaps).
 
 ## The one clean result
 
@@ -52,27 +99,41 @@ what does not replicate. See `docs/FINDINGS.md` §1.
 
 ## The features that survived
 
-Of 111 features tested, **4** clear |Newey–West t| ≥ 2 at the 21-day horizon:
+**S&P 500 large cap — 5 of 124** clear |Newey-West t| ≥ 2 at 21 days:
 
-| Feature | Source | IC | IC-IR | t-NW | Net Sharpe | Turnover |
-|---|---|---|---|---|---|---|
-| `ind_adj_profitability` | Novy-Marx (2013); Asness, Porter & Stevens (2000) | +0.014 | 0.77 | **+3.19** | 0.67 | 0.21 |
-| `operating_profitability` | Fama & French (2015), RMW | +0.015 | 0.71 | **+3.08** | 0.59 | 0.19 |
-| `net_share_issuance` | Pontiff & Woodgate (2008) | −0.020 | −0.65 | **−2.91** | 0.48 | 0.36 |
-| `buyback_yield` | Ikenberry, Lakonishok & Vermaelen (1995) | +0.017 | 0.51 | **+2.16** | 0.47 | 0.26 |
+| Feature | Source | IC | t-NW | Net Sharpe |
+|---|---|---|---|---|
+| `ind_adj_profitability` | Novy-Marx (2013); Asness, Porter & Stevens (2000) | +0.014 | **+3.19** | 0.65 |
+| `operating_profitability` | Fama & French (2015), RMW | +0.015 | **+3.08** | 0.59 |
+| `net_share_issuance` | Pontiff & Woodgate (2008) | −0.020 | **−2.91** | 0.48 |
+| `item_402_24m` | 8-K item codes | −0.018 | **−2.17** | 0.01 |
+| `buyback_yield` | Ikenberry, Lakonishok & Vermaelen (1995) | +0.017 | **+2.16** | 0.47 |
 
-All four are **pure accounting** — profitability and share issuance. None
-touches market capitalization, which is why none was affected by the
-split-adjustment bug that destroyed the value features (§2).
+All are **pure accounting** — profitability, payout, issuance. None touches
+market capitalisation, which is why none was affected by the split-adjustment
+bug that destroyed the value features (§2).
 
-Survival is horizon-dependent: **15 of 111** clear the bar at 1 day and **11**
-at 5 days, but those horizons turn over 1.4–2.1×/month and costs erase them.
-See `docs/FEATURE_REGISTRY.md` for all 111 with citations, pre-registered signs
-and measured results — failures included.
+### Which of them replicate out of sample
 
-**Read `docs/FINDINGS.md` §1 before quoting any of this.** No top model is
-statistically distinguishable from the others — or from a zero-fit equal-weight
-baseline — on 129 months of data.
+Those five were then scored on the **S&P 400**, signs fixed in advance
+(`docs/PREREGISTRATION_midsmall_sweep.md`, committed before computing):
+
+| Feature | Large-cap t | Mid-cap t | Confirms |
+|---|---|---|---|
+| `net_share_issuance` | −2.91 | **−3.84** | ✅ |
+| `buyback_yield` | +2.16 | **+2.66** | ✅ |
+| `ind_adj_profitability` | +3.18 | +1.32 | ❌ |
+| `operating_profitability` | +3.08 | +1.13 | ❌ |
+| `item_402_24m` | −2.17 | untestable (19 names/date) | — |
+
+**2 of 4 testable confirm**, both past the 5-test Bonferroni threshold of 2.58;
+4 of 5 keep the correct sign. Excluding every ticker ever in the S&P 500 leaves
+45,436 independent observations where `net_share_issuance` holds at −3.46.
+
+The two *strongest* large-cap features are the ones that fail to transfer. The
+transferable effect is **share issuance and payout, not profitability** — a
+distinction the original composite hid by averaging the three together. Full
+detail in `docs/MIDCAP_REPLICATION.md`.
 
 ## Start here
 
@@ -81,7 +142,48 @@ baseline — on 129 months of data.
 | `docs/FINDINGS.md` | All results, positive and negative |
 | `docs/DATA_CARD.md` | Sources, point-in-time discipline, 6 integrity bugs found, limitations |
 | `docs/METHODOLOGY.md` | Why each validation choice was made |
-| `docs/FEATURE_REGISTRY.md` | All 111 features with citations, hypotheses and measured results (generated) |
+| `docs/FEATURE_REGISTRY.md` | All 151 features with citations, hypotheses and measured results (generated) |
+| `docs/ASSET_CLASSES.md` | Per-class breadth, drift-neutralisation, and why most classes support nothing |
+| `docs/MIDCAP_REPLICATION.md` | The S&P 400 out-of-sample test and what replicated |
+
+## Gaps
+
+Stated plainly, because a store that hides what it cannot do is worse than a
+smaller honest one.
+
+**`equity_option` cannot be evaluated yet.** It holds 4 features and no
+instrument panel. Yahoo serves only a *current* option chain with no history;
+CBOE's options and term-structure endpoints are Cloudflare-blocked (403). The
+only route is forward collection, which started 2026-12-16. A cross-sectional
+rank IC needs ≥ 24 monthly cross-sections, so the earliest honest evaluation
+is **~2028-12**. The store reports this as `awaiting_data` rather than
+`0 tested`.
+
+To accumulate (idempotent; safe to run twice a day or re-run by hand):
+
+```bash
+.venv/bin/python -m src.options.chain_logger --daily --universe --top 120
+# to schedule, e.g.:  0 22 * * 1-5  cd <repo> && .venv/bin/python -m src.options.chain_logger --daily --universe --top 120
+```
+
+The four `opt_*` features currently registered are **index-level** (VVIX,
+SKEW, VIX-vs-realised) and are already evaluated under `volatility`. Genuine
+per-name option features — IV skew, term structure, put/call imbalance — are
+not registered, because there is no data to test them on and registering
+untestable features would inflate the catalogue without adding evidence.
+
+**S&P 600 history stops at 2021** and cannot be extended from Wikipedia: the
+page has 501 revisions reaching back to 2018-08, and pre-2021 revisions carry
+the 1,003-row *S&P 1000* table, so they fail the index-size guard. Mid-cap
+work therefore uses the S&P 400 alone — splicing the 600 in from 2021 would
+change the cross-section size by 2.4× mid-sample.
+
+**Survivorship.** 31% of ever-members of both indices have no downloadable
+price history (acquired or bankrupt); a recovery attempt returned 2 of 278,
+and the names that *are* servable are mostly recycled tickers belonging to
+different companies (Wachovia's `WB` is Weibo's since 2014). Rank IC is
+comparatively robust to this; portfolio Sharpe and drawdown are optimistic.
+`docs/DATA_CARD.md` §1 quantifies it by year.
 
 ## Layout
 
@@ -91,6 +193,7 @@ src/features/    feature library; every feature registers metadata + expected si
 src/validation/  leakage audit, purged walk-forward CV, IC and portfolio metrics
 src/models/      model zoo, training harness, robustness checks, final predictor
 src/options/     volatility forecasting, variance premium, BS pricing, chain logger
+src/store.py     public interface: catalog, describe, results, survivors, breadth, load
 src/reporting/   append-only results store and doc generation
 ```
 
@@ -106,10 +209,20 @@ src/reporting/   append-only results store and doc generation
 # Gate: must pass before modeling
 .venv/bin/python -m src.validation.leakage_audit
 
-# Features, evaluation, docs
+# Features, evaluation, docs -- large cap
 .venv/bin/python -m src.features.engine
 .venv/bin/python -m src.validation.evaluate
 .venv/bin/python -m src.reporting.feature_docs
+
+# Other asset classes
+.venv/bin/python -m src.data.multi_asset          # 121 instruments, 7 classes
+.venv/bin/python -m src.data.vix_futures          # CBOE VIX futures curve, 2013+
+.venv/bin/python -m src.validation.evaluate_midsmall   # S&P 400 sweep
+.venv/bin/python -m src.validation.evaluate_ts         # time-series classes
+.venv/bin/python -m src.validation.breadth             # idiosyncratic effective N
+
+# Query the store
+.venv/bin/python -m src.store                     # summary, survivors, gaps, CSV export
 
 # Models
 .venv/bin/python -m src.models.experiments

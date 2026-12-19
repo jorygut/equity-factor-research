@@ -1,14 +1,14 @@
 # Feature Registry
 
-_Auto-generated 2026-12-19 17:23 UTC — do not edit by hand._
+_Auto-generated 2026-12-19 18:09 UTC — do not edit by hand._
 _Regenerate with_ `python -m src.reporting.feature_docs`
 
 Every feature computed in this project is listed here, whether or not it worked. Features that failed are kept deliberately: the count of things tried is the denominator in the multiple-testing correction applied to the final model, so deleting the failures would inflate every headline number downstream.
 
-- **Registered features:** 145
+- **Registered features:** 151
 - **Evaluated at horizon 21d:** 124
-- **Total feature × horizon × asset-class tests:** 469
-- **Total trials (incl. model variants):** 531
+- **Total feature × horizon × asset-class tests:** 599
+- **Total trials (incl. model variants):** 661
 
 ## Coverage by asset class
 
@@ -23,7 +23,7 @@ A feature store is only useful if it records WHERE each feature applies. Book-to
 | `commodity` | 14 | time series |
 | `fx` | 14 | time series |
 | `crypto` | 13 | time series |
-| `volatility` | 17 | time series |
+| `volatility` | 23 | time series |
 | `reit` | 12 | time series |
 | `equity_option` | 4 | cross-sectional |
 
@@ -35,27 +35,33 @@ Newey–West t by asset class:
 
 | Feature | commodity | crypto | fixed_income | fx | intl_equity_etf | reit | volatility |
 |---|---|---|---|---|---|---|---|
-| `ca_curve_slope` | — | — | **+2.10** | — | — | — | — |
-| `ca_dollar_beta` | +0.77 | -0.36 | +1.21 | -0.60 | +1.40 | — | — |
-| `ca_drawdown` | -0.75 | _-2.25_ | -1.18 | -0.08 | _-2.93_ | _-3.85_ | +1.78 |
-| `ca_equity_beta` | -0.97 | -0.99 | -0.68 | -0.17 | -1.72 | _-2.28_ | -0.90 |
-| `ca_long_run_reversal` | +1.28 | -0.41 | -0.27 | +0.56 | +0.67 | -1.43 | -0.40 |
-| `ca_realized_vol` | -1.11 | _-2.49_ | _-2.44_ | -0.49 | _-2.26_ | _-2.76_ | **+2.76** |
+| `ca_curve_slope` | — | — | **+2.11** | — | — | — | — |
+| `ca_dollar_beta` | +0.76 | -0.36 | +1.16 | -0.58 | +1.40 | — | — |
+| `ca_drawdown` | -0.75 | _-2.25_ | -1.19 | -0.08 | _-2.93_ | _-3.85_ | +1.76 |
+| `ca_equity_beta` | -0.96 | -0.99 | -0.62 | -0.17 | -1.72 | _-2.28_ | -0.88 |
+| `ca_long_run_reversal` | +1.29 | -0.43 | +0.29 | +0.57 | +0.67 | -1.43 | -0.38 |
+| `ca_realized_vol` | -1.10 | _-2.50_ | _-2.32_ | -0.49 | _-2.26_ | _-2.76_ | **+2.76** |
 | `ca_roll_drag` | +1.44 | — | — | — | — | — | — |
-| `ca_skew_252` | +1.47 | -1.78 | +0.75 | +0.33 | +1.37 | +0.92 | +0.54 |
-| `ca_value_5y` | -0.84 | -1.02 | -1.12 | +0.29 | -1.10 | -0.63 | -0.39 |
-| `ca_value_momentum_combo` | -0.46 | +1.32 | +0.65 | +0.62 | +0.56 | +1.32 | **+2.87** |
-| `ca_vix_term_structure` | — | — | — | — | — | — | **+2.52** |
-| `ca_vol_trend` | -0.94 | _-2.85_ | _-2.98_ | +0.32 | -1.43 | -1.69 | +1.56 |
+| `ca_skew_252` | +1.46 | -1.77 | +1.36 | +0.32 | +1.37 | +0.92 | +0.54 |
+| `ca_value_5y` | -0.83 | -1.02 | -0.44 | +0.29 | -1.10 | -0.63 | -0.35 |
+| `ca_value_momentum_combo` | -0.46 | +1.32 | +1.04 | +0.62 | +0.56 | +1.32 | **+2.86** |
+| `ca_vix_term_structure` | — | — | — | — | — | — | **+2.45** |
+| `ca_vol_trend` | -0.93 | _-2.85_ | _-2.13_ | +0.32 | -1.43 | -1.69 | +1.50 |
 | `fx_vol_carry_proxy` | — | — | — | -0.34 | — | — | — |
-| `opt_iv_rv_spread` | — | — | — | — | — | — | +0.73 |
-| `opt_skew_index` | — | — | — | — | — | — | +1.67 |
-| `opt_variance_risk_premium` | — | — | — | — | — | — | +1.13 |
-| `opt_vvix_ratio` | — | — | — | — | — | — | +1.62 |
-| `tsmom_12m` | +0.47 | +1.85 | **+4.24** | -0.26 | +0.01 | +0.62 | +1.05 |
-| `tsmom_1m` | -1.72 | -1.72 | _-2.41_ | -1.65 | -0.54 | +0.94 | -1.17 |
-| `tsmom_3m` | +0.08 | +1.63 | **+5.15** | -0.13 | +0.68 | -0.61 | +0.04 |
-| `tsmom_vol_scaled` | +0.72 | +1.38 | **+4.13** | +0.28 | +0.94 | -0.19 | +0.02 |
+| `opt_iv_rv_spread` | — | — | — | — | — | — | +0.75 |
+| `opt_skew_index` | — | — | — | — | — | — | +1.64 |
+| `opt_variance_risk_premium` | — | — | — | — | — | — | +1.17 |
+| `opt_vvix_ratio` | — | — | — | — | — | — | +1.56 |
+| `tsmom_12m` | +0.47 | +1.86 | **+2.63** | -0.24 | +0.01 | +0.62 | +1.03 |
+| `tsmom_1m` | -1.72 | -1.72 | -1.15 | -1.64 | -0.54 | +0.94 | -1.14 |
+| `tsmom_3m` | +0.06 | +1.63 | **+3.30** | -0.14 | +0.68 | -0.61 | +0.05 |
+| `tsmom_vol_scaled` | +0.72 | +1.39 | **+3.42** | +0.28 | +0.94 | -0.19 | -0.01 |
+| `vxf_basis_change_21d` | — | — | — | — | — | — | +1.24 |
+| `vxf_basis_m1_spot` | — | — | — | — | — | — | +1.55 |
+| `vxf_curve_convexity` | — | — | — | — | — | — | +0.02 |
+| `vxf_front_oi_share` | — | — | — | — | — | — | -0.92 |
+| `vxf_roll_yield` | — | — | — | — | — | — | +1.22 |
+| `vxf_slope_m1_m2` | — | — | — | — | — | — | +1.27 |
 
 **bold** = confirmed · _italic_ = contradicted (significant, opposite sign)
 
@@ -269,7 +275,7 @@ Newey–West t by asset class:
 |---|---|---|---|---|---|---|---|---|---|---|
 | `seasonality_same_month` | Same-Calendar-Month Seasonality | Heston & Sadka (2008) | +1 | -0.0122 | -0.334 | -1.39 | -0.00 | -0.11 | ❌ | rejected |
 
-### Term Structure  (5)
+### Term Structure  (10)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -278,6 +284,11 @@ Newey–West t by asset class:
 | `ca_vix_term_structure` | VIX Term Structure (roll yield) | Johnson (2017, JFE), 'Risk premia and the VIX term structure'; Eraker & Wu (2017) on the negative VIX-futures risk premium | +1 | — | — | — | — | — | — | — |
 | `opt_iv_rv_spread` | Implied minus Realized Volatility | Goyal & Saretto (2009, JFE), 'Cross-section of option returns and stock volatility' | -1 | — | — | — | — | — | — | — |
 | `opt_variance_risk_premium` | Variance Risk Premium | Bollerslev, Tauchen & Zhou (2009, RFS); Carr & Wu (2009) | -1 | — | — | — | — | — | — | — |
+| `vxf_basis_change_21d` | Basis Momentum (21d) | Boons & Prado (2019, JF), 'Basis momentum' | +1 | — | — | — | — | — | — | — |
+| `vxf_basis_m1_spot` | Front Futures Basis vs Spot VIX | Johnson (2017, JFE); Eraker & Wu (2017), 'Explaining the negative returns to volatility claims' | -1 | — | — | — | — | — | — | — |
+| `vxf_curve_convexity` | VIX Curve Convexity M1-2*M2+M3 | Nelson & Siegel (1987) curvature factor, applied to VIX futures | +0 | — | — | — | — | — | — | — |
+| `vxf_roll_yield` | Maturity-Scaled Roll Yield ⭐ | Erb & Harvey (2006); Gorton & Rouwenhorst (2006) | +1 | — | — | — | — | — | — | — |
+| `vxf_slope_m1_m2` | VIX Futures Curve Slope M1/M2 | Johnson (2017, JFE), 'Risk premia and the VIX term structure' | +1 | — | — | — | — | — | — | — |
 
 ### Macro  (1)
 
@@ -337,6 +348,12 @@ Newey–West t by asset class:
 | `item_402_24m` | Restatement Flag (item 4.02, 24m) | Palmrose, Richardson & Scholz (2004) | -1 | -0.0182 | -0.521 | -2.17 | 0.01 | 0.01 | ✅ | kept |
 | `item_502_12m` | Officer Departure 8-K Count (CONTROL) | None — registered as a CONTROL | +0 | 0.0022 | 0.137 | 0.58 | 0.14 | 0.10 | — | rejected |
 | `item_801_12m` | Other-Events 8-K Count (CONTROL) | None — registered as a disclosure-volume CONTROL | +0 | -0.0065 | -0.334 | -1.51 | -0.12 | -0.14 | — | rejected |
+
+### Positioning  (1)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `vxf_front_oi_share` | Front-Month Open Interest Share ⭐ | Hong & Yogo (2012, JFE), 'What does futures market interest tell us about the macroeconomy and asset prices?' | +0 | — | — | — | — | — | — | — |
 
 ## Definitions
 
@@ -1433,6 +1450,52 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** -1
 
+#### `vxf_basis_change_21d` — Basis Momentum (21d)
+
+- **Source:** Boons & Prado (2019, JF), 'Basis momentum'
+- **Hypothesis:** Basis momentum predicts futures returns beyond the level of the basis itself. A curve steepening into contango signals deteriorating conditions for long volatility.
+- **Formula:** `(M1/M2 - 1) - (M1/M2 - 1) lagged 21d`
+- **Inputs:** vix_futures
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `vxf_basis_m1_spot` — Front Futures Basis vs Spot VIX
+
+- **Source:** Johnson (2017, JFE); Eraker & Wu (2017), 'Explaining the negative returns to volatility claims'
+- **Hypothesis:** The front VIX future trading above spot IS the roll cost a long-volatility ETP pays. Wider contango predicts worse long-vol returns. Unlike the VIX9D/VIX3M index ratio this is the basis the products actually roll.
+- **Formula:** `M1_settle / VIX_spot - 1`
+- **Inputs:** vix_futures, vix
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `vxf_curve_convexity` — VIX Curve Convexity M1-2*M2+M3
+
+- **Source:** Nelson & Siegel (1987) curvature factor, applied to VIX futures
+- **Hypothesis:** Curvature is a distinct shape factor from level and slope. No published direction exists for VIX-futures curvature against volatility-product returns, so this is registered as a CONTROL: it is here to absorb curve shape that slope alone misses, not to make a directional claim.
+- **Formula:** `(M1 - 2*M2 + M3) / M2`
+- **Inputs:** vix_futures
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +0
+
+#### `vxf_roll_yield` — Maturity-Scaled Roll Yield ⭐ *novel*
+
+- **Source:** Erb & Harvey (2006); Gorton & Rouwenhorst (2006)
+- **Hypothesis:** The raw M1/M2 slope conflates curve steepness with how far apart the two contracts are -- the gap ranges from a few days to a full month as M1 approaches expiry. Dividing by the day difference gives a per-day roll rate that is comparable through the cycle.
+- **Formula:** `(M1/M2 - 1) / (dte2 - dte1) * 30`
+- **Inputs:** vix_futures
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+- **Notes:** Normalisation is the novel part; the underlying effect is published.
+
+#### `vxf_slope_m1_m2` — VIX Futures Curve Slope M1/M2
+
+- **Source:** Johnson (2017, JFE), 'Risk premia and the VIX term structure'
+- **Hypothesis:** Backwardation (M1 > M2) marks stress and positive expected long-volatility returns; contango marks calm and roll bleed.
+- **Formula:** `M1_settle / M2_settle - 1`
+- **Inputs:** vix_futures
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
 ### Macro
 
 #### `ca_dollar_beta` — Beta to the US Dollar
@@ -1711,3 +1774,14 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +0
 - **Notes:** CONTROL. Not a hypothesis.
+
+### Positioning
+
+#### `vxf_front_oi_share` — Front-Month Open Interest Share ⭐ *novel*
+
+- **Source:** Hong & Yogo (2012, JFE), 'What does futures market interest tell us about the macroeconomy and asset prices?'
+- **Hypothesis:** Open interest concentrating in the front contract reflects positioning crowding. Hong & Yogo document OI predicting futures returns, but not for VIX specifically and not for the front-share construction used here, so this is a CONTROL rather than a signed prediction.
+- **Formula:** `OI(M1) / sum(OI(M1..M8))`
+- **Inputs:** vix_futures
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +0

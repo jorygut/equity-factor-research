@@ -151,6 +151,33 @@ def load(asset_class: str = "us_equity_large", features: list[str] | None = None
     return X, panel["y"], meta
 
 
+# Classes that are declared in the taxonomy but have no instrument panel yet.
+# Reporting these as "0 tested" next to a class that was tested and found
+# nothing is misleading -- they are different states and the store should say
+# which. The requirement is stated in observations, not in a date, because the
+# date is just the requirement plus the start of collection.
+AWAITING_DATA = {
+    "equity_option": (
+        "no instrument panel; per-name chains need forward collection. "
+        "1 daily snapshot held (2026-12-16, 5 tickers, 2,817 contracts). "
+        "A rank IC needs >=24 monthly cross-sections -> ~2028-12 at the "
+        "earliest, given daily logging from 2026-12."),
+}
+
+
+def data_status(asset_class: str, n_tested: int) -> str:
+    """Why a class has no results: untested, awaiting data, or tested-and-null."""
+    if asset_class in AWAITING_DATA:
+        return "awaiting_data"
+    return "tested" if n_tested else "not_run"
+
+
+def gaps() -> pd.DataFrame:
+    """Every asset class that cannot currently be evaluated, and why."""
+    rows = [{"asset_class": ac, "blocker": why} for ac, why in AWAITING_DATA.items()]
+    return pd.DataFrame(rows)
+
+
 def summary() -> pd.DataFrame:
     """One row per asset class: coverage, evidence and what it supports."""
     registry.load_all()
@@ -165,6 +192,7 @@ def summary() -> pd.DataFrame:
             "n_features": int(cm.loc[ac, "n_features"]) if ac in cm.index else 0,
             "n_tested": int(len(r)),
             "n_kept": int((r["status"] == "kept").sum()) if len(r) else 0,
+            "data_status": data_status(ac, len(r)),
             "idio_eff_n": float(br.loc[ac, "idio_eff_n"]) if ac in br.index else np.nan,
             "supports": br.loc[ac, "supports"] if ac in br.index else "—",
         })
@@ -207,5 +235,10 @@ if __name__ == "__main__":
     print("\nsurvivors across all asset classes (21d):")
     s = survivors()
     print(s.to_string(index=False, float_format=lambda v: f"{v:7.3f}") if not s.empty else "  none")
+    g = gaps()
+    if not g.empty:
+        print("\nclasses that cannot be evaluated yet:")
+        for _, row in g.iterrows():
+            print(f"  {row['asset_class']}: {row['blocker']}")
     d = export_csv()
     print(f"\nexported {len(d)} feature x asset-class results to results/tables_csv/")

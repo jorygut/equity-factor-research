@@ -120,7 +120,20 @@ if __name__ == "__main__":
     ap.add_argument("--universe", action="store_true",
                     help="snapshot current index members (slow: ~500 tickers)")
     ap.add_argument("--max-expiries", type=int, default=6)
+    ap.add_argument("--daily", action="store_true",
+                    help="idempotent scheduled mode: exit quietly if today's "
+                         "snapshot already exists, so a cron that fires twice "
+                         "or a manual re-run costs nothing")
+    ap.add_argument("--top", type=int, default=0,
+                    help="with --universe, keep only the N most liquid names "
+                         "by dollar volume (options are only liquid on large caps)")
     a = ap.parse_args()
+
+    if a.daily:
+        today = CHAIN_DIR / f"chains_{datetime.now(timezone.utc):%Y%m%d}.parquet"
+        if today.exists():
+            print(f"{today.name} already exists; nothing to do")
+            raise SystemExit(0)
 
     if a.universe:
         from src.data.universe import build_membership
@@ -129,6 +142,15 @@ if __name__ == "__main__":
         rep = coverage_report()
         good = set(rep.loc[rep["verdict"] == "ok", "ticker"])
         tick = sorted(set(mem[mem["date"] == mem["date"].max()]["ticker"]) & good)
+        if a.top:
+            # Option chains are thin outside the large, liquid names, and a
+            # chain of stale quotes is worse than no chain: it looks like data.
+            from src.data.prices import download_all
+            d = download_all()
+            d = d[d["date"] >= d["date"].max() - pd.Timedelta(days=30)]
+            dv = (d["close"] * d["volume"]).groupby(d["ticker"]).median()
+            tick = list(dv.reindex(tick).dropna().sort_values(ascending=False)
+                        .head(a.top).index)
     else:
         tick = [t.strip().upper() for t in a.tickers.split(",") if t.strip()]
     if not tick:
