@@ -11,7 +11,7 @@ point: a feature store whose failures are undocumented is a list of
 suggestions.
 
 **151 features · 10 asset classes · 351 feature × asset-class evaluations ·
-661 total trials · 20 survivors · 184 tests.**
+14 model backtests · 675 total trials · 20 survivors · 189 tests.**
 
 ## The store
 
@@ -145,6 +145,7 @@ detail in `docs/MIDCAP_REPLICATION.md`.
 | `docs/FEATURE_REGISTRY.md` | All 151 features with citations, hypotheses and measured results (generated) |
 | `docs/ASSET_CLASSES.md` | Per-class breadth, drift-neutralisation, and why most classes support nothing |
 | `docs/MIDCAP_REPLICATION.md` | The S&P 400 out-of-sample test and what replicated |
+| `docs/BACKTEST.md` | Seven models x two universes, leak-free walk-forward, vs two baselines |
 
 ## Gaps
 
@@ -223,6 +224,10 @@ src/reporting/   append-only results store and doc generation
 
 # Query the store
 .venv/bin/python -m src.store                     # summary, survivors, gaps, CSV export
+
+# Backtest: 7 models, leak-free per-fold selection, vs zero-signal + zero-fit baselines
+.venv/bin/python -m src.models.backtest --asset-class us_equity_large
+.venv/bin/python -m src.models.backtest --asset-class us_equity_midsmall
 
 # Models
 .venv/bin/python -m src.models.experiments

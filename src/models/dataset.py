@@ -34,13 +34,47 @@ def rank_normalize(df: pd.DataFrame) -> pd.DataFrame:
     return df.groupby(level="date").rank(pct=True) - 0.5
 
 
+def _load_midsmall() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Mid-cap feature matrix and label frame, on the investable S&P 400 index.
+
+    Mirrors load_eval_data() for the other universe. Kept separate rather than
+    parameterised into it because the mid-cap panel has its own context, its
+    own membership mask and its own label construction.
+    """
+    from src.features.engine import compute_all
+    from src.validation.evaluate_midsmall import build_context, LABEL_KIND, HORIZON
+    from src.validation.confirm_midsmall import build_labels, investable
+    ctx = build_context()
+    f = compute_all(ctx, asset_class="us_equity_midsmall")
+    if "date" in f.columns and "ticker" in f.columns:
+        f = f.set_index(["date", "ticker"]).sort_index()
+    inv = investable(ctx)
+    idx = inv.index[inv.to_numpy().astype(bool)]
+    idx = idx[idx.get_level_values("ticker").isin(ctx._sp400)]
+    y = build_labels(ctx).reindex(idx)
+    # build_dataset also carries sector through for per-sector analysis. Use
+    # the same point-in-time step-filled map the features were built on, not a
+    # last-known-sector lookup.
+    from src.validation.confirm_midsmall import membership_mask
+    sec = membership_mask(ctx.rebal).set_index(["date", "ticker"])["sector"]
+    sec.index.names = ["date", "ticker"]
+    lab = pd.DataFrame({f"{LABEL_KIND}_fwd_{HORIZON}": y})
+    lab["sector"] = sec.reindex(idx)
+    return f.reindex(idx), lab
+
+
 def build_dataset(horizon: int = 21, start: str = FUNDAMENTAL_START,
                   label_kind: str = "mktadj", min_coverage: float = 0.30,
-                  add_missing_flags: bool = True) -> dict:
+                  add_missing_flags: bool = True,
+                  asset_class: str = "us_equity_large") -> dict:
     """Assemble X, y and metadata for modeling."""
     from src.validation.evaluate import load_eval_data
     registry.load_all()
-    feats, labels = load_eval_data()
+    if asset_class == "us_equity_midsmall":
+        feats, labels = _load_midsmall()
+        label_kind = "excess_mkt"
+    else:
+        feats, labels = load_eval_data()
 
     d = feats.index.get_level_values("date")
     feats, labels = feats[d >= start], labels[d >= start]

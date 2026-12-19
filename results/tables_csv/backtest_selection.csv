@@ -1,0 +1,12 @@
+fold,n_selected,features,train_end,test_start
+0,7,"capex_to_depreciation,fcf_yield,mom_intermediate,net_share_issuance,shareholder_yield,skew_252,value_x_creditregime",2015-11-29,2016-02-29
+1,6,"capex_to_depreciation,fcf_yield,net_share_issuance,seasonality_same_month,shareholder_yield,value_x_creditregime",2016-11-28,2017-02-28
+2,5,"fcf_yield,industry_mom_1m,net_share_issuance,shareholder_yield,value_x_creditregime",2017-11-28,2018-02-28
+3,5,"fcf_yield,industry_mom_1m,net_share_issuance,shareholder_yield,value_x_creditregime",2018-11-28,2019-02-28
+4,5,"industry_mom_1m,net_share_issuance,seasonality_same_month,shareholder_yield,value_x_creditregime",2019-11-28,2020-02-28
+5,4,"industry_mom_1m,net_share_issuance,shareholder_yield,value_x_creditregime",2020-12-29,2021-03-31
+6,4,"industry_mom_1m,net_share_issuance,shareholder_yield,value_x_creditregime",2021-12-29,2022-03-31
+7,4,"fcf_yield,industry_mom_1m,net_share_issuance,shareholder_yield",2022-12-29,2023-03-31
+8,4,"fcf_yield,industry_mom_1m,net_share_issuance,shareholder_yield",2024-01-29,2024-04-30
+9,5,"fcf_yield,industry_mom_1m,net_share_issuance,roe,shareholder_yield",2025-01-28,2025-04-30
+10,3,"industry_mom_1m,net_share_issuance,shareholder_yield",2026-01-28,2026-04-30

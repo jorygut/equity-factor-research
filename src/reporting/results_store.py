@@ -88,7 +88,10 @@ def latest(horizon: int | None = None, asset_class: str | None = None) -> pd.Dat
 TRIAL_TABLES = ("model_results.parquet", "experiment_results.parquet",
                 "discovery_test.parquet", "robustness_horizons.parquet",
                 "selection_results.parquet", "robustness_construction.parquet",
-                "final_selection.parquet")
+                "final_selection.parquet",
+                # 7 models x 2 asset classes, leak-free walk-forward. These are
+                # trials like any other and must deflate the Sharpe they report.
+                "backtest_results.parquet")
 
 # Pre-registered confirmations are counted SEPARATELY and deliberately. A test
 # whose hypothesis, statistic and success criterion were all fixed and committed
