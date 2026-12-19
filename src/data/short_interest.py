@@ -105,8 +105,8 @@ def build(force: bool = False) -> pd.DataFrame:
     if SHORT_INT.exists() and not force:
         return pd.read_parquet(SHORT_INT)
 
-    from src.data.prices import coverage_report
-    good = set(coverage_report().query("verdict == 'ok'")["ticker"])
+    from src.data.research_universe import all_tickers
+    good = set(all_tickers())
 
     dates = settlement_dates()
     log.info("fetching %d settlement dates from %s", len(dates), dates[0])

@@ -70,9 +70,8 @@ def build(force: bool = False) -> pd.DataFrame:
     if FILINGS.exists() and not force:
         return pd.read_parquet(FILINGS)
 
-    from src.data.prices import coverage_report
-    rep = coverage_report()
-    good = set(rep.loc[rep["verdict"] == "ok", "ticker"])
+    from src.data.research_universe import all_tickers
+    good = set(all_tickers())
     cmap = build_cik_map()
     cmap = cmap[cmap["ticker"].isin(good)].dropna(subset=["cik"])
 

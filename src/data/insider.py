@@ -121,8 +121,8 @@ def build(force: bool = False) -> pd.DataFrame:
     if INSIDER.exists() and not force:
         return pd.read_parquet(INSIDER)
 
-    from src.data.prices import coverage_report
-    good = set(coverage_report().query("verdict == 'ok'")["ticker"])
+    from src.data.research_universe import all_tickers
+    good = set(all_tickers())
 
     frames = []
     for q in _quarters():

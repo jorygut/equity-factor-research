@@ -1,0 +1,35 @@
+"""The full set of tickers this project researches, across both equity indices.
+
+The insider, short-interest and SEC-filing builds each scoped themselves to
+`src.data.prices.coverage_report()`, which is the S&P 500 roster. That was
+correct when the project was large-cap only. It stopped being correct when the
+mid-cap universe was added: those three sources then covered only the ~190
+tickers that happened to be in BOTH indices, so 35 features fell below the 30%
+coverage floor on the S&P 400 and mid-cap models ran on 102 features against
+large cap's 146.
+
+That handicapped the wrong universe. Mid caps are the *less searched* panel
+with the higher idiosyncratic breadth (effN 14.2 against 10.2), which makes
+them the better place to look, not the worse one.
+"""
+from __future__ import annotations
+from functools import lru_cache
+from src.logging_utils import get_logger
+
+log = get_logger("data.research_universe")
+
+
+@lru_cache(maxsize=1)
+def all_tickers() -> frozenset[str]:
+    """Every ticker with usable price history in either equity universe."""
+    from src.data.prices import coverage_report as large
+    from src.data.prices_midsmall import coverage_report as midsmall
+    a = set(large().query("verdict == 'ok'")["ticker"])
+    try:
+        b = set(midsmall().query("verdict == 'ok'")["ticker"])
+    except Exception as e:                      # mid-cap panel not built yet
+        log.warning("mid-cap coverage unavailable (%s); large cap only", e)
+        b = set()
+    log.info("research universe: %d large + %d mid/small = %d unique",
+             len(a), len(b), len(a | b))
+    return frozenset(a | b)
