@@ -145,8 +145,8 @@ it is timing a single US real-estate exposure.
 **On the widened 121-instrument universe, nothing in the multi-asset half of
 this store demonstrates genuine timing ability.**
 
-- **1 of 97** feature × asset-class tests passes drift-neutralisation at
-  nominal significance. **0 of 97** survive multiple-testing correction.
+- **1 of 103** feature × asset-class tests passes drift-neutralisation at
+  nominal significance. **0 of 103** survive multiple-testing correction.
 - **0 of 7** per-class models survive drift-neutralisation, multiple-testing
   correction and sub-period stability together.
 
@@ -155,7 +155,7 @@ drift-neutralised t = +2.67 over 123 non-overlapping periods. It is robust to
 dropping any one instrument (t stays in 2.21–2.88), but it fails on two
 counts: significance is concentrated in a 28-observation pre-2019 window
 (t = +3.09 before 2019, **+1.33** after), and at 97 tests the Bonferroni 5%
-threshold is **|t| = 3.47**, which it does not reach. With 97 tests, ~4.4
+threshold is **|t| = 3.51**, which it does not reach. With 103 tests, ~4.7
 results at |t| > 2 are expected from noise alone; one is *fewer* than chance
 would produce. It is recorded as `kept` in the store because it passes the
 pre-registered statistical gate, and it should not be traded.
@@ -170,6 +170,44 @@ A previous narrower universe produced one apparent survivor — commodity
 1-month momentum at t = −2.29 — which fell to **−1.72** once the commodity
 universe grew from 12 to 24 instruments. It was universe-dependent, and that is
 exactly why the expansion was worth doing.
+
+### The real VIX futures curve does not beat the index proxy
+
+The store's one derivative class, `equity_option`, holds four features and a
+single chain snapshot — one date, so N = 1 and nothing is testable. CBOE's
+options and term-structure endpoints are Cloudflare-blocked and Yahoo serves
+only current chains, so forward-collection would take three months before any
+test could run.
+
+CBOE *does* serve per-contract futures settlement history free. 165 contracts
+and 29,362 rows from 2013-05 give an M1..M8 VIX futures term structure over
+3,421 trade dates (`src/data/vix_futures.py`). This was expected to be a
+straight upgrade: `ca_vix_term_structure` proxies the curve with the
+VIX9D/VIX3M **index** ratio, and volatility ETPs do not roll the VIX index —
+it is not investable. They roll futures, and their decay is the futures basis.
+
+Six features were registered with signs committed before evaluation (four
+signed from the published VIX futures risk premium, two as controls where no
+published direction exists). **All six are rejected**, and the result runs the
+wrong way:
+
+| Feature | raw t | drift-neutralised t |
+|---|---|---|
+| `vxf_basis_m1_spot`    | 1.55 | 0.05 |
+| `vxf_slope_m1_m2`      | 1.27 | −0.20 |
+| `vxf_basis_change_21d` | 1.24 | 1.25 |
+| `vxf_roll_yield`       | 1.22 | −0.26 |
+| `vxf_front_oi_share`   | −0.92 | 0.27 |
+| `vxf_curve_convexity`  | 0.02 | −0.58 |
+| *`ca_vix_term_structure` (index proxy)* | *2.45* | *1.34* |
+
+The **actual basis the products roll scores worse than the index proxy it was
+built to replace** (1.55 against 2.45). Better-matched data did not produce a
+better signal. Neither survives drift-neutralisation, so neither is a timing
+signal — the index ratio's apparent edge is the short-dated volatility risk
+premium, which the futures basis has already priced in. Being closer to the
+traded instrument is not the same as being more predictive, and this is the
+cleanest example of that in the store.
 
 ### The near-cash leverage bug
 
