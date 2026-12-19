@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from functools import cached_property
 import numpy as np
 import pandas as pd
+import pathlib
 from src.config import PROCESSED, REBAL_FREQ
 from src.features import registry
 from src.logging_utils import get_logger
@@ -29,6 +30,23 @@ from src.logging_utils import get_logger
 log = get_logger("features.engine")
 
 FEATURES_OUT = PROCESSED / "features_monthly.parquet"
+
+
+def features_path(asset_class: str = "us_equity_large") -> pathlib.Path:
+    """Cache path for one asset class's feature matrix.
+
+    The cache MUST be keyed by asset class. It was not, and the consequence
+    was silent and total: `compute_all(midsmall_ctx, asset_class=...)` hit the
+    large-cap cache, returned S&P 500 features, and never touched the mid-cap
+    context at all. A full 124-feature mid-cap sweep ran on them and produced
+    plausible-looking output -- the only visible symptom was coverage of 66
+    names/date instead of 283, because the values that survived were just the
+    tickers belonging to both indices. The same path would then have
+    OVERWRITTEN the large-cap cache with mid-cap features on the way out.
+    """
+    if asset_class == "us_equity_large":
+        return FEATURES_OUT                      # unchanged, keeps existing cache valid
+    return PROCESSED / f"features_monthly_{asset_class}.parquet"
 
 
 @dataclass
@@ -281,8 +299,11 @@ def compute_all(ctx: "FeatureContext" | None = None, only: list[str] | None = No
     features a single bad one should not cost the whole build. Anything that
     fails is reported at the end and recorded as such.
     """
-    if FEATURES_OUT.exists() and not force and only is None:
-        return pd.read_parquet(FEATURES_OUT)
+    out_path = features_path(asset_class)
+    if out_path.exists() and not force and only is None:
+        cached = pd.read_parquet(out_path)
+        log.info("cache hit %s (%s)", out_path.name, asset_class)
+        return cached
 
     registry.load_all()
     # Only compute features DECLARED valid for this universe. Running every
@@ -322,6 +343,6 @@ def compute_all(ctx: "FeatureContext" | None = None, only: list[str] | None = No
         (PROCESSED / "feature_failures.json").write_text(
             __import__("json").dumps(failed, indent=2))
     if only is None:
-        feats.reset_index().to_parquet(FEATURES_OUT, index=False)
+        feats.reset_index().to_parquet(out_path, index=False)
     log.info("features: %s, %d columns", feats.shape, feats.shape[1])
     return feats

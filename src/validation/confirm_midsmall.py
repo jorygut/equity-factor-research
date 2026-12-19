@@ -82,8 +82,16 @@ def membership_mask(dates: pd.DatetimeIndex) -> pd.DataFrame:
     out = wide.stack(future_stack=True).rename("in_index").reset_index()
     out.columns = ["date", "ticker", "in_index"]
     out = out[out["in_index"].astype(bool)]
-    sec = mem.sort_values("date").groupby("ticker")["sector"].last()
-    return out.merge(sec, left_on="ticker", right_index=True, how="left")
+    # Sector must be POINT-IN-TIME. Taking .last() stamps a ticker's final
+    # known GICS sector onto every earlier date, so a reclassification leaks
+    # backwards -- the same look-ahead that was fixed in sector_features.py.
+    # Step-fill from prior snapshots instead, exactly as membership is filled.
+    swide = mem.pivot_table(index="date", columns="ticker", values="sector",
+                            aggfunc="first", observed=True)
+    swide = swide.reindex(swide.index.union(dates)).ffill().reindex(dates)
+    sec = (swide.stack(future_stack=True).rename("sector").reset_index())
+    sec.columns = ["date", "ticker", "sector"]
+    return out.merge(sec, on=["date", "ticker"], how="left")
 
 
 # ── context: same computations, different data ─────────────────────────────
