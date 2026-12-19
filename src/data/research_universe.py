@@ -33,3 +33,26 @@ def all_tickers() -> frozenset[str]:
     log.info("research universe: %d large + %d mid/small = %d unique",
              len(a), len(b), len(a | b))
     return frozenset(a | b)
+
+
+def cik_map():
+    """ticker -> CIK across BOTH universes.
+
+    `sec_fundamentals.build_cik_map` is built from S&P 500 membership and
+    `sec_midsmall.build_cik_map` from the mid-cap roster. sec_filings used only
+    the first, so it fetched 609 CIKs for a 1,577-ticker universe and 8-K
+    features stayed thin on mid caps even after the roster was widened.
+    """
+    import pandas as pd
+    from src.data.sec_fundamentals import build_cik_map as large
+    frames = [large()]
+    try:
+        from src.data.sec_midsmall import build_cik_map as small
+        frames.append(small())
+    except Exception as e:
+        log.warning("mid-cap CIK map unavailable (%s); large cap only", e)
+    out = (pd.concat(frames, ignore_index=True)
+             .dropna(subset=["cik"])
+             .drop_duplicates("ticker", keep="first"))
+    log.info("CIK map: %d tickers", len(out))
+    return out

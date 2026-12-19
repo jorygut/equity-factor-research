@@ -72,7 +72,8 @@ def build(force: bool = False) -> pd.DataFrame:
 
     from src.data.research_universe import all_tickers
     good = set(all_tickers())
-    cmap = build_cik_map()
+    from src.data.research_universe import cik_map
+    cmap = cik_map()
     cmap = cmap[cmap["ticker"].isin(good)].dropna(subset=["cik"])
 
     frames = []
