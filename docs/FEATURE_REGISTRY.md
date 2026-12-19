@@ -1,6 +1,6 @@
 # Feature Registry
 
-_Auto-generated 2026-12-19 16:57 UTC — do not edit by hand._
+_Auto-generated 2026-12-19 17:23 UTC — do not edit by hand._
 _Regenerate with_ `python -m src.reporting.feature_docs`
 
 Every feature computed in this project is listed here, whether or not it worked. Features that failed are kept deliberately: the count of things tried is the denominator in the multiple-testing correction applied to the final model, so deleting the failures would inflate every headline number downstream.
@@ -35,27 +35,27 @@ Newey–West t by asset class:
 
 | Feature | commodity | crypto | fixed_income | fx | intl_equity_etf | reit | volatility |
 |---|---|---|---|---|---|---|---|
-| `ca_curve_slope` | — | — | **+2.09** | — | — | — | — |
-| `ca_dollar_beta` | +1.01 | +0.32 | +1.75 | +0.62 | +1.17 | — | — |
-| `ca_drawdown` | -0.96 | _-2.16_ | -1.46 | -0.32 | _-2.83_ | _-3.27_ | +1.47 |
-| `ca_equity_beta` | -0.83 | -1.00 | -0.78 | -0.97 | -1.53 | -1.91 | -0.78 |
-| `ca_long_run_reversal` | +1.02 | -0.59 | +0.40 | +0.52 | +0.50 | -1.29 | -0.14 |
-| `ca_realized_vol` | -1.09 | _-2.56_ | _-2.37_ | -0.76 | _-2.18_ | _-2.43_ | **+3.60** |
+| `ca_curve_slope` | — | — | **+2.10** | — | — | — | — |
+| `ca_dollar_beta` | +0.77 | -0.36 | +1.21 | -0.60 | +1.40 | — | — |
+| `ca_drawdown` | -0.75 | _-2.25_ | -1.18 | -0.08 | _-2.93_ | _-3.85_ | +1.78 |
+| `ca_equity_beta` | -0.97 | -0.99 | -0.68 | -0.17 | -1.72 | _-2.28_ | -0.90 |
+| `ca_long_run_reversal` | +1.28 | -0.41 | -0.27 | +0.56 | +0.67 | -1.43 | -0.40 |
+| `ca_realized_vol` | -1.11 | _-2.49_ | _-2.44_ | -0.49 | _-2.26_ | _-2.76_ | **+2.76** |
 | `ca_roll_drag` | +1.44 | — | — | — | — | — | — |
-| `ca_skew_252` | +0.82 | -1.46 | +0.31 | +0.14 | +1.58 | +0.12 | +0.52 |
-| `ca_value_5y` | -0.77 | -0.70 | -0.36 | +0.55 | -0.96 | -0.53 | -0.05 |
-| `ca_value_momentum_combo` | -0.02 | +1.17 | +0.91 | +0.46 | +0.51 | +1.55 | **+2.19** |
-| `ca_vix_term_structure` | — | — | — | — | — | — | **+2.60** |
-| `ca_vol_trend` | -1.21 | _-2.95_ | -1.95 | -0.95 | -1.48 | -1.23 | +1.53 |
-| `fx_vol_carry_proxy` | — | — | — | -0.32 | — | — | — |
-| `opt_iv_rv_spread` | — | — | — | — | — | — | +0.62 |
+| `ca_skew_252` | +1.47 | -1.78 | +0.75 | +0.33 | +1.37 | +0.92 | +0.54 |
+| `ca_value_5y` | -0.84 | -1.02 | -1.12 | +0.29 | -1.10 | -0.63 | -0.39 |
+| `ca_value_momentum_combo` | -0.46 | +1.32 | +0.65 | +0.62 | +0.56 | +1.32 | **+2.87** |
+| `ca_vix_term_structure` | — | — | — | — | — | — | **+2.52** |
+| `ca_vol_trend` | -0.94 | _-2.85_ | _-2.98_ | +0.32 | -1.43 | -1.69 | +1.56 |
+| `fx_vol_carry_proxy` | — | — | — | -0.34 | — | — | — |
+| `opt_iv_rv_spread` | — | — | — | — | — | — | +0.73 |
 | `opt_skew_index` | — | — | — | — | — | — | +1.67 |
-| `opt_variance_risk_premium` | — | — | — | — | — | — | -0.08 |
-| `opt_vvix_ratio` | — | — | — | — | — | — | +1.46 |
-| `tsmom_12m` | -0.08 | +1.82 | **+2.50** | +0.24 | +0.03 | +0.40 | +0.34 |
-| `tsmom_1m` | _-2.29_ | -1.42 | -0.81 | -1.60 | -0.58 | +0.81 | -0.86 |
-| `tsmom_3m` | +0.06 | +1.51 | **+2.60** | +0.37 | +0.41 | -0.46 | +0.08 |
-| `tsmom_vol_scaled` | +0.62 | +1.41 | **+2.22** | +0.33 | +0.91 | -0.64 | -0.39 |
+| `opt_variance_risk_premium` | — | — | — | — | — | — | +1.13 |
+| `opt_vvix_ratio` | — | — | — | — | — | — | +1.62 |
+| `tsmom_12m` | +0.47 | +1.85 | **+4.24** | -0.26 | +0.01 | +0.62 | +1.05 |
+| `tsmom_1m` | -1.72 | -1.72 | _-2.41_ | -1.65 | -0.54 | +0.94 | -1.17 |
+| `tsmom_3m` | +0.08 | +1.63 | **+5.15** | -0.13 | +0.68 | -0.61 | +0.04 |
+| `tsmom_vol_scaled` | +0.72 | +1.38 | **+4.13** | +0.28 | +0.94 | -0.19 | +0.02 |
 
 **bold** = confirmed · _italic_ = contradicted (significant, opposite sign)
 
@@ -88,7 +88,7 @@ Newey–West t by asset class:
 | `overnight_mom_12_1` | Overnight Momentum (12-1) | Lou, Polk & Skouras (2019, JFE), 'A tug of war' | +1 | -0.0101 | -0.245 | -1.11 | -0.09 | -0.11 | ❌ | rejected |
 | `prox_52w_high` | 52-Week High Proximity | George & Hwang (2004) | +1 | -0.0079 | -0.112 | -0.54 | -0.13 | -0.16 | ❌ | rejected |
 | `prox_52w_low` | 52-Week Low Proximity | George & Hwang (2004); Bhootra & Hur (2013) | +1 | 0.0025 | 0.049 | 0.24 | 0.17 | 0.14 | ✅ | rejected |
-| `rel_to_industry_mom` | Momentum Relative to Industry | Moskowitz & Grinblatt (1999); Asness, Porter & Stevens (2000) | +1 | -0.0032 | -0.061 | -0.29 | 0.01 | -0.01 | ❌ | rejected |
+| `rel_to_industry_mom` | Momentum Relative to Industry | Moskowitz & Grinblatt (1999); Asness, Porter & Stevens (2000) | +1 | -0.0031 | -0.061 | -0.29 | 0.02 | -0.01 | ❌ | rejected |
 | `tsmom_12m` | Time-Series Momentum (12m) | Moskowitz, Ooi & Pedersen (2012, JFE), 'Time series momentum' | +1 | — | — | — | — | — | — | — |
 | `tsmom_3m` | Time-Series Momentum (3m) | Moskowitz, Ooi & Pedersen (2012) | +1 | — | — | — | — | — | — | — |
 | `tsmom_vol_scaled` | Volatility-Scaled TSMOM | Moskowitz, Ooi & Pedersen (2012); Barroso & Santa-Clara (2015) | +1 | — | — | — | — | — | — | — |
@@ -117,8 +117,8 @@ Newey–West t by asset class:
 | `earnings_yield` | Earnings Yield | Basu (1977) | +1 | 0.0073 | 0.188 | 0.82 | 0.10 | 0.09 | ✅ | rejected |
 | `ebit_to_ev` | EBIT / Enterprise Value | Gray & Vogel (2012), 'Analyzing Valuation Measures' | +1 | 0.0018 | 0.045 | 0.20 | 0.04 | 0.03 | ✅ | rejected |
 | `fcf_yield` | Free Cash Flow Yield | Hou, Xue & Zhang (2015); practitioner standard | +1 | 0.0169 | 0.415 | 1.71 | 0.44 | 0.44 | ✅ | rejected |
-| `ind_adj_book_to_market` | Industry-Adjusted Book-to-Market | Cohen & Polk (1998); Asness, Porter & Stevens (2000) | +1 | -0.0075 | -0.195 | -0.76 | -0.13 | -0.14 | ❌ | rejected |
-| `ind_adj_fcf_yield` | Industry-Adjusted FCF Yield | Asness, Porter & Stevens (2000), applied to the strongest standalone feature in this project | +1 | 0.0087 | 0.263 | 1.05 | 0.36 | 0.35 | ✅ | rejected |
+| `ind_adj_book_to_market` | Industry-Adjusted Book-to-Market | Cohen & Polk (1998); Asness, Porter & Stevens (2000) | +1 | -0.0075 | -0.196 | -0.77 | -0.12 | -0.13 | ❌ | rejected |
+| `ind_adj_fcf_yield` | Industry-Adjusted FCF Yield | Asness, Porter & Stevens (2000), applied to the strongest standalone feature in this project | +1 | 0.0088 | 0.265 | 1.06 | 0.35 | 0.34 | ✅ | rejected |
 | `rnd_to_mcap` | R&D to Market Cap | Chan, Lakonishok & Sougiannis (2001) | +1 | 0.0175 | 0.402 | 1.80 | 0.63 | 0.62 | ✅ | rejected |
 | `sales_yield` | Sales Yield | Barbee, Mukherji & Raines (1996) | +1 | 0.0084 | 0.198 | 0.78 | 0.25 | 0.24 | ✅ | rejected |
 
@@ -142,7 +142,7 @@ Newey–West t by asset class:
 | `cfroa` | Cash Flow Return on Assets | Sloan (1996); Piotroski (2000) | +1 | 0.0112 | 0.292 | 1.15 | 0.21 | 0.21 | ✅ | rejected |
 | `gross_margin` | Gross Margin | Novy-Marx (2013) | +1 | 0.0075 | 0.203 | 0.79 | 0.06 | 0.05 | ✅ | rejected |
 | `gross_profitability` | Gross Profitability | Novy-Marx (2013), 'The Other Side of Value' | +1 | 0.0116 | 0.329 | 1.20 | 0.16 | 0.15 | ✅ | rejected |
-| `ind_adj_profitability` | Industry-Adjusted Profitability | Novy-Marx (2013); Asness, Frazzini & Pedersen (2019) QMJ | +1 | 0.0138 | 0.769 | 3.19 | 0.69 | 0.67 | ✅ | kept |
+| `ind_adj_profitability` | Industry-Adjusted Profitability | Novy-Marx (2013); Asness, Frazzini & Pedersen (2019) QMJ | +1 | 0.0138 | 0.765 | 3.18 | 0.66 | 0.65 | ✅ | kept |
 | `operating_margin` | Operating Margin | Soliman (2008), DuPont analysis | +1 | -0.0008 | -0.024 | -0.09 | -0.17 | -0.18 | ❌ | rejected |
 | `operating_profitability` | Operating Profitability | Fama & French (2015), five-factor model (RMW) | +1 | 0.0148 | 0.707 | 3.08 | 0.60 | 0.59 | ✅ | kept |
 | `roa` | Return on Assets | Balakrishnan, Bartov & Faurel (2010) | +1 | 0.0068 | 0.171 | 0.67 | 0.09 | 0.08 | ✅ | rejected |
@@ -176,7 +176,7 @@ Newey–West t by asset class:
 | `coskewness` | Coskewness | Harvey & Siddique (2000) | -1 | 0.0054 | 0.120 | 0.53 | 0.09 | 0.06 | ❌ | rejected |
 | `downside_vol_252` | Downside Semi-Deviation (12m) | Ang, Chen & Xing (2006), 'Downside Risk' | +1 | 0.0054 | 0.073 | 0.31 | 0.23 | 0.22 | ✅ | rejected |
 | `fx_vol_carry_proxy` | FX Volatility Risk Proxy | Menkhoff, Sarno, Schmeling & Schrimpf (2012, JF), 'Carry trades and global foreign exchange volatility' | -1 | — | — | — | — | — | — | — |
-| `ind_adj_ivol` | Industry-Adjusted Idiosyncratic Vol | Ang et al. (2006), industry-adjusted | -1 | -0.0038 | -0.081 | -0.34 | -0.09 | -0.10 | ✅ | rejected |
+| `ind_adj_ivol` | Industry-Adjusted Idiosyncratic Vol | Ang et al. (2006), industry-adjusted | -1 | -0.0037 | -0.080 | -0.33 | -0.09 | -0.10 | ✅ | rejected |
 | `ivol_capm_21` | Idiosyncratic Volatility (1m, CAPM) | Ang, Hodrick, Xing & Zhang (2006) | -1 | -0.0035 | -0.069 | -0.31 | -0.10 | -0.15 | ✅ | rejected |
 | `ivol_capm_252` | Idiosyncratic Volatility (12m, CAPM) | Ang, Hodrick, Xing & Zhang (2006) | -1 | -0.0024 | -0.038 | -0.16 | -0.13 | -0.13 | ✅ | rejected |
 | `kurt_252` | Realized Kurtosis (12m) | Amaya, Christoffersen, Jacobs & Vasquez (2015) | +0 | 0.0054 | 0.185 | 0.83 | 0.25 | 0.23 | — | rejected |
@@ -318,7 +318,7 @@ Newey–West t by asset class:
 | `beta_asymmetry` | Downside minus Upside Beta ⭐ | Novel composite of Ang, Chen & Xing (2006) | +1 | 0.0098 | 0.256 | 1.09 | 0.52 | 0.49 | ✅ | rejected |
 | `capex_to_depreciation` | Capex / Depreciation ⭐ | Novel; motivated by Titman, Wei & Xie (2004) | -1 | -0.0070 | -0.264 | -0.99 | 0.22 | 0.21 | ✅ | rejected |
 | `cash_conversion` | Cash Conversion ⭐ | Novel composite; motivated by Sloan (1996) and Dechow (1994) | +1 | -0.0006 | -0.024 | -0.10 | -0.20 | -0.22 | ❌ | rejected |
-| `corr_to_industry` | Correlation to Own Industry ⭐ | Novel; motivated by Pukthuanthong & Roll (2009) on integration measured by co-movement | +1 | -0.0000 | -0.001 | -0.00 | 0.12 | 0.11 | ❌ | rejected |
+| `corr_to_industry` | Correlation to Own Industry ⭐ | Novel; motivated by Pukthuanthong & Roll (2009) on integration measured by co-movement | +1 | 0.0057 | 0.153 | 0.69 | 0.26 | 0.25 | ✅ | rejected |
 | `ind_return_dispersion` | Industry Return Dispersion ⭐ | Novel; related to Connor & Korajczyk return-dispersion work and Garcia & Urosevic (2013) | -1 | 0.0092 | 0.189 | 0.95 | -0.39 | -0.44 | ❌ | rejected |
 | `ivol_rank_change` | Idio Vol Rank Change (6m) ⭐ | Novel; extends Ang et al. (2006) to rank dynamics | -1 | 0.0044 | 0.149 | 0.59 | -0.23 | -0.27 | ❌ | rejected |
 | `net_debt_change` | Net Debt Change ⭐ | Novel; related to Bradshaw, Richardson & Sloan (2006) on external financing | -1 | 0.0027 | 0.135 | 0.53 | 0.25 | 0.22 | ❌ | rejected |

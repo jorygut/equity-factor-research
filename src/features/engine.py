@@ -274,7 +274,7 @@ def _to_long(obj, spec, ctx: "FeatureContext") -> pd.Series:
 
 
 def compute_all(ctx: "FeatureContext" | None = None, only: list[str] | None = None,
-                force: bool = False) -> pd.DataFrame:
+                force: bool = False, asset_class: str = "us_equity_large") -> pd.DataFrame:
     """Compute every registered feature and return a long (date, ticker) frame.
 
     Failures are captured per feature rather than aborting the run: with 75+
@@ -285,7 +285,13 @@ def compute_all(ctx: "FeatureContext" | None = None, only: list[str] | None = No
         return pd.read_parquet(FEATURES_OUT)
 
     registry.load_all()
-    specs = registry.all_specs()
+    # Only compute features DECLARED valid for this universe. Running every
+    # registered feature against the equity context is how `ca_equity_beta`,
+    # a cross-asset feature needing a `.spy` attribute the equity context does
+    # not have, ended up in the failure log. The asset-class declaration exists
+    # precisely to prevent that, so it is enforced here rather than discovered
+    # at runtime.
+    specs = registry.for_asset_class(asset_class)
     if only:
         specs = {k: v for k, v in specs.items() if k in only}
 

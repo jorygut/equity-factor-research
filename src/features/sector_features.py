@@ -44,14 +44,21 @@ def _sector_map(ctx: FeatureContext) -> pd.Series:
 def _demean_by_sector(ctx: FeatureContext, s: pd.Series) -> pd.Series:
     """Subtract the (date, sector) mean of the cross-sectional rank.
 
-    Ranking first, then demeaning, keeps the operation robust to outliers and to
-    sectors with very different feature distributions.
+    ORDER MATTERS, and getting it wrong is a look-ahead. The universe is
+    restricted to names with a KNOWN point-in-time sector BEFORE ranking.
+    Ranking first and filtering afterwards lets companies that only join the
+    index later -- they are in the price panel but have no sector yet, so they
+    are dropped after the fact -- shift every surviving name's percentile. The
+    automated truncation test caught exactly that here: values moved by up to
+    5.9e-03 on a [-0.5, 0.5] feature when later history was removed.
+
+    Ranking after the filter keeps the ranking universe point-in-time.
     """
     sec = _sector_map(ctx).reindex(s.index)
-    r = s.groupby(level="date").rank(pct=True) - 0.5
-    df = pd.DataFrame({"r": r, "sec": sec}).dropna()
-    grp = df.groupby([df.index.get_level_values("date"), "sec"])["r"]
-    out = df["r"] - grp.transform("mean")
+    df = pd.DataFrame({"v": s, "sec": sec}).dropna()
+    r = df.groupby(level="date")["v"].rank(pct=True) - 0.5
+    grp = r.groupby([df.index.get_level_values("date"), df["sec"]])
+    out = r - grp.transform("mean")
     return out.reindex(s.index)
 
 
@@ -212,8 +219,12 @@ def ind_return_dispersion(ctx: FeatureContext) -> pd.Series:
          expected_sign=1, novel=True)
 def corr_to_industry(ctx: FeatureContext) -> pd.Series:
     sec_rebal = _sector_map(ctx)
-    # Latest known sector per ticker, used to build daily sector indices.
-    last_sec = sec_rebal.groupby(level="ticker").last()
+    # FIRST known sector per ticker, not the last. Using the last assigns a
+    # company its FINAL sector throughout history, so a reclassification leaks
+    # backwards -- the truncation test flagged this feature for exactly that.
+    # Peer groups are built from the earliest observed classification, which is
+    # knowable at the start of the sample.
+    last_sec = sec_rebal.groupby(level="ticker").first()
     r = ctx.ret
     out = pd.DataFrame(np.nan, index=r.index, columns=r.columns)
     for s, tickers in last_sec.groupby(last_sec):

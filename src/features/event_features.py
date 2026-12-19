@@ -266,7 +266,8 @@ def item_402_24m(ctx: FeatureContext) -> pd.Series:
                     "sell-side control exposed earlier in this project.",
          formula="count of 8-Ks carrying item 8.01 in the trailing 365 days",
          inputs=["sec_filings_meta"], availability_lag_days=0, expected_sign=0,
-         notes="CONTROL. Not a hypothesis.")
+         notes="CONTROL. Not a hypothesis.",
+         role="control")
 def item_801_12m(ctx: FeatureContext) -> pd.Series:
     f = _filings(ctx)
     return _to_rebal_lagged(ctx, _rolling_count(ctx, f[_has(f, "8.01")], 365))
@@ -281,7 +282,8 @@ def item_801_12m(ctx: FeatureContext) -> pd.Series:
                     "control for that dilution rather than as a hypothesis.",
          formula="count of 8-Ks carrying item 5.02 in the trailing 365 days",
          inputs=["sec_filings_meta"], availability_lag_days=0, expected_sign=0,
-         notes="CONTROL. Sub-code dilution expected to make this noise.")
+         notes="CONTROL. Sub-code dilution expected to make this noise.",
+         role="control")
 def item_502_12m(ctx: FeatureContext) -> pd.Series:
     f = _filings(ctx)
     return _to_rebal_lagged(ctx, _rolling_count(ctx, f[_has(f, "5.02")], 365))

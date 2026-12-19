@@ -76,6 +76,17 @@ class FeatureSpec:
     # asset-aware was implicitly written for.
     asset_classes: tuple = ("us_equity_large", "us_equity_midsmall")
     eval_mode: str = "cross_sectional"
+    # What the entry is FOR. A store user needs to tell a claim from its guard.
+    #   hypothesis    a directional prediction being tested
+    #   control       an agnostic nuisance control; must declare expected_sign 0,
+    #                 because a signed prior would make it a second hypothesis
+    #                 (e.g. item_801_12m exists only to ask whether an "adverse
+    #                 event" result is really disclosure volume)
+    #   discriminator a SIGNED prediction whose purpose is to separate two
+    #                 competing hypotheses (e.g. intraday_mom_12_1 carries Lou,
+    #                 Polk & Skouras's predicted reversal and exists to tell
+    #                 their tug-of-war apart from plain momentum)
+    role: str = "hypothesis"
 
     def to_row(self) -> dict[str, Any]:
         d = asdict(self); d.pop("fn", None)
@@ -106,6 +117,12 @@ def feature(**kwargs):
             raise ValueError(f"{spec.id}: unknown asset class(es) {bad}")
         if spec.eval_mode not in ("cross_sectional", "time_series", "both"):
             raise ValueError(f"{spec.id}: bad eval_mode {spec.eval_mode!r}")
+        if spec.role not in ("hypothesis", "control", "discriminator"):
+            raise ValueError(f"{spec.id}: bad role {spec.role!r}")
+        if spec.role == "control" and spec.expected_sign != 0:
+            raise ValueError(
+                f"{spec.id}: an agnostic control must declare expected_sign=0; "
+                f"use role='discriminator' for a signed control")
         _REGISTRY[spec.id] = spec
         fn._spec = spec  # type: ignore[attr-defined]
         return fn

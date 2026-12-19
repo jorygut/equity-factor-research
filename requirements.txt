@@ -28,3 +28,4 @@ tqdm>=4.66
 joblib>=1.4
 pyyaml>=6.0
 html5lib>=1.1
+pytest>=8.0

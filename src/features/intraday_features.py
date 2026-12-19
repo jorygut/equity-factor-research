@@ -67,7 +67,8 @@ def overnight_mom_12_1(ctx: FeatureContext) -> pd.DataFrame:
                     "tug-of-war.",
          formula="sum of log intraday (open-to-close) returns over [t-252, t-21]",
          inputs=["open", "close"], availability_lag_days=0, expected_sign=-1,
-         notes="CONTROL for overnight_mom_12_1.")
+         notes="CONTROL for overnight_mom_12_1.",
+         role="discriminator")
 def intraday_mom_12_1(ctx: FeatureContext) -> pd.DataFrame:
     return _cum(ctx.ret_intraday, 12 * TD, TD)
 
@@ -114,7 +115,8 @@ def overnight_share_252(ctx: FeatureContext) -> pd.DataFrame:
          expected_sign=0, novel=True,
          notes="CONTROL. Not a hypothesis. If a memory/trend feature is "
                "significant and correlates strongly with this, the finding is "
-               "price illusion, not the intended effect.")
+               "price illusion, not the intended effect.",
+         role="control")
 def nominal_log_price(ctx: FeatureContext) -> pd.DataFrame:
     as_traded = ctx.close_rebal * ctx.split_factor
     return np.log(as_traded.where(as_traded > 0))
