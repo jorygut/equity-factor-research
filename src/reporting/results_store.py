@@ -19,6 +19,10 @@ SCHEMA = [
     "sample_start", "sample_end", "n_obs", "coverage",
     "ic_mean", "ic_std", "ic_ir", "ic_tstat_nw", "ic_pvalue", "ic_hit_rate",
     "ls_return_ann", "ls_sharpe", "ls_sharpe_net", "ls_maxdd", "turnover",
+    # Drift-neutralised portfolio t for time-series classes. Without it the
+    # store keeps the VERDICT but throws away the statistic the verdict rests
+    # on, which makes the result unauditable after the fact.
+    "ls_tstat_demeaned",
     "q1_return_ann", "q5_return_ann",
     "sign_matches_prior", "status", "notes",
 ]

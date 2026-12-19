@@ -145,14 +145,56 @@ it is timing a single US real-estate exposure.
 **On the widened 121-instrument universe, nothing in the multi-asset half of
 this store demonstrates genuine timing ability.**
 
-- **0 of 97** feature × asset-class tests survive drift-neutralisation.
+- **1 of 97** feature × asset-class tests passes drift-neutralisation at
+  nominal significance. **0 of 97** survive multiple-testing correction.
 - **0 of 7** per-class models survive drift-neutralisation, multiple-testing
   correction and sub-period stability together.
+
+The single nominal survivor is `volatility / ca_value_momentum_combo`,
+drift-neutralised t = +2.67 over 123 non-overlapping periods. It is robust to
+dropping any one instrument (t stays in 2.21–2.88), but it fails on two
+counts: significance is concentrated in a 28-observation pre-2019 window
+(t = +3.09 before 2019, **+1.33** after), and at 97 tests the Bonferroni 5%
+threshold is **|t| = 3.47**, which it does not reach. With 97 tests, ~4.4
+results at |t| > 2 are expected from noise alone; one is *fewer* than chance
+would produce. It is recorded as `kept` in the store because it passes the
+pre-registered statistical gate, and it should not be traded.
+
+> **An earlier version of this document reported "0 of 97", and was right by
+> accident.** The drift-neutralised statistic `ls_tstat_demeaned` was missing
+> from the results-store schema, so `append()` silently discarded it and the
+> survivor could not be seen. Both bugs below were found by chasing that
+> discrepancy.
 
 A previous narrower universe produced one apparent survivor — commodity
 1-month momentum at t = −2.29 — which fell to **−1.72** once the commodity
 universe grew from 12 to 24 instruments. It was universe-dependent, and that is
 exactly why the expansion was worth doing.
+
+### The near-cash leverage bug
+
+Restoring the discarded statistic surfaced a second apparent survivor,
+`fixed_income / tsmom_vol_scaled`, at drift-neutralised t = +2.23 and Sharpe
+**2.01** — implausibly high for bonds, which is what made it worth checking.
+Leave-one-instrument-out broke it immediately: dropping **SHV** took it to
+t = −0.41.
+
+SHV is a 1–3 month T-bill fund. Its annualised volatility is **0.21%**, 66×
+lower than TLT's 14.1%, and 29% of its days return exactly zero. Inverse-
+volatility scaling divides by sigma, so SHV drew `0.10/0.0021` = **48× leverage
+and 43.6% of total portfolio weight**. The portfolio was a cash proxy levered
+48×, which is not a position anyone can finance.
+
+`signal_portfolio` now caps position size. An absolute leverage ceiling alone
+is *not* enough and the failure is instructive: `target_vol/sigma` is measured
+against the class's own volatility, so in a low-vol class every normal
+instrument sits well under the cap and only the cash leg is bound by it —
+four 16%-vol instruments at 0.63× against a cash leg capped at 3× still leaves
+the cash leg holding 54% of the book. The cap has to be **relative**: no
+instrument may exceed 2× the median instrument's risk weight on the same date.
+SHV's weight share falls from 43.6% to 6.7%, and `tsmom_vol_scaled` moves from
+`kept` to `risk_premium` (drift-neutralised t = 0.46). Covered by
+`tests/test_ts_metrics.py::test_near_cash_instrument_cannot_dominate_portfolio`.
 
 What does exist is **large, harvestable risk premium**: fixed-income trend
 scores a raw t of 5.15 and a Sharpe of 1.42, which is the 2010s bond rally

@@ -54,7 +54,8 @@ def per_instrument_ic(feat: pd.DataFrame, fwd: pd.DataFrame,
 
 def signal_portfolio(feat: pd.DataFrame, ret: pd.DataFrame, horizon: int,
                      vol_window: int = 60, target_vol: float = 0.10,
-                     binary: bool = False) -> pd.Series:
+                     binary: bool = False, max_leverage: float = 3.0,
+                     max_rel_weight: float = 2.0) -> pd.Series:
     """Volatility-scaled, equal-weighted portfolio return driven by the signal.
 
     Position in instrument i at date t is
@@ -68,11 +69,40 @@ def signal_portfolio(feat: pd.DataFrame, ret: pd.DataFrame, horizon: int,
 
     `binary=True` uses only the sign of the signal, which is the
     Moskowitz-Ooi-Pedersen time-series-momentum convention.
+
+    THE NEAR-CASH TRAP (`max_leverage`). Inverse-volatility scaling divides by
+    sigma, so an instrument with almost no volatility is levered almost without
+    bound. In the fixed-income class SHV -- a 1-3 month T-bill fund with 0.21%
+    annual vol and 29% of days returning exactly zero -- draws 0.10/0.0021 =
+    48x leverage and 44% of total portfolio weight, against 0.7x for TLT. An
+    uncapped run of `tsmom_vol_scaled` scored t = +2.23 after drift-
+    neutralisation and Sharpe 2.01; dropping that ONE instrument took it to
+    t = -0.41. The whole result was a cash proxy levered 48x, which is not a
+    trade anyone can put on.
+
+    Capping |w| at `max_leverage` is both the realistic constraint (no broker
+    finances 48x) and the statistical one: without it a single low-vol
+    instrument IS the portfolio, and the cross-instrument averaging that this
+    whole module exists to perform never happens.
+
+    An ABSOLUTE cap alone is not sufficient, which is worth stating because it
+    is the obvious fix and it fails. `target_vol/sigma` is measured against the
+    class's own volatility, so in a low-vol class every normal instrument sits
+    far below the cap and only the cash proxy is bound by it: with four 16%-vol
+    instruments at 0.63x and a cash leg capped at 3x, the cash leg still takes
+    54% of the book. The binding constraint has to be RELATIVE --
+    `max_rel_weight` limits any instrument to that multiple of the median
+    instrument's risk weight on the same date, which is scale-free and does not
+    need retuning per asset class.
     """
     sig = np.sign(feat) if binary else feat
     vol = ret.rolling(vol_window, min_periods=vol_window // 2).std() * np.sqrt(ANNUALIZE)
-    w = sig * (target_vol / vol.replace(0, np.nan))
-    w = w.replace([np.inf, -np.inf], np.nan)
+    scale = target_vol / vol.replace(0, np.nan)
+    scale = scale.replace([np.inf, -np.inf], np.nan)
+    # Relative cap first (scale-free), then the absolute leverage ceiling.
+    med = scale.median(axis=1)
+    scale = scale.clip(upper=(med * max_rel_weight), axis=0).clip(upper=max_leverage)
+    w = (sig * scale).replace([np.inf, -np.inf], np.nan)
     # Hold for `horizon` days: the position formed at t earns the return over
     # (t, t+h]. Shifting the weight forward by one day avoids using the close
     # of t to trade at the close of t.
