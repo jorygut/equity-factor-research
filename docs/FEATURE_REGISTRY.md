@@ -1,13 +1,55 @@
 # Feature Registry
 
-_Auto-generated 2026-12-17 16:46 UTC — do not edit by hand._
+_Auto-generated 2026-12-19 16:41 UTC — do not edit by hand._
 _Regenerate with_ `python -m src.reporting.feature_docs`
 
 Every feature computed in this project is listed here, whether or not it worked. Features that failed are kept deliberately: the count of things tried is the denominator in the multiple-testing correction applied to the final model, so deleting the failures would inflate every headline number downstream.
 
-- **Registered features:** 124
+- **Registered features:** 137
 - **Evaluated at horizon 21d:** 124
-- **Total feature × horizon tests run:** 372
+- **Total feature × horizon × asset-class tests:** 443
+- **Total trials (incl. model variants):** 505
+
+## Coverage by asset class
+
+A feature store is only useful if it records WHERE each feature applies. Book-to-market is meaningless for gold futures; futures carry is meaningless for a single stock. Every feature declares its valid asset classes and how it is scored.
+
+| Asset class | Features | Evaluation |
+|---|---|---|
+| `us_equity_large` | 124 | cross-sectional |
+| `us_equity_midsmall` | 124 | cross-sectional |
+| `intl_equity_etf` | 10 | time series |
+| `fixed_income` | 11 | time series |
+| `commodity` | 11 | time series |
+| `fx` | 10 | time series |
+| `crypto` | 10 | time series |
+| `volatility` | 10 | time series |
+| `reit` | 9 | time series |
+| `equity_option` | 0 | — |
+
+## Results outside US equities
+
+Scored as vol-scaled signal portfolios with Newey–West t-statistics on non-overlapping periods. Features are oriented by their pre-registered sign first, so **t ≥ +2 confirms** the hypothesis and **t ≤ −2 contradicts** it — a significant negative result is a refutation, not a discovery, and is labelled as such.
+
+Newey–West t by asset class:
+
+| Feature | commodity | crypto | fixed_income | fx | intl_equity_etf | reit | volatility |
+|---|---|---|---|---|---|---|---|
+| `ca_curve_slope` | — | — | **+2.09** | — | — | — | — |
+| `ca_dollar_beta` | +1.01 | +0.32 | +1.75 | +0.62 | +1.17 | — | — |
+| `ca_drawdown` | -0.96 | _-2.16_ | -1.46 | -0.32 | _-2.83_ | _-3.27_ | +1.47 |
+| `ca_equity_beta` | -0.83 | -1.00 | -0.78 | -0.97 | -1.53 | -1.91 | -0.78 |
+| `ca_realized_vol` | -1.09 | _-2.56_ | _-2.37_ | -0.76 | _-2.18_ | _-2.43_ | **+3.60** |
+| `ca_roll_drag` | +1.44 | — | — | — | — | — | — |
+| `ca_skew_252` | +0.82 | -1.46 | +0.31 | +0.14 | +1.58 | +0.12 | +0.52 |
+| `ca_vix_term_structure` | — | — | — | — | — | — | **+2.60** |
+| `ca_vol_trend` | -1.21 | _-2.95_ | -1.95 | -0.95 | -1.48 | -1.23 | +1.53 |
+| `tsmom_12m` | -0.08 | +1.82 | **+2.50** | +0.24 | +0.03 | +0.40 | +0.34 |
+| `tsmom_1m` | _-2.29_ | -1.42 | -0.81 | -1.60 | -0.58 | +0.81 | -0.86 |
+| `tsmom_3m` | +0.06 | +1.51 | **+2.60** | +0.37 | +0.41 | -0.46 | +0.08 |
+| `tsmom_vol_scaled` | +0.62 | +1.41 | **+2.22** | +0.33 | +0.91 | -0.64 | -0.39 |
+
+**bold** = confirmed · _italic_ = contradicted (significant, opposite sign)
 
 ## Column meanings
 
@@ -23,7 +65,7 @@ Every feature computed in this project is listed here, whether or not it worked.
 
 ## Results by category
 
-### Momentum  (12)
+### Momentum  (15)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -39,8 +81,11 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `prox_52w_high` | 52-Week High Proximity | George & Hwang (2004) | +1 | -0.0079 | -0.112 | -0.54 | -0.13 | -0.16 | ❌ | rejected |
 | `prox_52w_low` | 52-Week Low Proximity | George & Hwang (2004); Bhootra & Hur (2013) | +1 | 0.0025 | 0.049 | 0.24 | 0.17 | 0.14 | ✅ | rejected |
 | `rel_to_industry_mom` | Momentum Relative to Industry | Moskowitz & Grinblatt (1999); Asness, Porter & Stevens (2000) | +1 | -0.0032 | -0.061 | -0.29 | 0.01 | -0.01 | ❌ | rejected |
+| `tsmom_12m` | Time-Series Momentum (12m) | Moskowitz, Ooi & Pedersen (2012, JFE), 'Time series momentum' | +1 | — | — | — | — | — | — | — |
+| `tsmom_3m` | Time-Series Momentum (3m) | Moskowitz, Ooi & Pedersen (2012) | +1 | — | — | — | — | — | — | — |
+| `tsmom_vol_scaled` | Volatility-Scaled TSMOM | Moskowitz, Ooi & Pedersen (2012); Barroso & Santa-Clara (2015) | +1 | — | — | — | — | — | — | — |
 
-### Reversal  (5)
+### Reversal  (6)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -49,6 +94,7 @@ Every feature computed in this project is listed here, whether or not it worked.
 | `rev_1m` | Short-Term Reversal (1m) | Jegadeesh (1990); Lehmann (1990) | -1 | -0.0023 | -0.045 | -0.23 | 0.13 | 0.06 | ✅ | rejected |
 | `rev_1w` | Short-Term Reversal (1w) | Da, Liu & Schaumburg (2014) | -1 | -0.0109 | -0.249 | -1.13 | 0.17 | 0.10 | ✅ | rejected |
 | `rev_lt` | Long-Term Reversal (36-13) | De Bondt & Thaler (1985) | -1 | 0.0135 | 0.260 | 0.96 | -0.08 | -0.10 | ❌ | rejected |
+| `tsmom_1m` | Time-Series Reversal (1m) | Moskowitz, Ooi & Pedersen (2012); Baltas & Kosowski (2013) | -1 | — | — | — | — | — | — | — |
 
 ### Value  (10)
 
@@ -105,12 +151,17 @@ Every feature computed in this project is listed here, whether or not it worked.
 |---|---|---|---|---|---|---|---|---|---|---|
 | `size_log_mcap` | Size (log market cap) | Banz (1981); Fama & French (1992) | -1 | -0.0046 | -0.123 | -0.52 | 0.02 | 0.01 | ✅ | rejected |
 
-### Volatility  (17)
+### Volatility  (22)
 
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `beta_252` | CAPM Beta (12m) | Frazzini & Pedersen (2014), 'Betting Against Beta' | -1 | 0.0083 | 0.093 | 0.42 | -0.22 | -0.22 | ❌ | rejected |
 | `beta_downside` | Downside Beta | Ang, Chen & Xing (2006) | +1 | 0.0121 | 0.149 | 0.66 | 0.27 | 0.26 | ✅ | rejected |
+| `ca_drawdown` | Drawdown from 12m High | George & Hwang (2004) 52-week high; Daniel & Moskowitz (2016) momentum crashes | +1 | — | — | — | — | — | — | — |
+| `ca_equity_beta` | Beta to Equity Market | Frazzini & Pedersen (2014), 'Betting Against Beta' -- tested across equities, bonds, credit and futures | -1 | — | — | — | — | — | — | — |
+| `ca_realized_vol` | Realized Volatility (60d) | Ang, Hodrick, Xing & Zhang (2006); Barroso & Santa-Clara (2015) | -1 | — | — | — | — | — | — | — |
+| `ca_skew_252` | Realized Skewness (12m) | Fernandez-Perez, Frijns, Fuertes & Miffre (2018, JBF), 'The skewness of commodity futures returns' | -1 | — | — | — | — | — | — | — |
+| `ca_vol_trend` | Volatility Trend (1m vs 12m) | Moreira & Muir (2017), 'Volatility-managed portfolios' | -1 | — | — | — | — | — | — | — |
 | `coskewness` | Coskewness | Harvey & Siddique (2000) | -1 | 0.0054 | 0.120 | 0.53 | 0.09 | 0.06 | ❌ | rejected |
 | `downside_vol_252` | Downside Semi-Deviation (12m) | Ang, Chen & Xing (2006), 'Downside Risk' | +1 | 0.0054 | 0.073 | 0.31 | 0.23 | 0.22 | ✅ | rejected |
 | `ind_adj_ivol` | Industry-Adjusted Idiosyncratic Vol | Ang et al. (2006), industry-adjusted | -1 | -0.0038 | -0.081 | -0.34 | -0.09 | -0.10 | ✅ | rejected |
@@ -203,6 +254,20 @@ Every feature computed in this project is listed here, whether or not it worked.
 | ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `seasonality_same_month` | Same-Calendar-Month Seasonality | Heston & Sadka (2008) | +1 | -0.0122 | -0.334 | -1.39 | -0.00 | -0.11 | ❌ | rejected |
+
+### Term Structure  (3)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `ca_curve_slope` | Yield Curve Slope | Fama & Bliss (1987); Campbell & Shiller (1991); Koijen, Moskowitz, Pedersen & Vrugt (2018) 'Carry' | +1 | — | — | — | — | — | — | — |
+| `ca_roll_drag` | ETF vs Futures Roll Drag ⭐ | Gorton & Rouwenhorst (2006); Erb & Harvey (2006), 'The strategic and tactical value of commodity futures' | -1 | — | — | — | — | — | — | — |
+| `ca_vix_term_structure` | VIX Term Structure (roll yield) | Johnson (2017, JFE), 'Risk premia and the VIX term structure'; Eraker & Wu (2017) on the negative VIX-futures risk premium | +1 | — | — | — | — | — | — | — |
+
+### Macro  (1)
+
+| ID | Feature | Source | Exp. | IC | IC-IR | t-NW | LS Sharpe | Net | Sign? | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `ca_dollar_beta` | Beta to the US Dollar | Lustig, Roussanov & Verdelhan (2011), 'Common risk factors in currency markets'; Bakshi & Panayotov (2013) on commodities | -1 | — | — | — | — | — | — | — |
 
 ### Technical  (4)
 
@@ -372,6 +437,33 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
 
+#### `tsmom_12m` — Time-Series Momentum (12m)
+
+- **Source:** Moskowitz, Ooi & Pedersen (2012, JFE), 'Time series momentum'
+- **Hypothesis:** An instrument's own past 12-month excess return predicts its next-month return. Documented across 58 futures contracts spanning equities, bonds, currencies and commodities -- a genuinely different effect from the CROSS-sectional momentum that failed in this project's equity universe.
+- **Formula:** `trailing 252-day return`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `tsmom_3m` — Time-Series Momentum (3m)
+
+- **Source:** Moskowitz, Ooi & Pedersen (2012)
+- **Hypothesis:** Shorter-horizon version of the same effect; MOP find the signal is strongest between 1 and 12 months.
+- **Formula:** `trailing 63-day return`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `tsmom_vol_scaled` — Volatility-Scaled TSMOM
+
+- **Source:** Moskowitz, Ooi & Pedersen (2012); Barroso & Santa-Clara (2015)
+- **Hypothesis:** Scaling the trend signal by the instrument's own realized volatility equalises risk across a universe spanning 8%-vol bond ETFs and 84%-vol crypto, and removes the crash exposure that makes raw trend fragile.
+- **Formula:** `(252-day return) / (60-day annualised volatility)`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
 ### Reversal
 
 #### `industry_mom_1m` — Industry Reversal (1m)
@@ -415,6 +507,15 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Source:** De Bondt & Thaler (1985)
 - **Hypothesis:** Multi-year losers outperform multi-year winners as overreaction unwinds.
 - **Formula:** `P[t-252] / P[t-756] - 1`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `tsmom_1m` — Time-Series Reversal (1m)
+
+- **Source:** Moskowitz, Ooi & Pedersen (2012); Baltas & Kosowski (2013)
+- **Hypothesis:** At the one-month horizon the effect REVERSES in most asset classes, which is why its sign is registered negative. It also serves as the control that distinguishes genuine trend from generic return persistence.
+- **Formula:** `trailing 21-day return`
 - **Inputs:** adj_close
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** -1
@@ -721,6 +822,51 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Inputs:** adj_close, mkt_rf
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
+
+#### `ca_drawdown` — Drawdown from 12m High
+
+- **Source:** George & Hwang (2004) 52-week high; Daniel & Moskowitz (2016) momentum crashes
+- **Hypothesis:** Distance below the trailing high is a trend-state measure: instruments near their highs continue, and deep drawdowns mark the regimes where trend strategies crash.
+- **Formula:** `price / 252-day maximum price - 1`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `ca_equity_beta` — Beta to Equity Market
+
+- **Source:** Frazzini & Pedersen (2014), 'Betting Against Beta' -- tested across equities, bonds, credit and futures
+- **Hypothesis:** Betting-against-beta extends beyond equities: within each asset class, high-beta instruments earn lower risk-adjusted returns because leverage-constrained investors bid them up.
+- **Formula:** `252-day covariance with SPY / variance of SPY`
+- **Inputs:** adj_close, spy
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `ca_realized_vol` — Realized Volatility (60d)
+
+- **Source:** Ang, Hodrick, Xing & Zhang (2006); Barroso & Santa-Clara (2015)
+- **Hypothesis:** High own-volatility predicts lower risk-adjusted returns. The low-volatility effect is documented in equities, bonds and currencies (Frazzini & Pedersen 2014 extend betting-against-beta across asset classes).
+- **Formula:** `60-day annualised standard deviation of daily returns`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `ca_skew_252` — Realized Skewness (12m)
+
+- **Source:** Fernandez-Perez, Frijns, Fuertes & Miffre (2018, JBF), 'The skewness of commodity futures returns'
+- **Hypothesis:** Negatively skewed instruments earn higher returns as compensation for crash risk; documented specifically in commodity futures and extended to currencies.
+- **Formula:** `skewness of daily returns over 252 days`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+
+#### `ca_vol_trend` — Volatility Trend (1m vs 12m)
+
+- **Source:** Moreira & Muir (2017), 'Volatility-managed portfolios'
+- **Hypothesis:** Volatility rising against its own long-run level marks deteriorating conditions; Moreira & Muir show scaling exposure down when volatility rises improves Sharpe across asset classes.
+- **Formula:** `21-day volatility / 252-day volatility`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
 
 #### `coskewness` — Coskewness
 
@@ -1167,6 +1313,47 @@ Full specification of each feature: what it measures, why it should work, and ho
 - **Availability lag:** 0 trading day(s)
 - **Expected sign:** +1
 - **Notes:** Computed on the monthly rebalance grid, excluding the current month.
+
+### Term Structure
+
+#### `ca_curve_slope` — Yield Curve Slope
+
+- **Source:** Fama & Bliss (1987); Campbell & Shiller (1991); Koijen, Moskowitz, Pedersen & Vrugt (2018) 'Carry'
+- **Hypothesis:** A steep curve is the bond market's carry: it predicts positive excess returns to duration. Applied at the asset class level, so every bond instrument shares the signal and it acts as a timing rather than a selection feature.
+- **Formula:** `10-year yield minus 3-month yield`
+- **Inputs:** ust_10y, ust_13w
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+#### `ca_roll_drag` — ETF vs Futures Roll Drag ⭐ *novel*
+
+- **Source:** Gorton & Rouwenhorst (2006); Erb & Harvey (2006), 'The strategic and tactical value of commodity futures'
+- **Hypothesis:** A commodity ETF that tracks front-month futures diverges from spot by exactly the accumulated roll yield, so the ETF-versus-futures gap MEASURES contango. Persistent contango predicts poor long returns. This recovers curve information from front-month continuous data, which on its own has no curve.
+- **Formula:** `252-day return of the commodity ETF minus that of the matched futures contract`
+- **Inputs:** adj_close
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
+- **Notes:** Pairs are GLD/GC=F, SLV/SI=F, USO/CL=F. Instruments without a pair receive NaN rather than a fabricated value.
+
+#### `ca_vix_term_structure` — VIX Term Structure (roll yield)
+
+- **Source:** Johnson (2017, JFE), 'Risk premia and the VIX term structure'; Eraker & Wu (2017) on the negative VIX-futures risk premium
+- **Hypothesis:** When the VIX curve is in contango, long-volatility products bleed through roll yield; in backwardation they gain. This is THE documented driver of VXX's structural decay and the single most informative state variable for volatility products.
+- **Formula:** `VIX9D / VIX3M - 1`
+- **Inputs:** vix9d, vix3m
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** +1
+
+### Macro
+
+#### `ca_dollar_beta` — Beta to the US Dollar
+
+- **Source:** Lustig, Roussanov & Verdelhan (2011), 'Common risk factors in currency markets'; Bakshi & Panayotov (2013) on commodities
+- **Hypothesis:** Dollar exposure is a priced common factor across commodities, currencies and emerging-market assets. Instruments that fall when the dollar rises bear that risk and should be compensated.
+- **Formula:** `252-day beta to the dollar index return`
+- **Inputs:** adj_close, uup
+- **Availability lag:** 0 trading day(s)
+- **Expected sign:** -1
 
 ### Technical
 

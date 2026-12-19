@@ -32,7 +32,13 @@ def _fmt(v, nd=3):
 def build(horizon: int = LABEL_PRIMARY) -> str:
     registry.load_all()
     meta = registry.registry_frame()
-    res = results_store.latest(horizon=horizon).set_index("feature_id") if not results_store.load().empty else pd.DataFrame()
+    # The main table is the US-equity cross-sectional view. Other asset classes
+    # get their own section below; without this filter `latest()` returns one
+    # row per (feature, asset class) and the index is no longer unique.
+    _lat = results_store.latest(horizon=horizon)
+    if not _lat.empty and "asset_class" in _lat.columns:
+        _lat = _lat[_lat["asset_class"] == "us_equity_large"]
+    res = _lat.drop_duplicates("feature_id").set_index("feature_id") if not _lat.empty else pd.DataFrame()
 
     n_reg, n_tested = len(meta), len(res)
     lines: list[str] = []
@@ -47,7 +53,60 @@ def build(horizon: int = LABEL_PRIMARY) -> str:
       "deleting the failures would inflate every headline number downstream.\n")
     A(f"- **Registered features:** {n_reg}")
     A(f"- **Evaluated at horizon {horizon}d:** {n_tested}")
-    A(f"- **Total feature × horizon tests run:** {results_store.n_tests()}\n")
+    A(f"- **Total feature × horizon × asset-class tests:** {results_store.n_tests()}")
+    A(f"- **Total trials (incl. model variants):** {results_store.total_trials()}\n")
+
+    # ── asset-class coverage ───────────────────────────────────────────────
+    A("## Coverage by asset class\n")
+    A("A feature store is only useful if it records WHERE each feature applies. "
+      "Book-to-market is meaningless for gold futures; futures carry is "
+      "meaningless for a single stock. Every feature declares its valid asset "
+      "classes and how it is scored.\n")
+    try:
+        cm = registry.coverage_matrix()
+        A("| Asset class | Features | Evaluation |")
+        A("|---|---|---|")
+        ts = {"commodity", "fx", "crypto", "fixed_income", "intl_equity_etf",
+              "reit", "volatility"}
+        for ac, row in cm.iterrows():
+            mode = "time series" if ac in ts else ("cross-sectional" if row["n_features"] else "—")
+            A(f"| `{ac}` | {int(row['n_features'])} | {mode} |")
+        A("")
+    except Exception:
+        pass
+
+    # ── per-asset-class results ────────────────────────────────────────────
+    full = results_store.load()
+    if "asset_class" in full.columns and full["asset_class"].nunique() > 1:
+        A("## Results outside US equities\n")
+        A("Scored as vol-scaled signal portfolios with Newey–West t-statistics on "
+          "non-overlapping periods. Features are oriented by their pre-registered "
+          "sign first, so **t ≥ +2 confirms** the hypothesis and **t ≤ −2 "
+          "contradicts** it — a significant negative result is a refutation, not "
+          "a discovery, and is labelled as such.\n")
+        ts_rows = full[full["eval_mode"] == "time_series"]
+        if not ts_rows.empty:
+            lat = (ts_rows.sort_values("evaluated_at")
+                          .groupby(["feature_id", "asset_class"], as_index=False).last())
+            piv = lat.pivot_table(index="feature_id", columns="asset_class",
+                                  values="ic_tstat_nw")
+            A("Newey–West t by asset class:\n")
+            A("| Feature | " + " | ".join(piv.columns) + " |")
+            A("|---" * (len(piv.columns) + 1) + "|")
+            for fid, r in piv.iterrows():
+                cells = []
+                for v in r:
+                    if pd.isna(v) or v == 0:
+                        cells.append("—")
+                    elif v >= 2:
+                        cells.append(f"**+{v:.2f}**")
+                    elif v <= -2:
+                        cells.append(f"_{v:.2f}_")
+                    else:
+                        cells.append(f"{v:+.2f}")
+                A(f"| `{fid}` | " + " | ".join(cells) + " |")
+            A("")
+            A("**bold** = confirmed · _italic_ = contradicted (significant, opposite sign)\n")
 
     A("## Column meanings\n")
     A("| Column | Meaning |")

@@ -15,6 +15,7 @@ STORE = TABLES / "feature_results.parquet"
 
 SCHEMA = [
     "feature_id", "run_id", "evaluated_at", "horizon", "universe",
+    "asset_class", "eval_mode",
     "sample_start", "sample_end", "n_obs", "coverage",
     "ic_mean", "ic_std", "ic_ir", "ic_tstat_nw", "ic_pvalue", "ic_hit_rate",
     "ls_return_ann", "ls_sharpe", "ls_sharpe_net", "ls_maxdd", "turnover",
@@ -41,17 +42,40 @@ def append(rows: list[dict]) -> pd.DataFrame:
 
 
 def load() -> pd.DataFrame:
-    return pd.read_parquet(STORE) if STORE.exists() else pd.DataFrame(columns=SCHEMA)
+    """Full store, reindexed to SCHEMA so older files missing newer columns load."""
+    if not STORE.exists():
+        return pd.DataFrame(columns=SCHEMA)
+    df = pd.read_parquet(STORE)
+    for c in SCHEMA:
+        if c not in df.columns:
+            df[c] = pd.NA
+    # Rows written before the store became asset-aware are all US equity.
+    if "asset_class" in df.columns:
+        df["asset_class"] = df["asset_class"].fillna("us_equity_large")
+        df["eval_mode"] = df["eval_mode"].fillna("cross_sectional")
+    return df[[c for c in SCHEMA if c in df.columns] +
+              [c for c in df.columns if c not in SCHEMA]]
 
 
-def latest(horizon: int | None = None) -> pd.DataFrame:
-    """Most recent result per feature (optionally filtered to one horizon)."""
+def latest(horizon: int | None = None, asset_class: str | None = None) -> pd.DataFrame:
+    """Most recent result per (feature, asset class).
+
+    Grouping includes asset_class so a feature evaluated on both equities and
+    commodities keeps BOTH results instead of one silently overwriting the
+    other -- which would make the store report commodity numbers under an
+    equity feature's name.
+    """
     df = load()
     if df.empty:
         return df
     if horizon is not None:
         df = df[df["horizon"] == horizon]
-    return df.sort_values("evaluated_at").groupby("feature_id", as_index=False).last()
+    if asset_class is not None:
+        df = df[df["asset_class"] == asset_class]
+    keys = ["feature_id", "asset_class"] if "asset_class" in df.columns else ["feature_id"]
+    out = df.sort_values("evaluated_at").groupby(keys, as_index=False).last()
+    return out.drop(columns=["asset_class"]) if (asset_class is not None and
+                                                 "asset_class" in out.columns) else out
 
 
 # Every parquet in results/tables that records a counted trial. Kept in ONE
@@ -91,4 +115,9 @@ def total_trials() -> int:
 def n_tests() -> int:
     """Total distinct feature x horizon tests run -- the multiple-testing denominator."""
     df = load()
-    return 0 if df.empty else len(df.drop_duplicates(["feature_id", "horizon"]))
+    if df.empty:
+        return 0
+    keys = ["feature_id", "horizon"]
+    if "asset_class" in df.columns:
+        keys.append("asset_class")
+    return len(df.drop_duplicates(keys))

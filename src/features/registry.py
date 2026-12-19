@@ -17,6 +17,37 @@ from dataclasses import dataclass, field, asdict
 from typing import Callable, Literal, Any
 import pandas as pd
 
+# ── asset-class taxonomy ────────────────────────────────────────────────────
+# A feature store for finance is only useful if it knows WHERE each feature
+# applies. Book-to-market is meaningless for gold futures; futures
+# term-structure carry is meaningless for a single stock. Every feature
+# declares the asset classes it is valid for, and the evaluation harness
+# refuses to score it outside them.
+AssetClass = Literal[
+    "us_equity_large",      # S&P 500
+    "us_equity_midsmall",   # S&P 400 / 600
+    "intl_equity_etf",      # EFA, EEM, EWJ, FXI, VGK
+    "fixed_income",         # TLT, IEF, SHY, TIP, LQD, HYG
+    "commodity",            # GC=F, CL=F, NG=F, HG=F, ZC=F, GLD, USO
+    "fx",                   # EURUSD=X, JPY=X, GBPUSD=X, DX-Y.NYB
+    "crypto",               # BTC-USD, ETH-USD, SOL-USD
+    "volatility",           # VXX, UVXY, SVXY and the VIX complex
+    "reit",                 # VNQ, IYR
+    "equity_option",        # per-name options (chain snapshots)
+]
+
+ASSET_CLASSES = ("us_equity_large", "us_equity_midsmall", "intl_equity_etf",
+                 "fixed_income", "commodity", "fx", "crypto", "volatility",
+                 "reit", "equity_option")
+
+# How a feature is scored. Cross-sectional ranking needs a wide cross-section;
+# with 3 crypto assets or 4 FX pairs a rank IC is noise, so those classes are
+# scored as time series against each asset's own forward return.
+EvalMode = Literal["cross_sectional", "time_series", "both"]
+
+# Minimum names before a cross-sectional rank IC means anything.
+MIN_CROSS_SECTION = 30
+
 Category = Literal[
     "momentum", "reversal", "value", "quality", "profitability", "investment",
     "size", "volatility", "liquidity", "volume", "sentiment", "accruals",
@@ -40,11 +71,20 @@ class FeatureSpec:
     fn: Callable | None = field(default=None, repr=False)
     novel: bool = False
     notes: str = ""
+    # Asset classes this feature is valid for. The default is US equities,
+    # which is what every feature registered before the store became
+    # asset-aware was implicitly written for.
+    asset_classes: tuple = ("us_equity_large", "us_equity_midsmall")
+    eval_mode: str = "cross_sectional"
 
     def to_row(self) -> dict[str, Any]:
         d = asdict(self); d.pop("fn", None)
         d["inputs"] = ", ".join(self.inputs)
+        d["asset_classes"] = ", ".join(self.asset_classes)
         return d
+
+    def applies_to(self, asset_class: str) -> bool:
+        return asset_class in self.asset_classes
 
 
 _REGISTRY: dict[str, FeatureSpec] = {}
@@ -58,6 +98,14 @@ def feature(**kwargs):
             raise ValueError(f"duplicate feature id: {spec.id}")
         if spec.expected_sign not in (-1, 0, 1):
             raise ValueError(f"{spec.id}: expected_sign must be -1, 0 or 1")
+        if isinstance(spec.asset_classes, str):
+            spec.asset_classes = (spec.asset_classes,)
+        spec.asset_classes = tuple(spec.asset_classes)
+        bad = [a for a in spec.asset_classes if a not in ASSET_CLASSES]
+        if bad:
+            raise ValueError(f"{spec.id}: unknown asset class(es) {bad}")
+        if spec.eval_mode not in ("cross_sectional", "time_series", "both"):
+            raise ValueError(f"{spec.id}: bad eval_mode {spec.eval_mode!r}")
         _REGISTRY[spec.id] = spec
         fn._spec = spec  # type: ignore[attr-defined]
         return fn
@@ -66,6 +114,33 @@ def feature(**kwargs):
 
 def get(fid: str) -> FeatureSpec:
     return _REGISTRY[fid]
+
+
+def for_asset_class(asset_class: str, eval_mode: str | None = None) -> dict[str, FeatureSpec]:
+    """Every registered feature valid for one asset class.
+
+    This is the store's primary query -- "what can I use to model crude oil?"
+    rather than "what features exist?".
+    """
+    if asset_class not in ASSET_CLASSES:
+        raise ValueError(f"unknown asset class {asset_class!r}")
+    out = {k: v for k, v in _REGISTRY.items() if v.applies_to(asset_class)}
+    if eval_mode:
+        out = {k: v for k, v in out.items()
+               if v.eval_mode in (eval_mode, "both")}
+    return out
+
+
+def coverage_matrix() -> pd.DataFrame:
+    """Feature count per asset class and category -- the store's coverage map."""
+    rows = []
+    for ac in ASSET_CLASSES:
+        specs = for_asset_class(ac)
+        by_cat: dict[str, int] = {}
+        for sp in specs.values():
+            by_cat[sp.category] = by_cat.get(sp.category, 0) + 1
+        rows.append({"asset_class": ac, "n_features": len(specs), **by_cat})
+    return pd.DataFrame(rows).set_index("asset_class").fillna(0).astype(int)
 
 
 def all_specs() -> dict[str, FeatureSpec]:
