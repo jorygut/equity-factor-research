@@ -21,6 +21,7 @@ futures, and silently returning it would be worse than an error.
     X, y, meta = store.load("us_equity_large") # ready-to-fit matrices
 """
 from __future__ import annotations
+import pathlib
 import numpy as np
 import pandas as pd
 from src.features import registry
@@ -170,6 +171,34 @@ def summary() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+# Columns worth carrying into the committed CSV mirror. The parquet store is
+# gitignored (binary, rewritten every run), so anything not exported here is
+# absent from the published repo -- which is how 97 time-series tests came to
+# have no record in it at all.
+_EXPORT_COLS = ["asset_class", "feature_id", "horizon", "eval_mode", "status",
+                "ic_mean", "ic_ir", "ic_tstat_nw", "ls_sharpe", "ls_sharpe_net",
+                "ls_tstat_demeaned", "turnover", "sign_matches_prior", "n_obs"]
+
+
+def export_csv(path: str | None = None) -> pd.DataFrame:
+    """Write the committed CSV mirror of per-asset-class feature results.
+
+    Mirrors `latest()` for every asset class and horizon so the repo carries a
+    plain-text record of every feature x asset-class test, including the
+    time-series classes whose results previously lived only in gitignored
+    parquet.
+    """
+    from src.config import TABLES
+    df = _rs.latest()
+    cols = [c for c in _EXPORT_COLS if c in df.columns]
+    df = df[cols].sort_values(["asset_class", "feature_id", "horizon"])
+    out = pathlib.Path(path) if path else TABLES.parent / "tables_csv" / "asset_class_feature_results.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out, index=False)
+    log.info("wrote %d rows -> %s", len(df), out)
+    return df
+
+
 if __name__ == "__main__":
     print("=" * 92)
     print("FEATURE STORE SUMMARY")
@@ -178,3 +207,5 @@ if __name__ == "__main__":
     print("\nsurvivors across all asset classes (21d):")
     s = survivors()
     print(s.to_string(index=False, float_format=lambda v: f"{v:7.3f}") if not s.empty else "  none")
+    d = export_csv()
+    print(f"\nexported {len(d)} feature x asset-class results to results/tables_csv/")
