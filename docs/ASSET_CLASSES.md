@@ -167,3 +167,50 @@ Every other class here is effectively one to four independent bets, so the only
 model available is timing a single exposure — and a single series with ~160
 non-overlapping monthly observations cannot resolve an effect of the size these
 anomalies have.
+
+---
+
+## Does tailoring to asset type actually help? (equity sectors)
+
+The premise behind an asset-aware store is that a model tailored to a specific
+asset type should beat one general model. Equities are the only universe here
+with the breadth to test that properly — every GICS sector retains
+idiosyncratic effective N between 4.5 and 9.5, enough to rank within.
+
+Five variants, identical walk-forward folds, in-window feature selection:
+
+| Model | IC | IC-IR | t | Net Sharpe | Max DD |
+|---|---|---|---|---|---|
+| **POOLED+SECTOR, within-sector rank** | 0.014 | **0.425** | 1.55 | **0.320** | **−17.3%** |
+| HYBRID (general model, within-sector rank) | 0.013 | 0.380 | 1.41 | 0.320 | −19.1% |
+| POOLED+SECTOR (sector as a feature) | 0.015 | 0.347 | 1.25 | 0.185 | −32.0% |
+| GENERAL (one model, global rank) | 0.012 | 0.269 | 1.04 | 0.149 | −25.9% |
+| **SECTOR (one model per sector)** | 0.009 | 0.229 | 0.76 | **0.084** | −33.3% |
+
+**Training a separate model per sector is the worst of the five.** The
+mechanism is data fragmentation: each sector model sees a median of **7.9%** of
+the observations, and the binding constraint on fitting is the **190 monthly
+cross-sections**, not the row count. Splitting eleven ways buys no additional
+time span — it only reduces names per month, raising estimation noise with
+nothing to pay for it. A per-sector model can only win if sector relationships
+differ enough to repay that variance cost. Measured here, they do not.
+
+What *does* help, directionally, is **pooling for estimation and specialising
+only at application**: give one model sector identity as a feature, then rank
+its predictions within sector. That ordering is consistent across IC-IR, Sharpe
+and drawdown.
+
+**None of these differences is statistically established.** Paired Newey–West
+tests on monthly long–short returns put every variant within noise of the
+general model (p = 0.57–0.72). With 129 out-of-sample months, a Sharpe gap of
+0.24 is not resolvable.
+
+### The design principle this supports
+
+Tailor the *application* (ranking, neutralisation, risk model) to the asset
+type. Do **not** fragment the *training data* unless the class has enough
+independent breadth to pay for it — which, in this store, only US equities do.
+
+Note also that modelling a sector through its **constituents** rather than its
+ETFs is a 2.5× gain in usable breadth: Real Estate stocks give idiosyncratic
+effN 4.6 against 1.8 for the 13 REIT ETFs.
