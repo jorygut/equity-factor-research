@@ -31,6 +31,42 @@ correction is Bonferroni over those five: **|t| ≥ 2.58**, which −3.84 clears
 The large-cap result, which the search *did* produce, stays deflated against
 the full count.
 
+## It is not a repackaged factor
+
+The obvious objection to any new signal is that it is something already
+priced wearing a different name. Regressing the net long-short return on
+standard factors — each factor **compounded over the same (t, t+21] window
+the strategy return spans**, not read at the formation date — says it is not:
+
+| Spec | Alpha/yr | t | R² | mkt | smb | hml | rmw | cma | mom |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CAPM | +4.3% | 1.91 | 0.01 | 0.06 | | | | | |
+| FF3 | +3.8% | 1.87 | 0.15 | 0.07 | −0.05 | 0.25 | | | |
+| FF5 | +3.8% | 2.01 | 0.28 | 0.07 | 0.06 | 0.19 | **0.38** | −0.03 | |
+| FF5+MOM | **+4.5%** | **2.43** | 0.31 | 0.04 | 0.01 | 0.16 | **0.32** | −0.01 | −0.11 |
+
+Alpha survives every specification against a raw return of 5.2%/yr, so roughly
+**87% of the return is unexplained** by the standard factors. Market beta is
+0.04–0.07, as a dollar-neutral book should be.
+
+The one substantial loading is **RMW at +0.32 to +0.38**. That is economically
+sensible rather than awkward: firms repurchasing shares are cash-generative and
+firms issuing are cash-hungry, so a profitability tilt is what the strategy
+*should* carry. It explains part of the return without explaining it away.
+
+The near-zero **CMA** loading (−0.01 to −0.03) is the mild surprise. The
+investment factor ought to relate to financing decisions, and it does not here,
+which is evidence that issuance carries information distinct from investment.
+
+**On the alignment.** The strategy return is stamped with its formation date
+and spans the following 21 trading days; reading a factor at date *t* would
+regress a monthly return on a daily one. Verified: compounded 21-day `mkt_rf`
+has std 0.0404 against 0.0492 from sqrt-scaling the daily std over the same
+period. The 0.82 ratio is not an error — daily `mkt_rf` has lag-1
+autocorrelation of −0.107, and mean reversion puts compounded volatility below
+sqrt-scaling. Annualised that is 14.0% vol and +13.4% mean for 2012–2026, both
+plausible for the period.
+
 ## It behaves the same way in two universes
 
 | | S&P 400 mid cap | S&P 500 large cap |

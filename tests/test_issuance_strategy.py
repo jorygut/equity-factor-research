@@ -62,3 +62,42 @@ def test_current_book_is_dollar_neutral_and_labelled():
     assert "SUPPORTED_WITH_CAVEATS" in sheet
     assert "sector-neutralising halves" in sheet
     assert "2016-2020 was weak" in sheet
+
+
+def test_factor_window_is_compounded_not_read_at_formation():
+    """Regress a 21-day return on a 21-day factor, never a one-day one.
+
+    Reading the factor AT the formation date regresses a monthly return on a
+    daily factor: the loadings are meaningless and alpha absorbs whatever the
+    factors should have explained. This project has already paid for that bug
+    once. The check is that the compounded factor has monthly-scale
+    volatility, not daily-scale.
+    """
+    import numpy as np
+    import pandas as pd
+    dates = pd.date_range("2013-01-31", "2025-12-31", freq="ME")
+    X = S._compounded_factors(dates)
+    assert len(X) > 100
+    sd = X["mkt_rf"].std()
+    # Monthly equity vol sits around 3-5%; a daily factor would be ~1%.
+    assert 0.02 < sd < 0.07, f"compounded mkt_rf std {sd:.4f} is not monthly-scale"
+
+
+def test_alpha_survives_standard_factor_controls():
+    """If the signal is a repackaged known factor, alpha should vanish."""
+    fa = S.factor_alpha().set_index("spec")
+    assert (fa["alpha_ann"] > 0.02).all(), "alpha collapses under factor controls"
+    assert fa.loc["FF5+MOM", "alpha_t"] > 1.8
+    # The book is built dollar-neutral, so market beta should be small.
+    assert abs(fa.loc["FF5+MOM", "mkt_rf"]) < 0.25
+
+
+def test_profitability_loading_is_positive_and_partial():
+    """Buyback firms are cash-generative, so an RMW tilt is expected.
+
+    It must be a tilt, not the whole story -- if RMW explained the return,
+    alpha would not survive the test above.
+    """
+    fa = S.factor_alpha().set_index("spec")
+    assert fa.loc["FF5", "rmw"] > 0.1
+    assert fa.loc["FF5", "r2"] < 0.6, "factors explain too much to call this distinct"
