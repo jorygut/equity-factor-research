@@ -38,20 +38,20 @@ def _guard(den: pd.Series) -> pd.Series:
     return den.where(den.abs() >= MIN_DENOM)
 
 
-def _winsor(s: pd.Series, p: float = 0.01) -> pd.Series:
-    """Clip to the within-date [p, 1-p] range.
-
-    Accounting ratios have genuinely unbounded tails -- a merger can produce
-    equity issuance several times market cap, giving a payout yield of -22.
-    Rank IC and quintile breakpoints are unaffected by that, so this changes
-    no result in this repo. It is here so the feature's scale is readable and
-    so anything downstream that is NOT rank-based (z-scoring, a linear model
-    on raw values) is not silently dominated by a handful of rows.
-    """
-    g = s.groupby(level="date")
-    return s.clip(g.transform(lambda x: x.quantile(p)),
-                  g.transform(lambda x: x.quantile(1 - p)))
-
+# NO WINSORISATION HERE, deliberately.
+#
+# These two ratios have genuinely unbounded tails -- a merger can produce
+# equity issuance several times market cap, giving a payout yield of -22 --
+# and clipping to within-date quantiles made the printed scale much nicer.
+# It also made the automated look-ahead detector fail: 1,742 of 77,561 values
+# changed when history was truncated, against 0 without it.
+#
+# A within-date quantile depends on WHICH TICKERS ARE PRESENT in that
+# cross-section, so it is not a function of past data alone; change the
+# universe and past feature values move. The repo's convention is that
+# features stay raw and rank-normalisation happens downstream in
+# dataset.rank_normalize, where it cannot leak. The scale of these two is
+# therefore ugly in the tails and correct, which is the right way round.
 
 def _lag4(ctx: FeatureContext, concept: str) -> pd.Series:
     """The value four quarters back.
@@ -135,7 +135,7 @@ def net_external_financing(ctx):
     # Retained earnings are not external financing; approximate the external
     # part of the equity change by removing net income.
     d_eq = d_eq - _s(ctx, "netinc").fillna(0)
-    return _winsor(_ratio(d_debt.fillna(0) + d_eq.fillna(0), _guard(prev_a)))
+    return _ratio(d_debt.fillna(0) + d_eq.fillna(0), _guard(prev_a))
 
 
 @feature(id="net_payout_yield", name="Net Payout Yield",
@@ -155,7 +155,7 @@ def net_payout_yield(ctx):
     bb = _s(ctx, "buyback").fillna(0)
     issued = (_s(ctx, "equity") - _lag4(ctx, "equity")
               - _s(ctx, "netinc").fillna(0)).clip(lower=0)
-    return _winsor(_ratio(div + bb - issued.fillna(0), _guard(ctx.market_cap)))
+    return _ratio(div + bb - issued.fillna(0), _guard(ctx.market_cap))
 
 
 @feature(id="net_share_issuance_3y", name="Net Share Issuance (3y)",
