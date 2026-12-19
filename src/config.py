@@ -30,6 +30,14 @@ UNIVERSE_SIZE      = 1000     # top-N by market cap, rebalanced monthly
 
 # ── Labels ───────────────────────────────────────────────────────────────────
 HORIZONS = (1, 5, 21)         # forward trading days
+
+# Longer horizons, built as labels but NOT swept across the whole registry.
+# The issuance literature works at annual-to-5-year horizons (Pontiff &
+# Woodgate 2008; Daniel & Titman 2006), so testing issuance only at 21 days
+# measures it at a twelfth of its documented horizon. Evaluating all 158
+# features here would buy 474 trials on a hunch; see
+# docs/PREREGISTRATION_issuance_horizon.md for the scoped test.
+LONG_HORIZONS = (63, 126, 252)
 LABEL_PRIMARY = 21            # the horizon headline results are reported on
 
 # ── Validation ───────────────────────────────────────────────────────────────

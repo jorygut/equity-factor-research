@@ -14,7 +14,7 @@ Run: python -m src.data.panel
 from __future__ import annotations
 import numpy as np
 import pandas as pd
-from src.config import (RAW, PROCESSED, REFERENCE, SAMPLE_START, SAMPLE_END, HORIZONS,
+from src.config import (RAW, PROCESSED, REFERENCE, SAMPLE_START, SAMPLE_END, HORIZONS, LONG_HORIZONS,
                         MIN_PRICE, MIN_DOLLAR_VOLUME, REBAL_FREQ,
                         WARMUP_DAYS, POST_MEMBERSHIP_DAYS, MAX_EXTREME_RETURNS)
 from src.data.prices import clean_panel
@@ -156,7 +156,7 @@ def build_labels(daily: pd.DataFrame, rebal: pd.DatetimeIndex) -> pd.DataFrame:
     cum_mkt = (1 + mkt).cumprod()
 
     out = []
-    for h in HORIZONS:
+    for h in tuple(HORIZONS) + tuple(LONG_HORIZONS):
         fwd = wide.shift(-h) / wide - 1.0
         fwd = fwd.reindex(rebal)
         idx = cal_pos.reindex(rebal).to_numpy()

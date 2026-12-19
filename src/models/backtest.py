@@ -47,19 +47,37 @@ from src.validation.metrics import COST_PER_SIDE_BPS
 
 
 def model_suite(ds: dict) -> dict:
-    """Seven models: two baselines, two linear, two tree, one neural."""
+    """Twelve models in four groups.
+
+    baselines        what everything else has to beat
+    unconstrained    free linear and tree fits
+    prior-constrained    cannot contradict a published sign
+    """
     registry.load_all()
     specs = registry.all_specs()
     cols = [c for c in ds["X"].columns if c in specs]
     signs = {c: (specs[c].expected_sign or 1) for c in cols}
+    # Monotone constraints also need an entry for every column the model sees;
+    # missingness flags are unconstrained because no literature says which way
+    # an absent COGS should push.
+    mono = {c: (specs[c].expected_sign if c in specs else 0) for c in ds["X"].columns}
     return {
+        # -- baselines
         "zero_signal":            lambda: zoo.ZeroSignal(),
         "equal_weight_composite": lambda: zoo.EqualWeightComposite(cols, signs),
+        # -- unconstrained
         "ridge":                  lambda: zoo.RidgeModel(alpha=100.0),
         "elastic_net":            lambda: zoo.ElasticNetModel(alpha=1e-4, l1_ratio=0.5),
+        "bayesian_ridge":         lambda: zoo.BayesianRidgeModel(),
+        "huber_rank":             lambda: zoo.HuberRank(),
         "random_forest":          lambda: zoo.RandomForestModel(),
         "lightgbm":               lambda: zoo.LightGBMModel(),
         "mlp":                    lambda: zoo.MLPModel(),
+        # -- prior-constrained
+        "sign_constrained_linear": lambda: zoo.SignConstrainedLinear(signs),
+        "monotonic_lightgbm":      lambda: zoo.MonotonicLightGBM(mono),
+        "shrunk_to_composite":     lambda: zoo.ShrunkToComposite(
+            zoo.LightGBMModel, cols, signs, lam=0.5),
     }
 
 
