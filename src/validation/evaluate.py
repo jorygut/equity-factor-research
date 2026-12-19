@@ -51,10 +51,13 @@ def load_eval_data() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def evaluate_feature(fid: str, feats: pd.DataFrame, labels: pd.DataFrame,
-                     horizon: int, run_id: str) -> tuple[dict, pd.Series]:
+                     horizon: int, run_id: str,
+                     universe: str = "sp500_investable",
+                     asset_class: str = "us_equity_large",
+                     label_kind: str | None = None) -> tuple[dict, pd.Series]:
     spec = registry.get(fid)
     f = feats[fid].dropna()
-    y = labels[f"{LABEL_KIND}_fwd_{horizon}"]
+    y = labels[f"{label_kind or LABEL_KIND}_fwd_{horizon}"]
 
     ic = M.rank_ic(f, y)
     summ = M.ic_summary(ic)
@@ -85,7 +88,8 @@ def evaluate_feature(fid: str, feats: pd.DataFrame, labels: pd.DataFrame,
 
     row = {
         "feature_id": fid, "run_id": run_id, "horizon": horizon,
-        "universe": "sp500_investable",
+        "universe": universe, "asset_class": asset_class,
+        "eval_mode": "cross_sectional",
         "sample_start": str(f.index.get_level_values("date").min().date()) if len(f) else None,
         "sample_end": str(f.index.get_level_values("date").max().date()) if len(f) else None,
         "n_obs": int(len(f)), "coverage": float(feats[fid].notna().mean()),
