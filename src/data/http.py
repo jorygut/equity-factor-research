@@ -36,7 +36,7 @@ class RateLimiter:
 
 # Per-source rate limits (requests/sec). Wikipedia throttles anonymous API
 # traffic aggressively, so it gets the slowest lane.
-RATE_LIMITS = {"sec": SEC_RATE_LIMIT, "wiki": 1.0, "pageviews": 1.0, "stooq": 2.0, "fred": 3.0, "generic": 5.0}
+RATE_LIMITS = {"sec": SEC_RATE_LIMIT, "wiki": 1.0, "pageviews": 1.0, "stooq": 2.0, "fred": 3.0, "cboe": 1.0, "generic": 5.0}
 
 # Wikipedia's API policy asks for a descriptive UA with contact details.
 WIKI_UA = f"quant-research/0.1 ({CONTACT_EMAIL}) python-requests"

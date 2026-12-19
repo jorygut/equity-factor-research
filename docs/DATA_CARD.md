@@ -92,6 +92,16 @@ The bias is **not symmetric in its effects**:
 Headline portfolio results are therefore reported on **2011+**, with 2007–2010
 treated as a secondary robustness window only.
 
+**1b. S&P 600 history stops at 2021, and cannot be extended from this source.**
+The S&P 600 Wikipedia page carries only 501 revisions, the oldest from
+2018-08-27, and revisions before 2021 fail the index-size guard because they
+contain the 1,003-row *S&P 1000* table rather than a 600-name list. That
+yields 69 usable monthly snapshots against the S&P 400's 189. Mid-cap work in
+this repo therefore uses the **S&P 400 alone**: splicing the 600 in from 2021
+would change the cross-section size by 2.4x midway through the sample, which
+no cross-sectional t-statistic survives cleanly. This is a property of the
+source, not a build that needs rerunning.
+
 **2. Fundamentals begin ~2011.** XBRL was phased in from June 2009; fewer than
 half the universe has any filed data before 2011.
 
