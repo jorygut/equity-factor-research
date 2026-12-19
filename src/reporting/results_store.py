@@ -58,7 +58,16 @@ def latest(horizon: int | None = None) -> pd.DataFrame:
 # place because two modules previously maintained divergent lists (374 vs 370),
 # so the deflated Sharpe reported depended on which module you happened to run.
 TRIAL_TABLES = ("model_results.parquet", "experiment_results.parquet",
-                "discovery_test.parquet", "robustness_horizons.parquet")
+                "discovery_test.parquet", "robustness_horizons.parquet",
+                "selection_results.parquet", "robustness_construction.parquet",
+                "final_selection.parquet")
+
+# Pre-registered confirmations are counted SEPARATELY and deliberately. A test
+# whose hypothesis, statistic and success criterion were all fixed and committed
+# before the data existed is one trial, not one more draw from a search. Lumping
+# it into the search denominator would understate it; omitting it entirely would
+# understate the total. It is therefore added as an explicit constant.
+PREREGISTERED_TESTS = 1   # docs/PREREGISTRATION_midsmall.md, 2026-12-17
 
 
 def total_trials() -> int:
@@ -68,7 +77,7 @@ def total_trials() -> int:
     single-sourced. Any new results table that represents a search decision
     must be added to TRIAL_TABLES at the time it is created, not afterwards.
     """
-    n = n_tests()
+    n = n_tests() + PREREGISTERED_TESTS
     for f in TRIAL_TABLES:
         p = TABLES / f
         if p.exists():
