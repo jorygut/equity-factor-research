@@ -17,8 +17,8 @@ suggestions.
 
 | Asset class | Features | Tested | Kept | Evaluation | Idio. effN |
 |---|---|---|---|---|---|
-| `us_equity_large` (S&P 500) | 124 | 124 | 5 | cross-sectional | 10.2 |
-| `us_equity_midsmall` (S&P 400) | 124 | 124 | 14 | cross-sectional | 14.2 |
+| `us_equity_large` (S&P 500) | 131 | 131 | 8 | cross-sectional | 10.2 |
+| `us_equity_midsmall` (S&P 400) | 131 | 131 | 18 | cross-sectional | 14.2 |
 | `intl_equity_etf` | 13 | 13 | 0 | weak cross-section | 4.7 |
 | `commodity` | 14 | 14 | 0 | time series | 3.5 |
 | `fx` | 14 | 14 | 0 | time series | 3.3 |
@@ -145,7 +145,8 @@ detail in `docs/MIDCAP_REPLICATION.md`.
 | `docs/FEATURE_REGISTRY.md` | All 151 features with citations, hypotheses and measured results (generated) |
 | `docs/ASSET_CLASSES.md` | Per-class breadth, drift-neutralisation, and why most classes support nothing |
 | `docs/MIDCAP_REPLICATION.md` | The S&P 400 out-of-sample test and what replicated |
-| `docs/BACKTEST.md` | Seven models x two universes, leak-free walk-forward, vs two baselines |
+| `docs/BACKTEST.md` | Twelve models x two universes, leak-free walk-forward, vs two baselines |
+| `docs/ISSUANCE_STRATEGY.md` | The one tradeable result: sizing, costs, capacity, caveats |
 
 ## Gaps
 
@@ -228,6 +229,9 @@ src/reporting/   append-only results store and doc generation
 # Backtest: 7 models, leak-free per-fold selection, vs zero-signal + zero-fit baselines
 .venv/bin/python -m src.models.backtest --asset-class us_equity_large
 .venv/bin/python -m src.models.backtest --asset-class us_equity_midsmall
+
+# The one strategy the evidence supports, plus a live position sheet
+.venv/bin/python -m src.models.issuance_strategy
 
 # Models
 .venv/bin/python -m src.models.experiments
