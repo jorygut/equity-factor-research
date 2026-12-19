@@ -71,12 +71,21 @@ def rank_ic(feat: pd.Series, label: pd.Series, min_names: int = 30) -> pd.Series
     return df.groupby(level="date").apply(_ic).dropna()
 
 
-def ic_summary(ic: pd.Series) -> dict:
+def ic_summary(ic: pd.Series, nw_lags: int | None = None) -> dict:
+    """IC moments plus a Newey-West t.
+
+    `nw_lags` must be set when the ICs come from OVERLAPPING forward returns.
+    Monthly observations of a 252-day return share 11 of 12 months, so the
+    series is mechanically MA(11) and the default bandwidth rule -- which sees
+    only the sample length -- understates the standard error badly. Measured
+    on this data it reported t = -4.08 for net_share_issuance at 252 days
+    against -3.12 with 12 lags, a 30% overstatement.
+    """
     if len(ic) < 12:
         return {"ic_mean": np.nan, "ic_std": np.nan, "ic_ir": np.nan,
                 "ic_tstat_nw": np.nan, "ic_pvalue": np.nan, "ic_hit_rate": np.nan,
                 "n_periods": len(ic)}
-    t, p = newey_west_tstat(ic)
+    t, p = newey_west_tstat(ic, lags=nw_lags)
     mu, sd = ic.mean(), ic.std(ddof=1)
     return {
         "ic_mean": float(mu),

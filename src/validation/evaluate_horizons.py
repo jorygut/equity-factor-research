@@ -59,8 +59,9 @@ def run(horizons=LONG_HORIZONS) -> pd.DataFrame:
             continue
         for fid in sorted(fam):
             try:
-                row, _ = evaluate_feature(fid, feats, labels, h, run_id)
-                row["nw_lags"] = nw_lags(h)
+                k = nw_lags(h)
+                row, _ = evaluate_feature(fid, feats, labels, h, run_id, nw_lags=k)
+                row["nw_lags"] = k
                 rows.append(row)
             except Exception as e:
                 log.warning("%s h=%d failed: %s", fid, h, e)

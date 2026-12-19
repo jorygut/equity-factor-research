@@ -43,7 +43,12 @@ def load_eval_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     base = base.set_index(["date", "ticker"])
 
     keep = base["investable"].fillna(False)
-    label_cols = [f"{LABEL_KIND}_fwd_{h}" for h in HORIZONS]
+    # Include the long horizons when the panel carries them. They are built
+    # as labels but deliberately NOT swept across the whole registry -- only
+    # the scoped test in evaluate_horizons.py uses them.
+    from src.config import LONG_HORIZONS
+    label_cols = [f"{LABEL_KIND}_fwd_{h}" for h in tuple(HORIZONS) + tuple(LONG_HORIZONS)
+                  if f"{LABEL_KIND}_fwd_{h}" in base.columns]
     labels = base.loc[keep, label_cols + ["sector"]]
     feats = feats.reindex(labels.index)
     log.info("eval data: %d investable obs, %d features", len(labels), feats.shape[1])
@@ -54,13 +59,15 @@ def evaluate_feature(fid: str, feats: pd.DataFrame, labels: pd.DataFrame,
                      horizon: int, run_id: str,
                      universe: str = "sp500_investable",
                      asset_class: str = "us_equity_large",
-                     label_kind: str | None = None) -> tuple[dict, pd.Series]:
+                     label_kind: str | None = None,
+                     nw_lags: int | None = None) -> tuple[dict, pd.Series]:
     spec = registry.get(fid)
     f = feats[fid].dropna()
     y = labels[f"{label_kind or LABEL_KIND}_fwd_{horizon}"]
 
     ic = M.rank_ic(f, y)
-    summ = M.ic_summary(ic)
+    # Overlapping forward returns need an explicit bandwidth; see ic_summary.
+    summ = M.ic_summary(ic, nw_lags=nw_lags)
 
     # Orient by the pre-registered sign. For sign-agnostic features (+0) use the
     # raw direction; the realized-sign check is then recorded as N/A rather than
