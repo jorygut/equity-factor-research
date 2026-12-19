@@ -156,13 +156,30 @@ def load(asset_class: str = "us_equity_large", features: list[str] | None = None
 # nothing is misleading -- they are different states and the store should say
 # which. The requirement is stated in observations, not in a date, because the
 # date is just the requirement plus the start of collection.
-AWAITING_DATA = {
-    "equity_option": (
-        "no instrument panel; per-name chains need forward collection. "
-        "1 daily snapshot held (2026-12-16, 5 tickers, 2,817 contracts). "
-        "A rank IC needs >=24 monthly cross-sections -> ~2028-12 at the "
-        "earliest, given daily logging from 2026-12."),
-}
+AWAITING_DATA = {"equity_option": "_option_chain_status"}
+
+MIN_CROSS_SECTIONS = 24          # before a rank IC through time means anything
+
+
+def _option_chain_status() -> str:
+    """Live count of collected chain snapshots, not a hardcoded sentence.
+
+    Written out rather than frozen into a string because this number changes
+    every day the logger runs, and a status line that silently goes stale is
+    the thing this field exists to prevent.
+    """
+    from src.options.chain_logger import CHAIN_DIR
+    files = sorted(CHAIN_DIR.glob("chains_*.parquet"))
+    if not files:
+        return ("no instrument panel and no snapshots collected; "
+                "run `python -m src.options.chain_logger --daily --universe --top 120`")
+    first = pd.Timestamp(files[0].stem.split("_")[1])
+    months = max(0, len(files) // 21)
+    eta = (first + pd.DateOffset(months=MIN_CROSS_SECTIONS)).date()
+    return (f"no instrument panel; per-name chains need forward collection. "
+            f"{len(files)} daily snapshot(s) held since {first.date()} "
+            f"(~{months} monthly cross-section(s)). A rank IC needs "
+            f">={MIN_CROSS_SECTIONS} -> ~{eta} at the earliest.")
 
 
 def data_status(asset_class: str, n_tested: int) -> str:
@@ -174,7 +191,11 @@ def data_status(asset_class: str, n_tested: int) -> str:
 
 def gaps() -> pd.DataFrame:
     """Every asset class that cannot currently be evaluated, and why."""
-    rows = [{"asset_class": ac, "blocker": why} for ac, why in AWAITING_DATA.items()]
+    rows = []
+    for ac, why in AWAITING_DATA.items():
+        if isinstance(why, str) and why.startswith("_"):
+            why = globals()[why]()
+        rows.append({"asset_class": ac, "blocker": why})
     return pd.DataFrame(rows)
 
 

@@ -11,7 +11,7 @@ point: a feature store whose failures are undocumented is a list of
 suggestions.
 
 **151 features · 10 asset classes · 351 feature × asset-class evaluations ·
-661 total trials · 20 survivors · 181 tests.**
+661 total trials · 20 survivors · 184 tests.**
 
 ## The store
 
