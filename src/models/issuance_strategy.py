@@ -94,6 +94,49 @@ def run() -> pd.DataFrame:
     return out
 
 
+SP600_START = pd.Timestamp("2021-03-31")     # usable S&P 600 membership begins here
+
+
+def third_universe_check() -> pd.DataFrame:
+    """The signal on S&P 600 names that were NEVER in the S&P 400.
+
+    A third universe, 756 tickers, untouched by everything above. The sign is
+    pre-specified negative, as everywhere else.
+
+    Periods are matched deliberately. S&P 600 membership only reaches back to
+    2021-03, and 2021 onward was a strong window for this signal in BOTH other
+    universes, so comparing a 2021+ small-cap result against a 2011+ mid-cap
+    one would credit the universe for the period.
+    """
+    from src.features.engine import compute_all
+    from src.validation.evaluate_midsmall import build_context
+    from src.validation.confirm_midsmall import build_labels, investable
+    from src.data.prices_midsmall import universe_membership
+
+    registry.load_all()
+    ctx = build_context()
+    f = compute_all(ctx, asset_class="us_equity_midsmall")
+    if "date" in f.columns:
+        f = f.set_index(["date", "ticker"]).sort_index()
+    inv = investable(ctx)
+    idx = inv.index[inv.to_numpy().astype(bool)]
+    y = build_labels(ctx)
+    mem = universe_membership()
+    sp400 = set(mem.loc[mem["index_name"] == "sp400", "ticker"].unique())
+    sp600 = set(mem.loc[mem["index_name"] == "sp600", "ticker"].unique())
+
+    rows = []
+    for label, tick in (("S&P 600 only (small)", sp600 - sp400),
+                        ("S&P 400 (mid)", sp400)):
+        ii = idx[idx.get_level_values("ticker").isin(tick)]
+        sig = f[SIGNAL].reindex(ii).dropna()
+        sig = sig[sig.index.get_level_values("date") >= SP600_START]
+        r = evaluate(sig, y.reindex(sig.index), label)
+        if r:
+            rows.append(r)
+    return pd.DataFrame(rows)
+
+
 FACTOR_SPECS = {
     "CAPM":    ["mkt_rf"],
     "FF3":     ["mkt_rf", "smb", "hml"],
@@ -182,6 +225,7 @@ def current_book(top: int = 10) -> str:
 
 if __name__ == "__main__":
     fa = factor_alpha()
+    tu = third_universe_check()
     df = run()
     print("\n" + "=" * 96)
     print(f"ISSUANCE STRATEGY -- short the issuers, S&P 400, monthly")
@@ -189,4 +233,6 @@ if __name__ == "__main__":
     print(df.to_string(index=False, float_format=lambda v: f"{v:8.3f}"))
     print("\n--- factor-controlled alpha (factors compounded over the same window) ---")
     print(fa.to_string(index=False, float_format=lambda v: f"{v:8.3f}"))
+    print("\n--- third universe, matched period from 2021-03 ---")
+    print(tu.to_string(index=False, float_format=lambda v: f"{v:8.3f}"))
     print("\n" + current_book())

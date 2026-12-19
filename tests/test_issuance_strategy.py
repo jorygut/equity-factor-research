@@ -101,3 +101,19 @@ def test_profitability_loading_is_positive_and_partial():
     fa = S.factor_alpha().set_index("spec")
     assert fa.loc["FF5", "rmw"] > 0.1
     assert fa.loc["FF5", "r2"] < 0.6, "factors explain too much to call this distinct"
+
+
+def test_signal_holds_on_a_third_untouched_universe():
+    """S&P 600 names never in the S&P 400, sign pre-specified negative.
+
+    Periods are matched to 2021-03 onward, because S&P 600 membership starts
+    there and 2021+ was strong for this signal in the other universes too --
+    an unmatched comparison would credit the universe for the period.
+    """
+    t = S.third_universe_check().set_index("variant")
+    small = t.loc["S&P 600 only (small)"]
+    assert small["ic_mean"] < 0, "sign flipped on the third universe"
+    assert small["ic_tstat_nw"] < -2.0
+    # Matched period, so the mid-cap row is the like-for-like comparison.
+    mid = t.loc["S&P 400 (mid)"]
+    assert mid["ic_mean"] < 0

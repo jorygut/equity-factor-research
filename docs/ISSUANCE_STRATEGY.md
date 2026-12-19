@@ -81,6 +81,45 @@ caps**, which is the direction the literature predicts for a
 limits-to-arbitrage anomaly. And the weak window is the *same* in both
 universes, so it is a property of the signal rather than noise in one panel.
 
+## A third universe, never touched
+
+S&P 600 names that were **never** in the S&P 400 — 756 tickers, 24,236
+observations — are a third independent panel. S&P 600 membership only reaches
+back to 2021-03, and 2021 onward was a strong window for this signal in *both*
+other universes, so the comparison below is period-matched. An unmatched one
+would credit the universe for the period.
+
+| Universe (2021-03 →) | IC | t | Net Sharpe | Capacity @1% ADV |
+|---|---|---|---|---|
+| S&P 600 only (small) | −0.0386 | **−3.49** | 1.358 | **$93M** |
+| S&P 400 (mid) | −0.0228 | −2.59 | 0.498 | $422M |
+
+Three universes, same sign, all significant. Over the matched period the
+effect is **stronger in the smaller universe**, which is the limits-to-
+arbitrage direction.
+
+**But the small-cap book is the worse vehicle.** Capacity is 4.5× smaller, the
+median traded name has $13.4M ADV against $47.0M, and the 5th percentile is
+$3.2M — barely tradeable. The 10bps-per-side cost assumption used throughout
+this repo is also too optimistic at that liquidity; at a more realistic
+25–50bps the drag is 1.2–2.4%/yr rather than 0.5%. The S&P 400 remains the
+book to trade, and the S&P 600 result is best read as confirmation rather than
+as a second strategy.
+
+### A tension I am not going to resolve with a story
+
+Across universes, smaller is stronger (600 > 400 > 500). *Within* the S&P 400,
+smaller is **weaker** — the smallest size tercile gives t = −1.28 against
+−4.08 for the largest. Those two findings point opposite ways.
+
+They are not measured the same way: the within-400 split spans 2011–2026
+including the dead zone and compares names inside one index, while the
+across-universe comparison is 2021+ and compares structurally different
+indices. The most I can say is that the smallest *names* in a given index
+carry noisier returns (forward-return vol 0.1157 against 0.0835 for the
+largest tercile) while a smaller *index* is genuinely less arbitraged. I do
+not have the evidence to separate those, and both results stay on the page.
+
 ## The 2016–2020 dead zone, which I cannot explain
 
 For five years this signal did nothing — t = −1.04 in mid caps and t = −0.03
