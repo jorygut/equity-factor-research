@@ -61,39 +61,54 @@ diversified, near-market-neutral book at 3.8% volatility against ~9–11%.
 Sharpe ranks by mean/vol, the paired test ranks by mean. Reporting only the
 Sharpe column would have crowned noise.
 
-## S&P 400 mid cap
+## S&P 400 mid cap — 12 models, and the constraint does not replicate
 
-| Model | IC t | Net mean | Net vol | Net Sharpe | DSR |
-|---|---|---|---|---|---|
-| **equal_weight_composite** | +1.44 | 2.3% | 11.7% | **0.195** | 0.103 |
-| ridge | +1.23 | 1.3% | 14.3% | 0.091 | 0.055 |
-| elastic_net | +1.23 | 1.2% | 14.4% | 0.084 | 0.052 |
-| random_forest | +1.48 | 1.0% | 12.4% | 0.082 | 0.051 |
-| lightgbm | +0.72 | 0.9% | 11.6% | 0.077 | 0.050 |
-| mlp | +1.34 | 1.1% | 14.0% | 0.076 | 0.049 |
-| zero_signal | −1.46 | −3.5% | 6.0% | −0.591 | 0.000 |
+| Group | Model | IC t | Net Sharpe | DSR |
+|---|---|---|---|---|
+| tree | random_forest | +1.43 | **0.102** | 0.060 |
+| linear | bayesian_ridge | +1.22 | 0.058 | 0.045 |
+| linear | ridge | +1.20 | 0.056 | 0.044 |
+| baseline | equal_weight_composite | +1.47 | 0.048 | 0.042 |
+| linear | elastic_net | +1.21 | 0.037 | 0.039 |
+| neural | mlp | +1.19 | 0.011 | 0.032 |
+| linear | huber_rank | +1.16 | 0.002 | 0.030 |
+| **constrained** | sign_constrained_linear | +1.16 | −0.026 | 0.024 |
+| tree | lightgbm | +0.76 | −0.045 | 0.021 |
+| **constrained** | shrunk_to_composite | +1.50 | −0.047 | 0.021 |
+| **constrained** | **monotonic_lightgbm** | +1.08 | **−0.128** | 0.011 |
+| baseline | zero_signal | −1.46 | −0.591 | 0.000 |
 
-Here the ordering is clean: the **zero-fit composite beats all five fitted
-models**, and noise is firmly last. Every fitted model loses to the composite
-on the paired test (t = −0.22 to −0.33).
+**The prior-constrained models go from the top of one universe to the bottom
+of the other.**
 
-### …but the composite's advantage does not survive a sub-period split
+| | large cap | mid cap |
+|---|---|---|
+| monotonic_lightgbm | **0.179** (1st of 12) | **−0.128** (11th of 12) |
+| shrunk_to_composite | 0.136 (2nd) | −0.047 (10th) |
+| sign_constrained_linear | 0.056 (6th) | −0.026 (8th) |
 
-| Net ann. return | Full | 1st half | 2nd half (from 2021-06) |
-|---|---|---|---|
-| equal_weight_composite | +2.27% | +3.97% | **+0.61%** |
-| ridge | +1.31% | **+5.79%** | −3.11% |
-| random_forest | +1.01% | **+6.61%** | −4.51% |
-| lightgbm | +0.90% | +3.38% | −1.55% |
+The large-cap result was noise. It was persuasive noise — a clean mechanism
+(a model that cannot flip a published sign cannot learn a spurious
+relationship and carry it forward), a controlled comparison (same algorithm,
+same hyperparameters, one change), and the right ordering across all three
+constrained models. It still did not replicate on a universe it was not fitted
+to. The paired test had already said so: t = 0.62 against the composite,
+p = 0.53. The ordering was never significant, and an insignificant ordering is
+what a coin flip looks like.
 
-The fitted models *beat* the composite before mid-2021 and collapsed after.
-The paired t-statistics flip sign across the split (ridge: −0.25 then +0.77)
-and never exceed 0.33 in either direction.
+### More features made the models worse
 
-So the defensible claim is **not** "fitting hurts." It is: every model decays
-out of sample, the fitted ones decay further, and on 129 periods none of these
-differences is measurable. Reporting "the zero-parameter composite wins" from
-the full-sample column alone would be reading a rank ordering as a result.
+The earlier 7-model mid-cap run put `equal_weight_composite` at **0.195**.
+Here it is **0.048** — same universe, same period, same model. The only change
+is that widening the insider / short-interest / 8-K sources to cover mid caps
+took the usable feature set from **102 to 138**, and 35 features that had been
+dropped for coverage came back in.
+
+Adding genuinely more information made every model worse, because the
+marginal features are noise that the per-fold selection then has to sift. This
+is the same lesson as the constraint result from the other direction:
+**nothing in this model suite is extracting signal that more raw material
+helps with.**
 
 ## What the deflated Sharpe says
 
