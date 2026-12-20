@@ -148,3 +148,23 @@ def test_both_constructions_are_reported():
     src = inspect.getsource(S.holding_period_scan)
     assert "quintile" in src and "rank" in src
     assert "DEPENDS ON THE CONSTRUCTION" in src
+
+
+def test_capacity_is_bounded_by_significance_not_liquidity():
+    """Net Sharpe must fall with AUM, and the t-stat must cross 2 on the way.
+
+    The earlier capacity claim ($626M gross at 1% of ADV) was a participation
+    limit. The binding limit is economic: the edge dissolves into costs first.
+    """
+    c = S.capacity_curve().set_index("label")
+    assert c["net_sharpe"].is_monotonic_decreasing
+    assert c["gross_sharpe"].std() < 1e-9, "gross book changed between AUM levels"
+    assert c.loc["$50M", "net_t"] > 2.0
+    assert c.loc["$1000M", "net_t"] < 2.0, "costs are not biting at $1bn"
+
+
+def test_flat_cost_assumption_is_the_optimistic_one():
+    c = S.capacity_curve().set_index("label")
+    assert c.loc["flat 2.5bp", "net_sharpe"] > c.loc["$50M", "net_sharpe"], (
+        "the repo-wide flat cost should flatter results relative to a "
+        "liquidity-aware model; if not, the model is miscalibrated")

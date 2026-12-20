@@ -95,6 +95,68 @@ def run() -> pd.DataFrame:
 
 
 HOLD_PERIODS = (1, 3, 6, 12)
+AUM_LEVELS = (0, 5e7, 2e8, 5e8, 1e9, 2e9)   # 0 = the repo's flat 2.5bp assumption
+
+
+def capacity_curve(aum_levels=AUM_LEVELS) -> pd.DataFrame:
+    """Net performance against AUM under a liquidity-aware cost model.
+
+    The repo-wide cost constant is a flat 2.5 bps per side with no size
+    dependence, which is large-cap institutional pricing. Applied to a book
+    whose median traded name has $47M ADV it flatters every net Sharpe here.
+    src/validation/costs.py prices each name off its own ADV (power-law
+    spread) plus square-root impact on the participation this AUM implies.
+
+    This replaces the earlier capacity claim. "$626M gross at 1% of ADV" was a
+    participation limit -- how much can be traded without moving the market.
+    The economically meaningful limit is lower and different: where the edge
+    disappears into costs. The t-statistic falls below 2 somewhere around
+    $500M, so capacity is bounded by significance well before it is bounded by
+    liquidity.
+    """
+    from src.validation.costs import book_cost_bps
+    from src.validation.metrics import newey_west_tstat
+    from src.validation.evaluate_midsmall import build_context
+
+    sig, y, _ = load()
+    ctx = build_context()
+    d = ctx.daily.sort_values(["ticker", "date"]).copy()
+    d["dv"] = d["close"] * d["volume"]
+    adv = d.groupby("ticker")["dv"].rolling(63, min_periods=20).median().reset_index(0)
+    d["adv"] = adv["dv"].values
+    snap = d[d["date"].isin(ctx.rebal)].set_index(["date", "ticker"])["adv"]
+
+    r = sig.groupby(level="date").rank(pct=True)
+    w = pd.Series(0.0, index=sig.index)
+    w[r <= 0.2] = 1.0                       # SIGN = -1: low issuance is long
+    w[r >= 0.8] = -1.0
+    w = w.groupby(level="date").transform(lambda x: x / x.abs().sum())
+    dates = sorted(set(w.index.get_level_values("date")))
+
+    rows = []
+    for aum in aum_levels:
+        recs, prev = [], None
+        for dt in dates:
+            bk = w.xs(dt, level="date")
+            a = snap.xs(dt, level="date").reindex(bk.index).fillna(1e5)
+            yy = y.xs(dt, level="date").reindex(bk.index)
+            turn = (float((bk - prev.reindex(bk.index).fillna(0)).abs().sum())
+                    if prev is not None else 1.0)
+            cb = 2.5 if aum == 0 else book_cost_bps(a, bk, aum)
+            recs.append({"ret": float((bk * yy.fillna(0)).sum()),
+                         "cost": turn * cb / 1e4, "cost_bps": cb})
+            prev = bk
+        x = pd.DataFrame(recs)
+        net = x["ret"] - x["cost"]
+        rows.append({
+            "aum": aum, "label": "flat 2.5bp" if aum == 0 else f"${aum/1e6:.0f}M",
+            "avg_cost_bps": float(x["cost_bps"].mean()),
+            "gross_sharpe": float(x["ret"].mean() / x["ret"].std(ddof=1) * np.sqrt(12)),
+            "net_sharpe": float(net.mean() / net.std(ddof=1) * np.sqrt(12)),
+            "net_ann": float(net.mean() * 12),
+            "net_t": float(newey_west_tstat(net)[0]),
+        })
+    return pd.DataFrame(rows)
 
 
 def holding_period_scan(construction: str = "quintile") -> pd.DataFrame:
@@ -291,6 +353,7 @@ def current_book(top: int = 10) -> str:
 if __name__ == "__main__":
     fa = factor_alpha()
     tu = third_universe_check()
+    cc = capacity_curve()
     hp = pd.concat([holding_period_scan("quintile"),
                     holding_period_scan("rank")], ignore_index=True)
     df = run()
@@ -304,4 +367,6 @@ if __name__ == "__main__":
     print(tu.to_string(index=False, float_format=lambda v: f"{v:8.3f}"))
     print("\n--- holding period (K is chosen for turnover, not Sharpe) ---")
     print(hp.to_string(index=False, float_format=lambda v: f"{v:8.3f}"))
+    print("\n--- capacity under liquidity-aware costs (gross book is identical) ---")
+    print(cc.to_string(index=False, float_format=lambda v: f"{v:10.3f}"))
     print("\n" + current_book())

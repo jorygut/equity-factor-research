@@ -16,10 +16,11 @@ the S&P 400, rebalanced monthly. The signal is
 | **raw** | **−3.84** | **0.647** | **+5.2%** | −20.5% | 0.40 |
 | sector-neutral | −3.19 | 0.305 | +2.3% | −19.7% | 0.47 |
 
-Costs barely bite — 0.662 gross against 0.647 net — because 0.40 monthly
-turnover is low for a cross-sectional signal. Capacity is roughly **$626M
-gross** at 1% of ADV: 196 names per rebalance, median ADV $64M, 5th percentile
-$17M.
+Costs barely bite **under the repo's cost assumption** — 0.662 gross against
+0.647 net — because 0.40 monthly turnover is low for a cross-sectional signal.
+That assumption is 2.5 bps per side with no size dependence, and it is too
+optimistic for this universe. See **Capacity** below, which is the number that
+actually constrains this.
 
 ## Why this correction and not the deflated Sharpe
 
@@ -160,6 +161,39 @@ are reported and neither is called "the" answer.
 Prints the variant table and a live dollar-neutral book (487 names, 243 long /
 243 short) with the verdict and both caveats attached to the sheet rather than
 buried in a footnote.
+
+## Capacity: the edge dissolves into costs before it hits a liquidity limit
+
+The repo-wide cost model is a flat `COST_SPREAD_BPS + COST_COMMISSION_BPS` =
+**2.5 bps** per side with no size dependence, and `COST_IMPACT_COEF` is
+imported but never used in any calculation. 2.5 bps is large-cap institutional
+pricing. The median name this strategy trades has $47M ADV.
+
+`src/validation/costs.py` prices each name off its own ADV — a power-law
+half-spread anchored at 2.5 bps for $500M ADV, calibrated against TAQ-based
+estimates (large caps 1–3 bps, mid 5–15, small 15–40) — plus square-root
+market impact on the participation a given AUM implies.
+
+| AUM | Avg cost/side | Gross Sharpe | **Net Sharpe** | Net ann. | t |
+|---|---|---|---|---|---|
+| flat 2.5bp *(repo)* | 2.5 bp | 0.657 | **0.641** | 2.5% | 2.53 |
+| $50M | 16.6 bp | 0.657 | **0.552** | 2.2% | 2.19 |
+| $200M | 22.7 bp | 0.657 | **0.513** | 2.0% | 2.04 |
+| $500M | 29.9 bp | 0.657 | **0.467** | 1.8% | **1.86** |
+| $1bn | 37.9 bp | 0.657 | **0.415** | 1.6% | 1.66 |
+| $2bn | 49.2 bp | 0.657 | **0.342** | 1.3% | 1.37 |
+
+The gross book is identical at every row; only costs change.
+
+**This replaces the earlier capacity claim.** "$626M gross at 1% of ADV" was a
+*participation* limit — how much can be traded without moving the market. The
+binding limit is economic and lower: the t-statistic crosses 2 somewhere
+around **$500M**, so capacity is bounded by significance before it is bounded
+by liquidity.
+
+Note also what dominates. At $50M the cost is 16.6 bps and almost all of it is
+**spread**, not impact — the repo's 2.5 bps understates the half-spread alone
+by 3–6× for this universe. Impact only becomes the larger term well past $1bn.
 
 ## Holding longer makes it cheaper, not better
 
