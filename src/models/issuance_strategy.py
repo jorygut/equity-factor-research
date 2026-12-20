@@ -94,6 +94,71 @@ def run() -> pd.DataFrame:
     return out
 
 
+HOLD_PERIODS = (1, 3, 6, 12)
+
+
+def holding_period_scan(construction: str = "quintile") -> pd.DataFrame:
+    """Overlapping-portfolio holds, after the pre-registered horizon result.
+
+    The issuance family's rank IC grows 3.4x from 21 to 252 days
+    (PREREGISTRATION_issuance_horizon.md), which suggests holding longer should
+    capture more of it. Jegadeesh-Titman overlapping portfolios test that: each
+    month form a sub-book and hold it K months, so the live book is the average
+    of the last K and turnover falls roughly as 1/K.
+
+    THE ANSWER DEPENDS ON THE CONSTRUCTION, which is why both are here. On a
+    rank-weighted book across all names, net Sharpe rises from 0.616 at K=1 to
+    0.729 at K=12. On the QUINTILE book this strategy actually trades it is
+    flat -- 0.641, 0.663, 0.658, 0.652 -- while turnover halves from 0.20 to
+    0.11. Reporting only the first would have claimed an 18% Sharpe gain the
+    traded strategy does not get.
+
+    So K is chosen for turnover, not for Sharpe. Picking K=3 because it tops
+    the table would be selecting the max of a four-point search on one sample.
+    """
+    from src.validation.metrics import newey_west_tstat, COST_PER_SIDE_BPS
+    sig, y, _ = load()
+
+    r = sig.groupby(level="date").rank(pct=True)
+    if construction == "quintile":
+        w1 = pd.Series(0.0, index=sig.index)
+        w1[r <= 0.2] = 1.0          # SIGN = -1: low issuance is the long leg
+        w1[r >= 0.8] = -1.0
+    else:
+        c = r - r.groupby(level="date").transform("mean")
+        w1 = -c
+    w1 = w1.groupby(level="date").transform(lambda x: x / x.abs().sum())
+
+    dates = sorted(set(w1.index.get_level_values("date")))
+    sub = {d: w1.xs(d, level="date") for d in dates}
+    rows = []
+    for K in HOLD_PERIODS:
+        recs, prev = [], None
+        for i, d in enumerate(dates):
+            if i < K - 1:
+                continue
+            book = pd.concat([sub[dates[i - k]] for k in range(K)], axis=1).mean(axis=1)
+            book = book / book.abs().sum()
+            yy = y.xs(d, level="date").reindex(book.index)
+            turn = (float((book - prev.reindex(book.index).fillna(0)).abs().sum())
+                    if prev is not None else 1.0)
+            recs.append({"ret": float((book * yy.fillna(0)).sum()), "turn": turn})
+            prev = book
+        df = pd.DataFrame(recs)
+        net = df["ret"] - df["turn"] * COST_PER_SIDE_BPS / 1e4
+        curve = (1 + net).cumprod()
+        rows.append({
+            "hold_months": K, "construction": construction,
+            "gross_sharpe": float(df["ret"].mean() / df["ret"].std(ddof=1) * np.sqrt(12)),
+            "net_sharpe": float(net.mean() / net.std(ddof=1) * np.sqrt(12)),
+            "net_ann": float(net.mean() * 12),
+            "turnover": float(df["turn"].mean()),
+            "maxdd": float((curve / curve.cummax() - 1).min()),
+            "net_t": float(newey_west_tstat(net)[0]),
+        })
+    return pd.DataFrame(rows)
+
+
 SP600_START = pd.Timestamp("2021-03-31")     # usable S&P 600 membership begins here
 
 
@@ -226,6 +291,8 @@ def current_book(top: int = 10) -> str:
 if __name__ == "__main__":
     fa = factor_alpha()
     tu = third_universe_check()
+    hp = pd.concat([holding_period_scan("quintile"),
+                    holding_period_scan("rank")], ignore_index=True)
     df = run()
     print("\n" + "=" * 96)
     print(f"ISSUANCE STRATEGY -- short the issuers, S&P 400, monthly")
@@ -235,4 +302,6 @@ if __name__ == "__main__":
     print(fa.to_string(index=False, float_format=lambda v: f"{v:8.3f}"))
     print("\n--- third universe, matched period from 2021-03 ---")
     print(tu.to_string(index=False, float_format=lambda v: f"{v:8.3f}"))
+    print("\n--- holding period (K is chosen for turnover, not Sharpe) ---")
+    print(hp.to_string(index=False, float_format=lambda v: f"{v:8.3f}"))
     print("\n" + current_book())

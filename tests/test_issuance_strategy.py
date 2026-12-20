@@ -117,3 +117,34 @@ def test_signal_holds_on_a_third_untouched_universe():
     # Matched period, so the mid-cap row is the like-for-like comparison.
     mid = t.loc["S&P 400 (mid)"]
     assert mid["ic_mean"] < 0
+
+
+def test_turnover_falls_with_holding_period():
+    """Overlapping books trade less; that is the whole mechanism."""
+    for c in ("quintile", "rank"):
+        h = S.holding_period_scan(c).set_index("hold_months")
+        t = h["turnover"]
+        assert t.is_monotonic_decreasing, f"{c}: turnover not falling in K: {t.to_dict()}"
+        assert t.loc[12] < t.loc[1] * 0.7, f"{c}: holding 12m barely cut turnover"
+
+
+def test_quintile_sharpe_is_flat_in_holding_period():
+    """The traded construction gets cheaper, not better.
+
+    A rank-weighted book DOES improve with K (0.616 -> 0.729). The quintile
+    book this strategy actually trades does not. Reporting only the first
+    would claim an 18% Sharpe gain the strategy never sees, so the flatness is
+    pinned here deliberately.
+    """
+    h = S.holding_period_scan("quintile").set_index("hold_months")
+    spread = h["net_sharpe"].max() - h["net_sharpe"].min()
+    assert spread < 0.06, f"quintile Sharpe is no longer flat in K: {h['net_sharpe'].to_dict()}"
+    assert h["net_sharpe"].min() > 0.55
+
+
+def test_both_constructions_are_reported():
+    """Guard against quietly reporting whichever construction looks better."""
+    import inspect
+    src = inspect.getsource(S.holding_period_scan)
+    assert "quintile" in src and "rank" in src
+    assert "DEPENDS ON THE CONSTRUCTION" in src

@@ -161,6 +161,39 @@ Prints the variant table and a live dollar-neutral book (487 names, 243 long /
 243 short) with the verdict and both caveats attached to the sheet rather than
 buried in a footnote.
 
+## Holding longer makes it cheaper, not better
+
+The pre-registered horizon result — issuance IC grows 3.4× from 21 to 252 days
+— suggests holding longer should capture more of the effect. Tested with
+Jegadeesh-Titman overlapping portfolios: form a sub-book each month, hold it
+K months, so the live book is the average of the last K and turnover falls
+roughly as 1/K.
+
+**The answer depends on the construction, and only one of them is traded.**
+
+| Hold | Quintile book (traded) | | Rank-weighted book | |
+|---|---|---|---|---|
+| K | net Sharpe | turnover | net Sharpe | turnover |
+| 1 | 0.641 | 0.20 | 0.616 | 0.16 |
+| 3 | 0.663 | 0.17 | 0.627 | 0.14 |
+| 6 | 0.658 | 0.14 | 0.637 | 0.11 |
+| 12 | 0.652 | 0.11 | **0.729** | 0.10 |
+
+On a rank-weighted book across all names, net Sharpe rises 18% (0.616 →
+0.729). On the **quintile book this strategy actually trades it is flat** —
+every value sits in 0.64–0.66 — while turnover **halves**, 0.20 → 0.11.
+
+Reporting only the rank-weighted row would have claimed a Sharpe gain the
+traded strategy never gets. What longer holding actually buys is the same
+risk-adjusted return at half the trading, which matters here specifically
+because the 10bps-per-side cost assumption is optimistic and because lower
+turnover raises capacity.
+
+**K is therefore chosen for turnover, not for Sharpe.** K=3 tops the quintile
+column, but selecting the maximum of a four-point search on one sample is how
+this project has gone wrong before; the defensible reading is that the column
+is flat.
+
 ## How long forward validation actually takes
 
 I previously suggested running this on paper for twelve months before
