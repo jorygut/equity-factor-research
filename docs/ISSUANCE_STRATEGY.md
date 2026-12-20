@@ -223,10 +223,31 @@ risk-adjusted return at half the trading, which matters here specifically
 because the 10bps-per-side cost assumption is optimistic and because lower
 turnover raises capacity.
 
-**K is therefore chosen for turnover, not for Sharpe.** K=3 tops the quintile
-column, but selecting the maximum of a four-point search on one sample is how
-this project has gone wrong before; the defensible reading is that the column
-is flat.
+**K is therefore chosen for turnover, not for Sharpe** — under the flat cost
+assumption. That assumption is the problem, and the next section shows the
+conclusion inverts once costs are priced properly.
+
+### …and once costs are realistic, holding longer is worth real Sharpe
+
+Halving turnover is worth little when trading is nearly free and a great deal
+when it is not. Combining the two analyses:
+
+| AUM | K=1 | K=3 | K=6 | K=12 | gain (K6 − K1) |
+|---|---|---|---|---|---|
+| flat 2.5bp | 0.641 | 0.663 | 0.658 | 0.652 | +3% |
+| $50M | 0.552 | 0.584 | 0.583 | 0.577 | +6% |
+| $200M | 0.513 | 0.550 | 0.552 | 0.548 | +8% |
+| $500M | 0.467 | 0.510 | **0.516** | 0.513 | **+10%** |
+| $1bn | 0.415 | 0.466 | **0.476** | 0.475 | **+15%** |
+| $2bn | 0.342 | 0.402 | 0.418 | **0.420** | **+23%** |
+
+The benefit grows with AUM, which is what it should do if turnover reduction
+is the mechanism. K = 3, 6 and 12 all beat K = 1 at every realistic size, so
+this is a monotone pattern rather than a maximum picked out of noise.
+
+**At any size worth trading, hold 6 months rather than 1.** Under the flat
+assumption that choice looked like it did not matter; it only looked that way
+because the cost model was wrong.
 
 ## How long forward validation actually takes
 

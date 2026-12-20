@@ -168,3 +168,21 @@ def test_flat_cost_assumption_is_the_optimistic_one():
     assert c.loc["flat 2.5bp", "net_sharpe"] > c.loc["$50M", "net_sharpe"], (
         "the repo-wide flat cost should flatter results relative to a "
         "liquidity-aware model; if not, the model is miscalibrated")
+
+
+def test_longer_holds_help_more_as_costs_rise():
+    """The two findings only mean something together.
+
+    Under the repo's flat 2.5 bps the holding period looks irrelevant. Under
+    liquidity-aware costs, halving turnover is worth real Sharpe, and the
+    benefit must grow with AUM.
+    """
+    g = S.hold_x_capacity().set_index("label")
+    gain_flat = g.loc["flat 2.5bp", "K6"] - g.loc["flat 2.5bp", "K1"]
+    gain_big = g.loc["$2000M", "K6"] - g.loc["$2000M", "K1"]
+    assert gain_big > gain_flat * 2, (
+        f"holding benefit should scale with costs: flat {gain_flat:+.3f} "
+        f"vs $2bn {gain_big:+.3f}")
+    # Not a single lucky K: 3, 6 and 12 must all beat 1 at a realistic size.
+    for k in ("K3", "K6", "K12"):
+        assert g.loc["$500M", k] > g.loc["$500M", "K1"]
