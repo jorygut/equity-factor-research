@@ -97,12 +97,42 @@ def total_financing_cf(ctx):
                     "delivered -- revenue already locked in. Growth in it "
                     "predicts positive returns, and it is the rare liability "
                     "that is good news.",
-         formula="(deferred_revenue - deferred_revenue_4q_ago) / revenue_ttm",
+         formula="(deferred_revenue - deferred_revenue 12 months ago) / revenue_ttm",
          inputs=["deferred_revenue", "revenue"],
-         availability_lag_days=0, expected_sign=1, asset_classes=EQ)
+         availability_lag_days=0, expected_sign=1, asset_classes=EQ,
+         notes="Calendar shift, not a filing-index lag -- see below.")
 def deferred_revenue_growth(ctx):
-    d = _s(ctx, "deferred_revenue") - _lag4(ctx, "deferred_revenue")
-    return _ratio(d, _guard(_s(ctx, "revenue")))
+    """Year-over-year change in deferred revenue, scaled by revenue.
+
+    CONSTRUCTION CHANGED AFTER SEEING COVERAGE, and the reason is mechanical
+    rather than a search for a version that works.
+
+    The first implementation used _lag4, the value four FILINGS back. That
+    requires five consecutive quarterly observations of the same concept, and
+    deferred revenue does not provide them: ASC 606 renamed the tag from
+    DeferredRevenueCurrent to ContractWithCustomerLiabilityCurrent in 2018, so
+    the filing chain breaks for every firm that straddles the change. Coverage
+    collapsed from 485 names per date in the raw concept to 83 after the lag
+    and 32 in the finished feature -- below the 50-name floor, so no quintile
+    portfolio could be formed at all.
+
+    This uses a CALENDAR shift on the rebalance grid, which is what
+    net_share_issuance already does with its share series and is insensitive
+    to the tag rename. Coverage 32 -> 453 names per date.
+
+    The thin version scored a larger IC (+0.061 against +0.026) on a t that
+    was barely higher (3.79 against 3.23), which is what a selected subset
+    looks like: the 32 firms reporting the same tag for five straight quarters
+    are not a random sample, and a rank IC over 32 names has far more
+    dispersion than one over 453. The wide version is the tradeable one and
+    the one reported.
+    """
+    dr = _s(ctx, "deferred_revenue")
+    w = dr.unstack("ticker").sort_index()
+    g = (w - w.shift(12)).stack(future_stack=True)
+    g.index.names = ["date", "ticker"]
+    rev = _s(ctx, "revenue").reindex(g.index)
+    return _ratio(g, _guard(rev.abs()))
 
 
 @feature(id="allowance_ratio_change", name="Change in Doubtful-Account Allowance",

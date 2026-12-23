@@ -38,22 +38,65 @@ FACTS = RAW / "sec_facts_long.parquet"
 PIT_QUARTERLY = PROCESSED / "fundamentals_quarterly_pit.parquet"
 
 # Concepts that are stocks (balance-sheet instants) rather than flows.
+# A concept absent from all three sets is silently DROPPED here, which is how
+# 14 newly mapped XBRL concepts reached the feature layer as all-NaN: eleven
+# features computed without error on empty inputs and only the three using
+# _lag4 raised, because a missing column is a KeyError while a missing concept
+# is a NaN Series. Anything added to sec_fundamentals.TAGS must be classified
+# below, and tests/test_pit_concepts.py now fails if it is not.
 INSTANT_CONCEPTS = {
     "assets", "assets_current", "liabilities", "liabilities_current", "equity",
     "cash", "inventory", "receivables", "ppe", "debt_lt", "debt_current",
     "shares_outstanding",
+    # balance-sheet additions (2026-12-23)
+    "deferred_revenue", "allowance_doubtful", "accounts_payable", "goodwill",
+    "intangibles", "op_lease_liab", "pension_funded", "nol_carryforward",
+    "aoci",
 }
 # Flows aggregated to TTM.
 FLOW_CONCEPTS = {
     "revenue", "cogs", "gross_profit", "opinc", "netinc", "cfo", "capex",
     "rnd", "sgna", "sbc", "tax", "interest_exp", "dividends", "buyback",
     "depreciation",
+    # cash-flow / income-statement additions (2026-12-23)
+    "debt_proceeds", "debt_repaid", "equity_proceeds", "goodwill_impair",
+    "restructuring",
 }
 # Per-share / average-share items: use the latest period's value, not a sum.
 LATEST_CONCEPTS = {"eps_diluted", "shares_diluted", "shares_basic"}
 
 Q_MIN, Q_MAX = 60, 120        # days defining a "quarter"
 A_MIN, A_MAX = 330, 400       # days defining a "year"
+
+
+# Filer typos in XBRL dates. VICR filed a 2016 loss carryforward with
+# period_end 6016-06-30; FUL filed one as 2105-11-28; SRPT reported 1980 cash
+# in a 2012 filing. Five such period_end values and 271 period_start values
+# exist in the mid-cap facts, and pandas cannot even hold year 6016 as a
+# nanosecond timestamp, so the whole build raises OutOfBoundsDatetime. These
+# only surfaced when the concept set widened: the corrupt rows were on tags
+# the pipeline previously discarded at ingest.
+DATE_MIN = pd.Timestamp("1990-01-01")
+DATE_MAX = pd.Timestamp("2035-01-01")
+
+
+def _drop_impossible_dates(df: pd.DataFrame) -> pd.DataFrame:
+    """Remove rows whose reported dates cannot be real."""
+    out = df
+    for col in ("period_end", "period_start", "filed"):
+        if col not in out.columns:
+            continue
+        d = pd.to_datetime(out[col], errors="coerce")
+        bad = d.isna() | (d < DATE_MIN) | (d > DATE_MAX)
+        # period_start is legitimately absent for instant (balance-sheet)
+        # facts, so a missing value there is not corruption.
+        if col == "period_start":
+            bad = (~d.isna()) & ((d < DATE_MIN) | (d > DATE_MAX))
+        if bad.any():
+            log.warning("dropping %d row(s) with impossible %s (e.g. %s)",
+                        int(bad.sum()), col, d[bad].iloc[0])
+            out = out[~bad]
+    return out
 
 
 def _classify(df: pd.DataFrame) -> pd.DataFrame:
@@ -147,6 +190,7 @@ def build_pit_quarterly(force: bool = False) -> pd.DataFrame:
 
     facts = pd.read_parquet(FACTS)
     log.info("raw facts: %d rows", len(facts))
+    facts = _drop_impossible_dates(facts)
 
     facts = _classify(facts)
     tag_priority = {t: i for concept, tags in TAGS.items() for i, t in enumerate(tags)}
