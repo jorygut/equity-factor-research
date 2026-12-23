@@ -33,6 +33,39 @@ CIKMAP = REFERENCE / "ticker_cik_map.parquet"
 # Tags we extract. Multiple spellings per concept because filers and eras differ;
 # the panel builder coalesces them in priority order.
 TAGS: dict[str, list[str]] = {
+    # ── EXPANSION (2026-12-23) ──────────────────────────────────────────────
+    # Selected from the literature, not mined for coverage. 4,289 distinct
+    # us-gaap tags are now cached; 233 appear in >=50% of firms. Adding all of
+    # them to a problem with ~130 effective monthly periods would make feature
+    # selection noisier, which is what happened when mid-cap coverage went
+    # 102 -> 138 features and every model got worse. These are chosen because
+    # a published anomaly points at them, and weighted toward FINANCING, which
+    # is the one family that has replicated out of sample here.
+    #
+    # financing -- adjacent to net_share_issuance, the only confirmed signal
+    "debt_proceeds": ["ProceedsFromIssuanceOfLongTermDebt",
+                      "ProceedsFromNotesPayable", "ProceedsFromIssuanceOfDebt"],
+    "debt_repaid": ["RepaymentsOfLongTermDebt", "RepaymentsOfDebt",
+                    "RepaymentsOfNotesPayable"],
+    "equity_proceeds": ["ProceedsFromIssuanceOfCommonStock",
+                        "ProceedsFromIssuanceOfSharesUnderIncentiveAndShareBasedCompensationPlans"],
+    # earnings quality / accruals
+    "deferred_revenue": ["DeferredRevenueCurrent", "ContractWithCustomerLiabilityCurrent",
+                         "DeferredRevenue"],
+    "allowance_doubtful": ["AllowanceForDoubtfulAccountsReceivableCurrent",
+                           "AllowanceForDoubtfulAccountsReceivable"],
+    "accounts_payable": ["AccountsPayableCurrent", "AccountsPayableTradeCurrent"],
+    # published anomalies
+    "goodwill": ["Goodwill"],
+    "goodwill_impair": ["GoodwillImpairmentLoss", "GoodwillAndIntangibleAssetImpairment"],
+    "intangibles": ["FiniteLivedIntangibleAssetsNet", "IntangibleAssetsNetExcludingGoodwill"],
+    "op_lease_liab": ["OperatingLeaseLiability", "OperatingLeaseLiabilityNoncurrent"],
+    "pension_funded": ["DefinedBenefitPlanFundedStatusOfPlan",
+                       "DefinedBenefitPlanBenefitObligation"],
+    "nol_carryforward": ["DeferredTaxAssetsOperatingLossCarryforwards"],
+    "aoci": ["AccumulatedOtherComprehensiveIncomeLossNetOfTax"],
+    "restructuring": ["RestructuringCharges", "RestructuringAndRelatedCostIncurredCost"],
+
     "revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax",
                 "RevenueFromContractWithCustomerIncludingAssessedTax",
                 "Revenues", "SalesRevenueNet", "SalesRevenueGoodsNet"],
@@ -106,6 +139,13 @@ def build_cik_map(force: bool = False) -> pd.DataFrame:
     return df
 
 
+# Bumped when the cache CONTENT contract changes. v1 files were slimmed to
+# TAG_LOOKUP at fetch time; they are refetched rather than silently reused,
+# because a slim file is indistinguishable from a company that simply does not
+# report those tags.
+CACHE_VERSION = 2
+
+
 def _facts_path(cik: str) -> Path:
     return SEC_DIR / f"CIK{cik}.json.gz"
 
@@ -116,24 +156,35 @@ def fetch_company_facts(cik: str) -> dict | None:
     if p.exists():
         try:
             with gzip.open(p, "rt") as f:
-                return json.load(f)
+                cached = json.load(f)
+            if cached.get("_cache_version", 1) >= CACHE_VERSION:
+                return cached
+            # v1: slimmed to TAG_LOOKUP at fetch time. Reusing it would make a
+            # missing tag indistinguishable from a company that never reported
+            # it, so refetch rather than trust it.
         except Exception:
-            p.unlink(missing_ok=True)
+            pass
+        p.unlink(missing_ok=True)
     try:
         r = get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json", kind="sec", timeout=60)
         data = r.json()
     except Exception as e:
         log.warning("companyfacts CIK%s failed: %s", cik, e)
         return None
-    # Store only the tags we care about -- full files are 1-20MB each.
-    slim = {"cik": data.get("cik"), "entityName": data.get("entityName"), "facts": {}}
-    for taxonomy, tags in data.get("facts", {}).items():
-        for tag, payload in tags.items():
-            if tag in TAG_LOOKUP or (taxonomy == "dei" and tag == "EntityCommonStockSharesOutstanding"):
-                slim["facts"].setdefault(taxonomy, {})[tag] = payload
+    # CACHE EVERYTHING. This previously stored only tags already in TAG_LOOKUP,
+    # which discarded 94% of the payload at ingest: a cached file holds ~37
+    # us-gaap tags at 51 KB while the live response carries 571 at 3.7 MB.
+    # Widening the feature set then meant re-downloading the entire universe,
+    # so the filter made the expensive step the one you have to repeat.
+    #
+    # Measured over 45 live firms: 4,289 distinct us-gaap tags, of which 54
+    # appear in >=90% of firms (38 not extracted), 130 in >=75% (104 new) and
+    # 269 in >=50% (233 new). Full caching for 1,561 firms is ~1.2 GB gzipped
+    # against 104 GB free, which is the cheaper side of that trade by far.
+    data["_cache_version"] = CACHE_VERSION
     with gzip.open(p, "wt") as f:
-        json.dump(slim, f)
-    return slim
+        json.dump(data, f)
+    return data
 
 
 def facts_to_long(cik: str, ticker: str, data: dict) -> pd.DataFrame:
