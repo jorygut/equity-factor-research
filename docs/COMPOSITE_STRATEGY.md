@@ -41,6 +41,28 @@ Three consequences, all of which the correlation predicts in advance:
 3. **Sub-period stability**: 0.859 / 0.852 / 0.898 across 2011–2015,
    2016–2020, 2021–2026.
 
+## It holds on universes it was not selected on
+
+`deferred_revenue_growth` was chosen out of a 14-feature family scored on
+**both** equity universes, so neither the S&P 500 nor the S&P 400 is a clean
+test of the *selection*. The S&P 600 names never in the S&P 400 were not in
+that test at all.
+
+| Universe | t | Net Sharpe | Max DD | Names/date | Periods |
+|---|---|---|---|---|---|
+| large cap (S&P 500) | **+3.85** | 0.757 | −15.1% | 382 | 196 |
+| mid cap (S&P 400) *(selected here)* | +5.07 | 0.806 | −7.9% | 313 | 178 |
+| **small cap (S&P 600 only) — out of sample** | **+3.37** | **1.418** | −15.1% | 348 | 68 |
+| mid cap, matched period 2021+ | +3.25 | 0.495 | −7.9% | 451 | 68 |
+
+Read the small-cap row against the **matched-period** mid-cap row, not the
+full history: S&P 600 membership only starts 2021-03. On the same window the
+small-cap book returns 1.418 against mid cap's 0.495, the same
+smaller-is-stronger ordering the single signal showed.
+
+The large-cap row is the more conservative confirmation — 196 periods, a
+different label, a different universe — and it is the one I would weight most.
+
 ## Factor controls
 
 Each factor compounded over the same (t, t+21] window the strategy spans:

@@ -63,3 +63,14 @@ def test_alpha_survives_factor_controls():
     fa = C.factor_alpha().set_index("spec")
     assert fa["alpha_ann"].min() > 0.03
     assert fa.loc["FF5+MOM", "alpha_t"] > 2.5
+
+
+def test_composite_holds_out_of_sample():
+    """S&P 600 names never in the S&P 400 were not in the family sign test
+    that selected deferred_revenue_growth, so they test the SELECTION."""
+    u = C.across_universes().set_index("variant")
+    oos = u.loc["small cap (S&P 600 only) [out of sample]"]
+    assert oos["ic_tstat_nw"] > 2.0, "composite fails out of sample"
+    assert oos["ls_sharpe_net"] > 0.4
+    # And it must hold on large caps, a different label and 196 periods.
+    assert u.loc["large cap (S&P 500)", "ic_tstat_nw"] > 2.5

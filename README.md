@@ -146,7 +146,8 @@ detail in `docs/MIDCAP_REPLICATION.md`.
 | `docs/ASSET_CLASSES.md` | Per-class breadth, drift-neutralisation, and why most classes support nothing |
 | `docs/MIDCAP_REPLICATION.md` | The S&P 400 out-of-sample test and what replicated |
 | `docs/BACKTEST.md` | Twelve models x two universes, leak-free walk-forward, vs two baselines |
-| `docs/ISSUANCE_STRATEGY.md` | The one tradeable result: sizing, costs, capacity, caveats |
+| `docs/COMPOSITE_STRATEGY.md` | **The best result**: two independent signals, 0.876 net Sharpe |
+| `docs/ISSUANCE_STRATEGY.md` | The single-signal predecessor: sizing, costs, capacity, caveats |
 
 ## Gaps
 
@@ -230,7 +231,10 @@ src/reporting/   append-only results store and doc generation
 .venv/bin/python -m src.models.backtest --asset-class us_equity_large
 .venv/bin/python -m src.models.backtest --asset-class us_equity_midsmall
 
-# The one strategy the evidence supports, plus a live position sheet
+# The best result: two independent signals, equal weighted
+.venv/bin/python -m src.models.composite_strategy
+
+# The single-signal predecessor, plus a live position sheet
 .venv/bin/python -m src.models.issuance_strategy
 
 # Models

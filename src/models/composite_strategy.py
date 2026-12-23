@@ -115,6 +115,59 @@ def evaluate(sig: pd.Series, y: pd.Series, label: str) -> dict:
 
 
 AUM_LEVELS = (0, 5e7, 2e8, 5e8, 1e9, 2e9)
+SP600_START = pd.Timestamp("2021-03-31")
+
+
+def across_universes() -> pd.DataFrame:
+    """The composite on universes it was not selected on.
+
+    deferred_revenue_growth was picked out of a 14-feature family scored on
+    BOTH equity universes, so neither the S&P 500 nor the S&P 400 is a clean
+    out-of-sample test for the SELECTION. The S&P 600 names that were never in
+    the S&P 400 were not in that test at all, and are.
+
+    The 2021+ mid-cap row is there so the small-cap number is read against a
+    matched period rather than against the full mid-cap history: S&P 600
+    membership only begins in 2021-03.
+    """
+    from src.features.engine import FeatureContext, compute_all
+    from src.validation.evaluate import load_eval_data
+    from src.validation.evaluate_midsmall import build_context
+    from src.validation.confirm_midsmall import build_labels, investable
+    from src.data.prices_midsmall import universe_membership
+
+    registry.load_all()
+    rows = []
+    fL, lL = load_eval_data()
+    r = evaluate(build_signal(fL), lL["mktadj_fwd_21"], "large cap (S&P 500)")
+    if r:
+        rows.append(r)
+
+    ctx = build_context()
+    fm = compute_all(ctx, asset_class="us_equity_midsmall")
+    if "date" in fm.columns:
+        fm = fm.set_index(["date", "ticker"]).sort_index()
+    y = build_labels(ctx)
+    inv = investable(ctx)
+    idx = inv.index[inv.to_numpy().astype(bool)]
+    mem = universe_membership()
+    sp400 = set(mem.loc[mem["index_name"] == "sp400", "ticker"].unique())
+    sp600 = set(mem.loc[mem["index_name"] == "sp600", "ticker"].unique())
+    comp = build_signal(fm)
+
+    c4 = comp.reindex(idx[idx.get_level_values("ticker").isin(sp400)])
+    r = evaluate(c4, y, "mid cap (S&P 400) [selected here]")
+    if r:
+        rows.append(r)
+    c6 = comp.reindex(idx[idx.get_level_values("ticker").isin(sp600 - sp400)])
+    r = evaluate(c6, y, "small cap (S&P 600 only) [out of sample]")
+    if r:
+        rows.append(r)
+    r = evaluate(c4[c4.index.get_level_values("date") >= SP600_START], y,
+                 "mid cap, matched period 2021+")
+    if r:
+        rows.append(r)
+    return pd.DataFrame(rows)
 
 
 def factor_alpha() -> pd.DataFrame:
@@ -217,12 +270,14 @@ def run() -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    fa, cc = factor_alpha(), capacity_curve()
+    fa, cc, au = factor_alpha(), capacity_curve(), across_universes()
     df = run()
     print("\n" + "=" * 104)
     print("COMPOSITE STRATEGY -- net_share_issuance + deferred_revenue_growth, S&P 400")
     print("=" * 104)
     print(df.to_string(index=False, float_format=lambda v: f"{v:8.3f}"))
+    print("\n--- across universes (S&P 600 is out of sample for the selection) ---")
+    print(au.to_string(index=False, float_format=lambda v: f"{v:8.3f}"))
     print("\n--- factor-controlled alpha ---")
     print(fa.to_string(index=False, float_format=lambda v: f"{v:8.3f}"))
     print("\n--- capacity under liquidity-aware costs ---")
