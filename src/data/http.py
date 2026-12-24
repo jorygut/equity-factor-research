@@ -36,7 +36,7 @@ class RateLimiter:
 
 # Per-source rate limits (requests/sec). Wikipedia throttles anonymous API
 # traffic aggressively, so it gets the slowest lane.
-RATE_LIMITS = {"sec": SEC_RATE_LIMIT, "wiki": 1.0, "pageviews": 1.0, "stooq": 2.0, "fred": 3.0, "cboe": 1.0, "generic": 5.0}
+RATE_LIMITS = {"sec": SEC_RATE_LIMIT, "wiki": 1.0, "pageviews": 1.0, "stooq": 2.0, "fred": 3.0, "cboe": 1.0, "usaspending": 3.0, "generic": 5.0}
 
 # Wikipedia's API policy asks for a descriptive UA with contact details.
 WIKI_UA = f"quant-research/0.1 ({CONTACT_EMAIL}) python-requests"
@@ -105,6 +105,32 @@ def get(url: str, *, kind: str = "generic", params: dict | None = None,
         log.warning("GET %s -> %s", url[:110], r.status_code)
     r.raise_for_status()
     return r
+
+
+_post_sessions: dict[str, requests_cache.CachedSession] = {}
+
+
+@retry(stop=stop_after_attempt(5),
+       wait=wait_exponential(multiplier=2, min=3, max=90),
+       retry=retry_if_exception_type((requests.RequestException,)),
+       reraise=True)
+def post_json(url: str, payload: dict, *, kind: str = "generic", timeout: int = 60) -> dict:
+    """POST a JSON body and return the parsed response, cached on URL + body.
+
+    For search APIs (USAspending) that take their query as a POST body. A
+    separate session is used because the GET sessions do not cache POST.
+    """
+    if kind not in _post_sessions:
+        _post_sessions[kind] = requests_cache.CachedSession(
+            str(CACHE / f"{kind}_post"), backend="sqlite", expire_after=30 * 24 * 3600,
+            allowable_codes=(200,), allowable_methods=("POST",), stale_if_error=True)
+    _limiter(kind).wait()
+    r = _post_sessions[kind].post(url, json=payload, timeout=timeout,
+                                  headers={"User-Agent": BROWSER_UA})
+    if r.status_code != 200:
+        log.warning("POST %s -> %s", url[:110], r.status_code)
+    r.raise_for_status()
+    return r.json()
 
 
 # ── curl fallback ────────────────────────────────────────────────────────────
