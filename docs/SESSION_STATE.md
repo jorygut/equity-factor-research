@@ -1,6 +1,6 @@
 # Session state — resume here
 
-Last updated **2026-12-23**. Working tree clean at `70e55d8`, 262 tests
+Last updated **2026-12-24**. 262 tests
 passing, everything pushed to `github.com/jorygut/equity-factor-research`.
 
 **172 features · 757 trials · 393 feature × asset-class evaluations · 10 asset
@@ -47,31 +47,24 @@ Run it: `python -m src.models.composite_strategy`
 
 ## Next steps, in my recommended order
 
-### 1. Weekly panel — the structural fix *(my pick)*
-~130 → ~550 effective periods. This attacks the binding constraint rather than
-adding features to a problem that lacks observations. It is the change most
-likely to produce a model that finally beats the two-feature composite.
-Largest piece of work; touches `src/data/panel.py`, the label contract
-(`{kind}_fwd_{h}`) and the CV fold construction.
+### ~~Weekly panel~~ — dropped 2026-12-23, it would not help
+The plan was ~130 → ~550 effective periods. Measured, it does not happen: the
+composite's t is +3.57 on 178 monthly periods and +3.09 on 712 weekly ones
+(a real 4× would give ≈ +7). Precision depends on calendar span, not sampling
+frequency (Merton 1980). See `src/validation/sampling_frequency.py` and
+FINDINGS §3. Don't revisit unless the target is a fast-decaying signal.
 
-### 2. USAspending federal contracts
+### 1. USAspending federal contracts *(in progress)*
 Verified reachable, free, no key:
 `POST https://api.usaspending.gov/api/v2/search/spending_by_award/`.
 Genuinely *different* information (government revenue visibility) rather than
 more balance-sheet ratios. Main risk is ticker ↔ recipient-name matching,
 which is messy and needs hard validation before any feature is built on it.
 
-### 3. Pipeworx — operations, not research
+### 2. Pipeworx — operations, not research
 Account: Jory Gutman, free tier (200 calls/day once authenticated).
 
-**Setup is incomplete.** `claude mcp add` registered it under project
-`/Users/student`, but work happens in `/Users/student/quant_research`, so it
-will not load. Fix with user scope, then restart and `/mcp`:
-
-```bash
-claude mcp remove pipeworx
-claude mcp add --transport http --scope user pipeworx https://gateway.pipeworx.io/oauth/mcp
-```
+**Setup is done**: connected and signed in as of 2026-12-23 (`/mcp`).
 
 **Assessed by direct anonymous testing, not just the docs** — it is an
 LLM question-router (~7 s per call returning prose with citations), not a bulk
@@ -89,7 +82,7 @@ So **do not use it for panel construction.** Where it earns its keep is
 
 A handful of calls a day, well inside the free tier.
 
-### 4. `equity_option` still blocked
+### 3. `equity_option` still blocked
 4 features, no instrument panel. Chain logger accumulates via
 `python -m src.options.chain_logger --daily --universe --top 120` (idempotent).
 2 snapshots held; a rank IC needs ≥24 monthly cross-sections, so ~2028-12 at

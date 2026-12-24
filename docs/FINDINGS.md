@@ -303,6 +303,24 @@ A corollary, also counterintuitive: **hyperparameter tuning actively hurt**
 (net Sharpe 0.49 tuned vs 0.91 untuned). The inner validation split is small
 enough that Optuna overfits it.
 
+### Sampling more often does not raise the effective sample
+
+A weekly panel was proposed as the structural fix, to turn ~130 monthly periods
+into ~550. That is wrong. The precision of an estimated mean return depends on
+the calendar span of the data, not on how finely it is cut (Merton 1980).
+`src/validation/sampling_frequency.py` measures it on the composite: the
+month-end signal held fixed, with its long-short return measured once over 20
+days and again as four 5-day blocks.
+
+| Sampling | Periods | t |
+|---|---|---|
+| monthly, 20d | 178 | +3.57 |
+| weekly, 5d | 712 | +3.09 (Newey–West(4): +3.33) |
+| what 4× effective N would give | | ≈ +7.1 |
+
+The constraint is ~15 years of history. A weekly grid would only help signals
+whose premium decays within a week, and neither composite component is one.
+
 ---
 
 ## 4. Feature results
