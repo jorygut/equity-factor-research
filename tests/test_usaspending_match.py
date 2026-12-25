@@ -49,3 +49,24 @@ def test_fuzzy_only_is_not_a_match():
     with _fake(res):
         m = U.match_names(["Acme Corp"])
     assert m["status"] == "fuzzy" and m["ueis"] == []
+
+
+def test_fiscal_to_calendar():
+    import pandas as pd
+    assert U.fiscal_to_calendar(2009, 1) == pd.Period("2008-10", "M")
+    assert U.fiscal_to_calendar(2009, 3) == pd.Period("2008-12", "M")
+    assert U.fiscal_to_calendar(2009, 4) == pd.Period("2009-01", "M")
+    assert U.fiscal_to_calendar(2026, 12) == pd.Period("2026-09", "M")
+
+
+def test_single_letters_are_identity():
+    # Stripping "A" made L.A. Brands match L Brands.
+    assert U.normalize_name("L.A. BRANDS LLC") != U.normalize_name("L Brands")
+
+
+def test_feature_path_never_fetches(tmp_path, monkeypatch):
+    import pytest
+    monkeypatch.setattr(U, "OBLIG_PATH", tmp_path / "missing.parquet")
+    monkeypatch.setattr(U, "post_json", lambda *a, **k: pytest.fail("network call from feature path"))
+    with pytest.raises(FileNotFoundError):
+        U.build_obligations(fetch=False)
