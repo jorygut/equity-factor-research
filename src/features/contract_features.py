@@ -33,7 +33,7 @@ LAG_MONTHS = 3
 MIN_OBLIG = 1e6          # a prior-period base below $1M makes growth meaningless
 # Last action month trusted before the parent-hierarchy break. None = no cut.
 # Set from the matched-share diagnostic, before any feature is evaluated.
-HIERARCHY_BREAK: pd.Timestamp | None = None
+HIERARCHY_BREAK: pd.Timestamp | None = pd.Timestamp("2023-09-30")   # PREREGISTRATION amendment 1
 
 CITE_BACKLOG = ("Rajgopal, Shevlin & Venkatachalam (2003, RAST), 'Does the stock "
                 "market fully appreciate the implications of leading indicators "

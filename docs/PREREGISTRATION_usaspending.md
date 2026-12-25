@@ -67,3 +67,37 @@ services. A clean pass would be the surprise.
 ## Trial budget
 
 757 trials to date. This adds **4 features × 2 universes = 8**, for **765**.
+
+---
+
+## Amendment 1 — 2026-12-24, committed before any feature was computed
+
+Data-validation findings, none of them using returns:
+
+**Identity.** Exact name matching alone produced homonyms on single-word
+names (AIG → "AMERICAN INC", FB → "META GROUP INTERNATIONAL", GHC → Graham
+Corp). Every matched parent is now checked against the SEC filer's business
+state (single-word names: every parent must agree; multi-word names: one
+parent under the name must agree). **399 tickers, 524 parents.** Reused
+tickers are handled by using a parent only while the ticker carried the
+company name it matched through.
+
+**Hierarchy break → sample end.** USAspending re-parented subsidiaries to
+themselves starting in FY2024 (Maximus Federal Services moved off MAXIMUS
+INC). Measured on the matched set:
+
+| FY | matched share of all federal contracts | tickers falling >80% | median YoY |
+|---|---|---|---|
+| 2022 | 39.3% | 5.6% | 1.03 |
+| 2023 | 35.4% | 6.3% | 1.00 |
+| 2024 | 27.7% | 18.6% | 0.73 |
+
+Total obligations were flat (FY2023 $746bn, FY2024 $741bn), so this is the
+data, not the government. **The last action month used is 2023-09
+(`HIERARCHY_BREAK`).** With the 3-month publication lag, the evaluation
+window ends at the **2023-12** rebalance. Recovering post-break history
+through the children endpoint is deferred: it lists subsidiaries without
+dates, so it would credit divested units to their former parents.
+
+Everything else in this document — features, signs, thresholds, breadth
+floor, trial count — is unchanged.
