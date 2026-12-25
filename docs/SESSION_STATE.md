@@ -1,9 +1,9 @@
 # Session state — resume here
 
-Last updated **2026-12-24**. 262 tests
-passing, everything pushed to `github.com/jorygut/equity-factor-research`.
+Last updated **2026-12-24**. 280 tests passing (`.venv/bin/python -m pytest`,
+~2 min). Local commits since `8219458` are **not pushed**.
 
-**172 features · 757 trials · 393 feature × asset-class evaluations · 10 asset
+**176 features · 765 trials · 397 feature × asset-class evaluations · 10 asset
 classes.**
 
 ---
@@ -54,12 +54,18 @@ composite's t is +3.57 on 178 monthly periods and +3.09 on 712 weekly ones
 frequency (Merton 1980). See `src/validation/sampling_frequency.py` and
 FINDINGS §3. Don't revisit unless the target is a fast-decaying signal.
 
-### 1. USAspending federal contracts *(in progress)*
-Verified reachable, free, no key:
-`POST https://api.usaspending.gov/api/v2/search/spending_by_award/`.
-Genuinely *different* information (government revenue visibility) rather than
-more balance-sheet ratios. Main risk is ticker ↔ recipient-name matching,
-which is messy and needs hard validation before any feature is built on it.
+### ~~USAspending federal contracts~~ — done 2026-12-24, null
+Pre-registered backlog family: large cap t = −0.36 / +1.16 / −0.02, mid cap
+below the 50-name breadth floor, sign test 1/3. FINDINGS §6e. Not to be
+re-cut. The matcher (`src/data/usaspending.py`, 399 verified tickers) is
+reusable; know its two hazards: dormant parent records, and the FY2024
+re-parenting break (data after 2023-09 is not trustworthy without
+subsidiary recovery).
+
+### 1. Next new-information source *(open)*
+The lesson of the last two attempts: the binding constraint is history, and a
+new source must cover **most of the universe** to clear the breadth floor on
+mid caps. Sector-concentrated sources (contracts: Industrials + IT) cannot.
 
 ### 2. Pipeworx — operations, not research
 Account: Jory Gutman, free tier (200 calls/day once authenticated).

@@ -606,6 +606,36 @@ this much searching, even that shortlist reduces to two:
 
 ---
 
+## 6e. Federal contracts (USAspending): a clean null
+
+Pre-registered in `docs/PREREGISTRATION_usaspending.md` (plus amendment 1,
+committed before computation). The hypothesis was the order-backlog effect
+(Rajgopal, Shevlin & Venkatachalam 2003): federal contract obligations reach
+the public record before revenue does, like `deferred_revenue_growth`.
+
+| Feature | Sign | Large cap t | Mid cap |
+|---|---|---|---|
+| `fed_obligation_growth` | + | −0.36 | 31 names/date: below the 50 floor |
+| `fed_obligation_accel` | + | +1.16 | 28: below the floor |
+| `fed_obligation_to_revenue_chg` | + | −0.02 | 43: below the floor |
+| `fed_dependence` (control) | 0 | +0.37 | 45: below the floor |
+
+Sign test 1 / 3 evaluable (pass needed ≥ 5 of 6, now unreachable). Nothing
+reaches |t| = 2. Correlations with the composite are all below 0.07, so a
+signal would have been incremental; there is none. **No variants were tried
+after seeing this**: the construction was fixed in advance, and searching
+over constructions after a null is how the original headline was lost.
+
+The lasting value is the identity work, which any future use of this source
+needs: `src/data/usaspending.py` maps 399 tickers to state-verified parent
+recipients, handles reused tickers, and documents two data hazards. First,
+search results ranked by recent amount hide dormant parent records (SAIC).
+Second, USAspending re-parented subsidiaries in FY2024, so obligation series
+break there (the matched share of all contracts fell from 35.4% to 27.7% while
+the total was flat).
+
+---
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same
