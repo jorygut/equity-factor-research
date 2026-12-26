@@ -78,3 +78,39 @@ large caps. The window is ~2013-08 to 2026-12, about 160 monthly periods.
 ## Trial budget
 
 765 trials to date. This adds **4 features × 2 universes = 8**, for **773**.
+
+---
+
+## Amendment 1 — 2026-12-26, before any feature was computed
+
+Data validation, no returns used. The 2014-12-31 quarter had 2,994
+qualifying filers against 3,543 and 3,870 on either side. The statutory
+deadline that quarter was **day 48**: 2015-02-14 was a Saturday and
+2015-02-16 was Presidents' Day. The same thing recurs in 2026. The on-time
+window is therefore **48 days**, and a quarter is usable from **period end
++ 49 days**. The 2018-12-31 holdings still first enter at the 2019-02-28
+rebalance. Nothing else changes.
+
+The first data set (filings made in 2013Q2) holds only 83 original
+13F-HRs, the tail of the switch to XML filing, and none of them clear the
+deadline filter. **The first usable quarter is 2013-06-30**, not
+2013-03-31. Change features therefore start at the 2013-11 rebalance, and
+the short-horizon feature, which needs two prior quarters of churn, starts
+at 2014-05.
+
+**Identity rule, tightened after a hand audit of the map** (no returns
+used). Matching on the first token alone linked unrelated issuers that
+share a generic first word and, for a quarter, a share price: Coherent to
+Cohen & Steers, First Financial to First Trust ETFs, American Axle to
+American Public Education. The rule is now:
+
+- the first token must be a prefix match **and** the second tokens must
+  share their first 3 letters;
+- a one-word name must match the other's first word exactly;
+- the strong match must hold in **at least 2 quarters**;
+- assignment is one-to-one within a quarter, with the most-held CUSIP first,
+  so a stale CUSIP that a few filers still report loses to the live one.
+
+Result: 1,535 tickers and 1,635 CUSIPs. Only one CUSIP maps to two tickers:
+Google class A in 2013, around the share-class split. Coverage of tickers
+priced at the quarter end is 97.8–99.1% in every year.

@@ -8,8 +8,8 @@ WHAT IS KEPT, and why (point in time):
   * Original 13F-HR filings only. Amendments (13F-HR/A) are dropped: they
     arrive months late and restate what was known, so using them would put
     later knowledge into an earlier quarter.
-  * Filed within DEADLINE_DAYS of the period end (45 days statutory, +2 for a
-    deadline landing on a weekend). Late originals are dropped for the same
+  * Filed within DEADLINE_DAYS of the period end (45 days statutory, +3 for a
+    deadline landing on a Saturday before a Monday holiday). Late originals are dropped for the same
     reason. The quarter is usable from period end + DEADLINE_DAYS + 1.
   * If a manager filed more than one original for a period, the last one
     filed by the deadline wins.
@@ -25,11 +25,11 @@ unit slip and leaves the share count intact.
 
 IDENTITY (CUSIP -> ticker). There is no free historical CUSIP-ticker table,
 so links are earned:
-  1. Strong match: in some quarter the CUSIP's implied price is within
-     PRICE_TOL_STRONG of the ticker's as-traded quarter-end close AND the
-     issuer name's first token agrees with a name the ticker carried in an
-     index roster (4-character prefix, because 13F names are abbreviated:
-     "INTL BUSINESS MACHS").
+  1. Strong match: in at least STRONG_MIN_PERIODS quarters the CUSIP's
+     implied price is within PRICE_TOL_STRONG of the ticker's as-traded
+     quarter-end close AND the issuer name agrees with a name the ticker
+     carried in an index roster (`names_agree`: first two tokens, allowing
+     the abbreviations 13F names use, "INTL BUSINESS MACHS").
   2. A strongly linked CUSIP is then assigned to the ticker in every quarter
      where its price agrees within PRICE_TOL_KEEP. This follows renames
      (FACEBOOK -> META keeps its CUSIP) without following a reused ticker to
@@ -59,7 +59,7 @@ CUSIP_MAP = REFERENCE / "f13_cusip_ticker_map.parquet"
 HOLDINGS = PROCESSED / "f13_holdings_mapped.parquet"
 FILERS = PROCESSED / "f13_filers.parquet"
 
-DEADLINE_DAYS = 47
+DEADLINE_DAYS = 48          # 45 + Saturday + Presidents' Day Monday (2015-02-17, 2026-02-17)
 FORM_CHANGE = pd.Timestamp("2023-01-03")
 UNIT_ERR = 2.0
 PRICE_TOL_STRONG = 0.015
@@ -92,7 +92,9 @@ def norm_cusip(s: pd.Series) -> pd.Series:
 
 
 def _read(z: zipfile.ZipFile, name: str, cols: list[str]) -> pd.DataFrame:
-    with z.open(name) as f:
+    # one window (2025-06..08) nests its tables in a folder
+    member = next(n for n in z.namelist() if n.rsplit("/", 1)[-1] == name)
+    with z.open(member) as f:
         return pd.read_csv(f, sep="\t", usecols=cols, dtype=str, quoting=3,
                            on_bad_lines="skip", low_memory=False)
 
@@ -177,8 +179,7 @@ def build_cusip_stats(force: bool = False) -> pd.DataFrame:
         med = g.groupby("cusip")["px"].transform("median")
         ok = unit_ok(g["px"] / med)
         st = g.groupby("cusip").agg(holders=("filer", "nunique"),
-                                    issuer=("issuer", lambda s: s.mode().iat[0]),
-                                    cls=("cls", lambda s: s.mode().iat[0] if s.notna().any() else ""),
+                                    issuer=("issuer", "first"), cls=("cls", "first"),
                                     px=("px", "median"))
         st["shares"] = g[ok].groupby("cusip")["shares"].sum()
         st["period"] = per
@@ -215,13 +216,43 @@ def quarter_end_prices(periods: pd.DatetimeIndex) -> pd.DataFrame:
     raw = w * cf
     s = raw.stack().rename("close").reset_index()
     s.columns = ["period", "ticker", "close"]
-    return s
+    cfl = cf.stack().rename("cf").reset_index()
+    cfl.columns = ["period", "ticker", "cf"]
+    return s.merge(cfl, on=["period", "ticker"], how="left")
 
 
-def _tok(name: str) -> str:
+STRONG_MIN_PERIODS = 2
+
+
+def _tok(name: str) -> tuple[str, ...]:
     from src.data.usaspending import normalize_name
-    n = normalize_name(name)
-    return n.split()[0][:4] if n else ""
+    return tuple(normalize_name(name).split()[:2])
+
+
+def _first_ok(a: str, b: str) -> bool:
+    if len(a) < 3 or len(b) < 3:
+        return a == b and a != ""
+    return a.startswith(b) or b.startswith(a)
+
+
+def names_agree(a: tuple[str, ...], b: tuple[str, ...]) -> bool:
+    """Issuer name vs a roster name.
+
+    First tokens: one a prefix of the other (13F abbreviates). A shared stem
+    is not enough: COHEN & STEERS and COHERENT both start "COHE".
+    Second tokens, when both names have one: same first 3 letters
+    ("MACHS" / "MACHINES"). If either name is one word, it must match the
+    other's first word exactly. Without this, generic first words link unrelated
+    issuers: FIRST FINANCIAL BANCORP to FIRST TRUST ETFs, AMERICAN AXLE to
+    AMERICAN PUBLIC EDUCATION.
+    """
+    if not a or not b:
+        return False
+    if len(a) >= 2 and len(b) >= 2:
+        return _first_ok(a[0], b[0]) and a[1][:3] == b[1][:3]
+    # one-word name: no second token to guard a prefix ("FIRSTCASH" would
+    # take "FIRST TRUST"), so the word must match exactly
+    return a[0] == b[0]
 
 
 def build_map(force: bool = False) -> pd.DataFrame:
@@ -234,7 +265,7 @@ def build_map(force: bool = False) -> pd.DataFrame:
     periods = pd.DatetimeIndex(sorted(st["period"].unique()))
     qp = quarter_end_prices(periods)
     tn = ticker_names()
-    toks = {r.ticker: {_tok(n) for n in r.names} - {""} for r in tn.itertuples()}
+    toks = {r.ticker: {_tok(n) for n in r.names} - {()} for r in tn.itertuples()}
     st = st.assign(tok=st["issuer"].map(_tok))
 
     # candidate pairs: same period, price within KEEP tolerance. Join on a
@@ -249,18 +280,23 @@ def build_map(force: bool = False) -> pd.DataFrame:
     c = pd.concat(cand, ignore_index=True).drop_duplicates(["period", "ticker", "cusip"])
     c["perr"] = (c["px"] / c["close"] - 1).abs()
     c = c[c["perr"] <= PRICE_TOL_KEEP]
-    c["name_ok"] = [t in toks.get(k, set()) for t, k in zip(c["tok"], c["ticker"])]
+    c["name_ok"] = [any(names_agree(t, u) for u in toks.get(k, ())) for t, k in zip(c["tok"], c["ticker"])]
     strong = c[(c["perr"] <= PRICE_TOL_STRONG) & c["name_ok"]]
-    links = strong[["ticker", "cusip"]].drop_duplicates()
+    nstrong = strong.groupby(["ticker", "cusip"])["period"].nunique()
+    links = nstrong[nstrong >= STRONG_MIN_PERIODS].reset_index()[["ticker", "cusip"]]
     c = c.merge(links, on=["ticker", "cusip"])
-    # one cusip per (period, ticker): closest price, then most holders
-    c = c.sort_values(["period", "ticker", "perr", "holders"], ascending=[True, True, True, False])
-    c = c.drop_duplicates(["period", "ticker"], keep="first")
-    # one ticker per (period, cusip): closest price; exact ties dropped
-    c = c.sort_values(["period", "cusip", "perr"])
-    first = c.groupby(["period", "cusip"])["perr"].transform("min")
-    nbest = c.assign(best=c["perr"] == first).groupby(["period", "cusip"])["best"].transform("sum")
-    c = c[(c["perr"] == first) & (nbest == 1)]
+    # one-to-one per period, greedy: most-held CUSIP first (a stale CUSIP a
+    # few filers still report loses to the live one), then closest price
+    # (share classes of one issuer: GOOGL takes class A, GOOG class C).
+    c = c.sort_values(["period", "holders", "perr"], ascending=[True, False, True])
+    keep = []
+    for _, g in c.groupby("period", sort=False):
+        used_t, used_c = set(), set()
+        for i, t, cu in zip(g.index, g["ticker"], g["cusip"]):
+            if t in used_t or cu in used_c:
+                continue
+            used_t.add(t); used_c.add(cu); keep.append(i)
+    c = c.loc[keep]
     out = c[["period", "ticker", "cusip", "issuer", "cls", "px", "close", "perr", "name_ok", "holders"]]
     out = out.sort_values(["ticker", "period"]).reset_index(drop=True)
     out.to_parquet(CUSIP_MAP, index=False)
@@ -286,6 +322,115 @@ def build_holdings(force: bool = False) -> pd.DataFrame:
     out.to_parquet(HOLDINGS, index=False)
     log.info("holdings: %d rows", len(out))
     return out
+
+
+PANEL = PROCESSED / "f13_panel.parquet"
+CHURN_LOOKBACK = 4          # quarters of churn averaged for the horizon class
+CHURN_MIN = 2
+
+
+def _qprev(p: pd.Timestamp) -> pd.Timestamp:
+    return (p.to_period("Q") - 1).to_timestamp(how="end").normalize()
+
+
+def build_panel(force: bool = False) -> pd.DataFrame:
+    """(period, ticker) aggregates the features need. Share counts are on
+    TODAY's split basis (x cumulative split factor at the period end), the
+    same basis as the repo's shares_clean.
+
+    holders        managers holding the stock
+    d_breadth      CHS: (holders_t - holders_{t-1}) / continuing filers, over
+                   managers that filed in both quarters
+    inst_shares    sum of unit-consistent 13F shares
+    st_d_shares    change in shares held by short-horizon managers (top
+                   churn tercile, churn averaged over the PRIOR quarters),
+                   same manager set in both quarters
+    """
+    if PANEL.exists() and not force:
+        return pd.read_parquet(PANEL)
+    h = build_holdings()
+    h["ticker"] = h["ticker"].astype(str)
+    periods = pd.DatetimeIndex(sorted(h["period"].unique()))
+    qp = quarter_end_prices(periods)
+    h = h.merge(qp, on=["period", "ticker"], how="left")
+    h["cf"] = h["cf"].fillna(1.0)
+    h["sh"] = (h["shares"] * h["cf"]).where(h["unit_ok"])       # today's basis; NaN = bad units
+    h["px"] = h["close"] / h["cf"]                                # today's basis price
+    by = {p: g[["filer", "ticker", "sh", "px"]] for p, g in h.groupby("period")}
+    del h
+
+    churn: dict[pd.Timestamp, pd.Series] = {}
+    rows = []
+    for p1 in periods:
+        g1 = by[p1]
+        base = g1.groupby("ticker").agg(holders=("filer", "nunique"), inst_shares=("sh", "sum"))
+        base["d_breadth"] = np.nan
+        base["st_d_shares"] = np.nan
+        p0 = _qprev(p1)
+        if p0 in by:
+            g0 = by[p0]
+            cont = np.intersect1d(g0["filer"].unique(), g1["filer"].unique())
+            a = g0[g0["filer"].isin(cont)]
+            b = g1[g1["filer"].isin(cont)]
+            n0 = a.groupby("ticker")["filer"].nunique()
+            n1 = b.groupby("ticker")["filer"].nunique()
+            idx = n0.index.union(n1.index)
+            base["d_breadth"] = ((n1.reindex(idx, fill_value=0) - n0.reindex(idx, fill_value=0))
+                                 / len(cont)).reindex(base.index)
+            # filer x ticker share changes; not held = 0, bad units = NaN (pair dropped)
+            m = a.merge(b, on=["filer", "ticker"], how="outer", suffixes=("0", "1"))
+            m["sh0"] = m["sh0"].where(m["px0"].notna() | m["sh0"].isna(), np.nan)
+            held0 = m["px0"].notna()
+            held1 = m["px1"].notna()
+            m["sh0"] = np.where(held0, m["sh0"], 0.0)
+            m["sh1"] = np.where(held1, m["sh1"], 0.0)
+            m = m.dropna(subset=["sh0", "sh1"])
+            m["d"] = m["sh1"] - m["sh0"]
+            # churn at p1: trades valued at p1 price; positions at their own period's price
+            pxt = qp[qp["period"] == p1].set_index("ticker")
+            px1 = (pxt["close"] / pxt["cf"].fillna(1.0)).reindex(m["ticker"]).to_numpy()
+            pxt0 = qp[qp["period"] == p0].set_index("ticker")
+            px0 = (pxt0["close"] / pxt0["cf"].fillna(1.0)).reindex(m["ticker"]).to_numpy()
+            m["tv"] = m["d"] * px1
+            m["v1"] = m["sh1"] * px1
+            m["v0"] = m["sh0"] * px0
+            f = m.groupby("filer").agg(buy=("tv", lambda x: x[x > 0].sum()),
+                                       sell=("tv", lambda x: -x[x < 0].sum()),
+                                       v1=("v1", "sum"), v0=("v0", "sum"))
+            denom = (f["v1"] + f["v0"]) / 2
+            churn[p1] = (np.minimum(f["buy"], f["sell"]) / denom.where(denom > 0)).dropna()
+            # horizon class from churn of the PRIOR quarters only
+            prior = [churn[q] for q in sorted(churn) if q < p1][-CHURN_LOOKBACK:]
+            if prior:
+                cr = pd.concat(prior, axis=1)
+                cr = cr[cr.notna().sum(axis=1) >= CHURN_MIN].mean(axis=1)
+                if len(cr) >= 30:
+                    st = cr.index[cr >= cr.quantile(2 / 3)]
+                    base["st_d_shares"] = (m[m["filer"].isin(st)].groupby("ticker")["d"].sum()
+                                           .reindex(base.index).fillna(0.0))
+        base["period"] = p1
+        rows.append(base.reset_index())
+        log.info("panel %s: %d tickers", p1.date(), len(base))
+    out = _require_previous(pd.concat(rows, ignore_index=True))
+    out.to_parquet(PANEL, index=False)
+    return out
+
+
+def _require_previous(out: pd.DataFrame) -> pd.DataFrame:
+    """A change needs the ticker mapped in BOTH quarters. Otherwise its
+    holders at t-1 read as zero and the whole position looks like new buying."""
+    prev = out[["ticker", "period"]].assign(period=lambda d: d["period"].map(
+        lambda p: (p.to_period("Q") + 1).to_timestamp(how="end").normalize()), had_prev=True)
+    out = out.drop(columns="had_prev", errors="ignore").merge(prev, on=["ticker", "period"], how="left")
+    miss = out["had_prev"].isna()
+    out.loc[miss, ["d_breadth", "st_d_shares"]] = np.nan
+    return out.drop(columns="had_prev")
+
+
+def load_panel() -> pd.DataFrame:
+    if not PANEL.exists():
+        _cached_only(PANEL)
+    return pd.read_parquet(PANEL)
 
 
 def _cached_only(path: Path):
@@ -315,3 +460,4 @@ if __name__ == "__main__":
         build_cusip_stats(force=a.force)
         build_map(force=a.force)
         build_holdings(force=a.force)
+        build_panel(force=a.force)
