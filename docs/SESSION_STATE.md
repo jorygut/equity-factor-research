@@ -1,9 +1,9 @@
 # Session state — resume here
 
-Last updated **2026-12-24**. 280 tests passing (`.venv/bin/python -m pytest`,
-~2 min). Local commits since `8219458` are **not pushed**.
+Last updated **2026-12-26**. 280 tests passing (`.venv/bin/python -m pytest`,
+~2 min). Local commits since `a68bc8c` are **not pushed**.
 
-**176 features · 765 trials · 397 feature × asset-class evaluations · 10 asset
+**180 features · 773 trials · 405 feature × asset-class evaluations · 10 asset
 classes.**
 
 ---
@@ -61,6 +61,15 @@ re-cut. The matcher (`src/data/usaspending.py`, 399 verified tickers) is
 reusable; know its two hazards: dormant parent records, and the FY2024
 re-parenting break (data after 2023-09 is not trustworthy without
 subsidiary recovery).
+
+### ~~13F institutional holdings~~ — done 2026-12-26, null
+Pre-registered family with full breadth (424 large / 282 mid names per
+date, 2013-11 to 2026-12). Sign test 3/6, best right-direction t +1.06
+(`st_inst_ownership_chg`, mid). FINDINGS §6f. Not to be re-cut. Reusable:
+`src/data/form13f.py` (CUSIP→ticker map at 98–99% coverage, per-manager
+holdings `f13_holdings_mapped.parquet`, churn). Build: `python -m
+src.data.form13f --build` (~1 h on this machine, swaps at 8 GB). Generic
+evaluator: `python -m src.validation.evaluate_family <family>`.
 
 ### 1. Next new-information source *(open)*
 The lesson of the last two attempts: the binding constraint is history, and a

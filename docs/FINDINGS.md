@@ -636,6 +636,52 @@ the total was flat).
 
 ---
 
+## 6f. Institutional holdings (Form 13F): a clean null, with full breadth
+
+Pre-registered in `docs/PREREGISTRATION_13f.md` (plus amendment 1,
+committed before computation). The source was chosen because it fixes what
+sank the contracts test: 13F covers essentially every S&P 1500 stock. It
+did. Median breadth was 424–431 names per date on large caps and 282–288 on
+mid caps, across 152–161 monthly dates (2013-11 to 2026-12).
+
+| Feature | Sign | Large cap t | Mid cap t |
+|---|---|---|---|
+| `inst_breadth_chg` (Chen, Hong & Stein 2002) | + | +0.08 | −0.24 |
+| `inst_ownership_chg` (Sias, Starks & Titman 2006) | + | **−1.78** | −0.40 |
+| `st_inst_ownership_chg` (Yan & Zhang 2009) | + | +0.38 | +1.06 |
+| `inst_ownership` (control) | 0 | −0.30 | −1.15 |
+
+Sign test **3 / 6**, which is chance. Nothing reaches |t| = 2 in the
+pre-registered direction. The largest number, −1.78, is in the wrong
+direction and below the bar, so it is noise under the rule, not a contrarian
+signal to trade. Every correlation with the composite is below 0.10. **No
+variants were tried after seeing this.**
+
+How to read it: these are 1990s-era signals tested on 2013–2026 data.
+They have been in every commercial factor library for two decades, and the
+null is what an efficient-market prior predicts for them. Unlike the
+contracts test, this one had enough breadth to find something. Insufficient
+data is not the explanation.
+
+Reusable data (`src/data/form13f.py`) is the larger contribution:
+
+- **55 SEC bulk data sets**, original 13F-HR filings only, filed by the
+  deadline. The deadline is day 48, not day 45, when Presidents' Day follows
+  a Saturday (2015, 2026). Without that, 2014-12-31 loses a fifth of its
+  filers.
+- **CUSIP → ticker with no paid identifier table**: a match needs price
+  agreement (implied 13F price vs as-traded close) plus a two-token name
+  rule, held in two quarters, assigned one-to-one. Coverage is 98–99% of
+  priced tickers in every year. A hand audit removed false links that a
+  looser rule made through generic first words (FIRST, AMERICAN) and
+  shared stems (COHEN / COHERENT).
+- **Units**: VALUE switched from $000 to $ in January 2023, and about 1.7%
+  of lines carry a 1000× VALUE slip. Share counts come from the
+  unit-consistent lines.
+- **Manager churn rates** per quarter, used for the short-horizon class.
+
+---
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same
