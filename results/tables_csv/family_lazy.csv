@@ -1,0 +1,9 @@
+feature_id,asset_class,median_names,n_dates,top_sectors,corr_composite,ic_mean,ic_tstat_nw,ls_sharpe_net,sign_ok,result
+tenk_cosine_sim,us_equity_large,380.0,225,"{'Industrials': 0.16, 'Financials': 0.15, 'Consumer Discretionary': 0.13}",0.029858535047370516,0.002917622605205504,0.6598033100285722,0.05420564093919466,True,evaluated
+tenk_rf_cosine_sim,us_equity_large,357.0,225,"{'Industrials': 0.15, 'Financials': 0.14, 'Consumer Discretionary': 0.13}",0.05859875008484357,0.007903144616755231,1.9715047474161445,0.5107531158675582,True,evaluated
+tenk_rf_length_chg,us_equity_large,357.0,225,"{'Industrials': 0.15, 'Financials': 0.14, 'Consumer Discretionary': 0.13}",-0.027757191612695947,0.004957315689884688,1.0977117639252996,-0.32792377497938896,False,evaluated
+tenk_log_words,us_equity_large,383.0,225,"{'Industrials': 0.16, 'Financials': 0.15, 'Consumer Discretionary': 0.13}",-0.13408935260295585,-0.009901700299975311,-1.2441793534909795,-0.24767577304744076,,evaluated
+tenk_cosine_sim,us_equity_midsmall,264.0,192,"{'Industrials': 0.2, 'Financials': 0.16, 'Consumer Discretionary': 0.15}",0.061623960744392636,0.0018116139786573992,0.26512982706431754,-0.265601491933898,True,evaluated
+tenk_rf_cosine_sim,us_equity_midsmall,235.5,192,"{'Industrials': 0.2, 'Financials': 0.16, 'Consumer Discretionary': 0.16}",0.06316420160076676,0.0061719950742977715,1.2752603302026253,0.19866803540461786,True,evaluated
+tenk_rf_length_chg,us_equity_midsmall,235.5,192,"{'Industrials': 0.2, 'Financials': 0.16, 'Consumer Discretionary': 0.16}",-0.02871817899466885,-0.006897128588320057,-1.4230584992410387,0.21986871469187136,True,evaluated
+tenk_log_words,us_equity_midsmall,266.0,192,"{'Industrials': 0.2, 'Financials': 0.16, 'Consumer Discretionary': 0.15}",-0.16632330343423082,-0.01468923184014103,-1.9800373218665606,-0.24622185415992062,,evaluated

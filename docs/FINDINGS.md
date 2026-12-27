@@ -682,6 +682,44 @@ Reusable data (`src/data/form13f.py`) is the larger contribution:
 
 ---
 
+## 6g. 10-K text similarity (Lazy Prices): the family passes the sign test, no feature passes alone
+
+Pre-registered in `docs/PREREGISTRATION_lazy_prices.md` (amendment 1:
+stopwords dropped from the cosine, decided from the distribution before
+evaluation). The old byte-size proxy (§5) is replaced by the text itself:
+27,142 primary 10-K documents, 2006–2026, reduced to word counts. Item 1A
+is located in 88–98% of filings each year.
+
+| Feature | Sign | Large cap t | Mid cap t |
+|---|---|---|---|
+| `tenk_cosine_sim` | + | +0.66 | +0.27 |
+| `tenk_rf_cosine_sim` | + | **+1.97** | +1.28 |
+| `tenk_rf_length_chg` | − | +1.10 (wrong) | −1.42 |
+| `tenk_log_words` (control) | 0 | −1.24 | −1.98 |
+
+225 large-cap / 192 mid-cap dates; 357–383 and 236–266 names per date.
+
+- **Sign test 5 / 6: passes**, the first family since the mid-cap sweep to do
+  so. As predicted in advance, risk-factor similarity is the strongest
+  member on both universes.
+- **No individual feature reaches 2.0**, so under the rule nothing enters
+  the strategy. `tenk_rf_cosine_sim` at +1.97 misses by a rounding error,
+  and that is exactly the situation the rule exists for.
+- Composite correlations are 0.03–0.06 for the signed features, so a real
+  signal here would be incremental.
+- **Holdout (one pre-registered trial):** S&P 600 names never in the S&P
+  400, 2021-03 onward, 70 dates: t = **+0.56**. That's inside the
+  pre-stated uninformative band (−1, +1). The registered power was ≈ +1.1,
+  so this was always a weak check.
+
+Reading: directionally consistent with Cohen, Malloy & Nguyen at about
+a third to half of their effect, and not strong enough to trade on 15–19
+years of data. It's the best candidate the project has for **forward
+tracking**: if the IC holds, another ~5 years of data would bring the large
+cap t past 2.39.
+
+---
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same

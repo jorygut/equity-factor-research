@@ -1,9 +1,9 @@
 # Session state — resume here
 
-Last updated **2026-12-26**. 280 tests passing (`.venv/bin/python -m pytest`,
+Last updated **2026-12-26**. 301 tests passing (`.venv/bin/python -m pytest`,
 ~2 min). Local commits since `a68bc8c` are **not pushed**.
 
-**180 features · 773 trials · 405 feature × asset-class evaluations · 10 asset
+**184 features · 782 trials · 414 feature × asset-class evaluations · 10 asset
 classes.**
 
 ---
@@ -70,6 +70,13 @@ date, 2013-11 to 2026-12). Sign test 3/6, best right-direction t +1.06
 holdings `f13_holdings_mapped.parquet`, churn). Build: `python -m
 src.data.form13f --build` (~1 h on this machine, swaps at 8 GB). Generic
 evaluator: `python -m src.validation.evaluate_family <family>`.
+
+### ~~10-K text similarity (Lazy Prices)~~ — done 2026-12-27, sign test passes, nothing individually
+Family sign test 5/6, best `tenk_rf_cosine_sim` t +1.97 large / +1.28 mid
+(rule needs 2.0, Bonferroni 2.39). S&P 600 holdout t +0.56 (uninformative,
+as its power predicted). FINDINGS §6g. Not to be re-cut. **Worth forward
+tracking**, not trading. Data: `src/data/tenk_text.py`, word counts for
+27,142 10-Ks in `data/raw/tenk_vectors/` (~750 MB, ~1 h to fetch).
 
 ### 1. Next new-information source *(open)*
 The lesson of the last two attempts: the binding constraint is history, and a
