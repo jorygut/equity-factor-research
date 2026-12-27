@@ -216,6 +216,62 @@ def build_similarity(force: bool = False) -> pd.DataFrame:
     return out
 
 
+TONE = PROCESSED / "tenk_tone.parquet"
+LM_LISTS = ("negative", "positive", "uncertainty")
+
+
+def build_tone(force: bool = False) -> pd.DataFrame:
+    """One row per (ticker, 10-K): Loughran-McDonald word shares, and their
+    change vs the same CIK's previous 10-K (same pairing as build_similarity).
+    Share = list words / ALL words (stopwords included)."""
+    if TONE.exists() and not force:
+        return pd.read_parquet(TONE)
+    from src.config import REFERENCE
+    lm = pd.read_parquet(REFERENCE / "lm_wordlists.parquet")
+    lists = {k: frozenset(lm.loc[lm["list"] == k, "word"]) for k in LM_LISTS}
+    shares: dict[str, dict] = {}
+    f = filings().sort_values(["ticker", "filed"])
+    for acc in f["accessionNumber"].unique():
+        d = _load(acc)
+        if d is None:
+            continue
+        c = d["all"]
+        n = sum(c.values())
+        if n <= 0:
+            continue
+        shares[acc] = {k: sum(v for w, v in c.items() if w in L) / n for k, L in lists.items()}
+    rows = []
+    for t, g in f.groupby("ticker"):
+        g = g.reset_index(drop=True)
+        for i, r in g.iterrows():
+            cur = shares.get(r.accessionNumber)
+            row = {"ticker": t, "cik": r.cik, "accession": r.accessionNumber, "filed": r.filed}
+            for k in LM_LISTS:
+                row[k] = cur[k] if cur else np.nan
+                row[f"{k}_chg"] = np.nan
+            if cur:
+                prev = g.iloc[:i]
+                lag = (r.filed - prev["filed"]).dt.days
+                prev = prev[(prev["cik"] == r.cik) & lag.between(PAIR_MIN_DAYS, PAIR_MAX_DAYS)]
+                if len(prev) and prev.iloc[-1].accessionNumber in shares:
+                    p = shares[prev.iloc[-1].accessionNumber]
+                    for k in LM_LISTS:
+                        row[f"{k}_chg"] = cur[k] - p[k]
+            rows.append(row)
+    out = pd.DataFrame(rows)
+    out["net"] = out["positive"] - out["negative"]
+    out["net_chg"] = out["positive_chg"] - out["negative_chg"]
+    out.to_parquet(TONE, index=False)
+    log.info("tone: %d filings, change populated %.1f%%", len(out), 100 * out["negative_chg"].notna().mean())
+    return out
+
+
+def load_tone() -> pd.DataFrame:
+    if not TONE.exists():
+        raise FileNotFoundError(f"{TONE.name} not built; run python -m src.data.tenk_text --tone")
+    return pd.read_parquet(TONE)
+
+
 def load_similarity() -> pd.DataFrame:
     if not SIMILARITY.exists():
         raise FileNotFoundError(f"{SIMILARITY.name} not built; run python -m src.data.tenk_text "
@@ -228,8 +284,11 @@ if __name__ == "__main__":
     ap.add_argument("--fetch", action="store_true")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--similarity", action="store_true")
+    ap.add_argument("--tone", action="store_true")
     a = ap.parse_args()
     if a.fetch:
         fetch_all(a.limit)
     if a.similarity:
         build_similarity(force=True)
+    if a.tone:
+        build_tone(force=True)
