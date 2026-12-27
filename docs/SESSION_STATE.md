@@ -1,6 +1,6 @@
 # Session state — resume here
 
-Last updated **2026-12-26**. 310 tests passing (`.venv/bin/python -m pytest`,
+Last updated **2026-12-27**. 310 tests passing (`.venv/bin/python -m pytest`,
 ~2 min). All commits pushed.
 
 **192 features · 798 trials · 430 feature × asset-class evaluations · 10 asset
