@@ -720,6 +720,32 @@ cap t past 2.39.
 
 ---
 
+## 6h. Text-based peer momentum (Hoberg & Phillips): a clean null
+
+Pre-registered in `docs/PREREGISTRATION_text_peers.md`. Peers are each
+firm's nearest neighbours by 10-K word use (tf-idf, recomputed every quarter
+from filings made before the quarter end). Hand checks look right: DPZ →
+PZZA, WING, YUM; NUE → STLD, CMC; UPS → FDX. The question was whether
+text-defined rivals carry the lead-lag and momentum that GICS industries
+don't (GICS versions null here, §6).
+
+| Feature | Sign | Large cap t | Mid cap t |
+|---|---|---|---|
+| `textpeer_ret_1m` | + | +1.03 | −0.42 |
+| `textpeer_ret_12_1` | + | −0.35 | +0.55 |
+| `textpeer_gap_1m` | + | +1.69 | +0.15 |
+| `text_uniqueness` (control) | 0 | +0.75 | +0.91 |
+
+Sign test **4 / 6**, below the 5 needed. Nothing reaches |t| = 2. The rank
+correlation with the GICS versions is 0.57 (1m) and 0.59 (12-1). Text peers
+are a different peer set, but not different enough to change the answer.
+**No variants were tried after seeing this.**
+
+`src/data/tenk_peers.py` (quarterly top-25 peers, 2007–2026, 1,000–1,550
+firms) stays available as a peer definition for future work.
+
+---
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same

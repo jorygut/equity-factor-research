@@ -1,9 +1,9 @@
 # Session state — resume here
 
-Last updated **2026-12-26**. 301 tests passing (`.venv/bin/python -m pytest`,
+Last updated **2026-12-26**. 302 tests passing (`.venv/bin/python -m pytest`,
 ~2 min). Local commits since `a68bc8c` are **not pushed**.
 
-**184 features · 782 trials · 414 feature × asset-class evaluations · 10 asset
+**188 features · 790 trials · 422 feature × asset-class evaluations · 10 asset
 classes.**
 
 ---
@@ -77,6 +77,11 @@ Family sign test 5/6, best `tenk_rf_cosine_sim` t +1.97 large / +1.28 mid
 as its power predicted). FINDINGS §6g. Not to be re-cut. **Worth forward
 tracking**, not trading. Data: `src/data/tenk_text.py`, word counts for
 27,142 10-Ks in `data/raw/tenk_vectors/` (~750 MB, ~1 h to fetch).
+
+### ~~Text-based peer momentum~~ — done 2026-12-27, null
+Sign test 4/6, best `textpeer_gap_1m` +1.69 large. Correlation with GICS
+industry momentum 0.57–0.59. FINDINGS §6h. Not to be re-cut. Peers in
+`src/data/tenk_peers.py`.
 
 ### 1. Next new-information source *(open)*
 The lesson of the last two attempts: the binding constraint is history, and a
