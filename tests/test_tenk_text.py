@@ -44,3 +44,25 @@ def test_asof_strictly_before_and_expires():
     assert s[(pd.Timestamp("2016-02-29"), "A")] == 0.5
     assert s[(pd.Timestamp("2017-03-31"), "A")] == 0.5                # 399 days old
     assert (pd.Timestamp("2017-04-28"), "A") not in s.index          # > 400 days: expired
+
+
+def test_peer_asof_quarter_and_min_peers():
+    from src.features import text_peer_features as TP
+    rebal = pd.DatetimeIndex(["2019-03-29", "2019-04-30"])
+    aq = TP.asof_quarter(rebal, pd.DatetimeIndex(["2018-12-31", "2019-03-31"]))
+    # 2019-03-29 is before the 2019-03-31 quarter end: must use 2018-12-31
+    assert aq.tolist() == [pd.Timestamp("2018-12-31"), pd.Timestamp("2019-03-31")]
+
+    class Ctx:
+        _cache = {}
+    ctx = Ctx()
+    ctx.rebal = pd.DatetimeIndex(["2019-04-30"])
+    ctx.px = pd.DataFrame(columns=["A", "B"] + [f"P{i}" for i in range(12)])
+    peers = [("A", f"P{i}", i + 1) for i in range(12)] + [("B", f"P{i}", i + 1) for i in range(4)]
+    ctx._cache[("tenk", "peers")] = pd.DataFrame(peers, columns=["ticker", "peer", "rank"]).assign(
+        asof=pd.Timestamp("2019-03-31"), sim=0.5)
+    r = pd.DataFrame([[np.nan, np.nan] + list(range(12))], index=ctx.rebal,
+                     columns=["A", "B"] + [f"P{i}" for i in range(12)], dtype=float)
+    s = TP.peer_mean(ctx, r)
+    assert s[(pd.Timestamp("2019-04-30"), "A")] == np.mean(range(10))   # first 10 ranked peers
+    assert (pd.Timestamp("2019-04-30"), "B") not in s.index             # only 4 peers: missing
