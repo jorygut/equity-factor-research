@@ -76,3 +76,22 @@ document p10 / p50 / p90 = 0.970 / 0.989 / 0.996, Item 1A = 0.929 / 0.985 /
 word. Coverage: 27,142 documents fetched with no failures, Item 1A located
 in 88–98% of filings in every year, and a prior-year pair exists for 94% of
 filings (88% for 1A). Nothing else changes.
+
+---
+
+## Addendum — holdout check, written after the family result and before the check
+
+The family passed the sign test (5 / 6), but no feature cleared |t| ≥ 2.0.
+The best was `tenk_rf_cosine_sim`: +1.97 large, +1.28 mid. Under the rule,
+nothing enters the strategy. **One** further trial is registered here to
+decide whether the feature is worth tracking:
+
+- `tenk_rf_cosine_sim`, sign **+**, on **S&P 600 names never in the S&P
+  400**, from 2021-03-31 (when S&P 600 membership becomes usable). The
+  family evaluation never touched these names.
+- **Power, stated in advance:** ~68 monthly dates. At the large-cap IC
+  (0.008), the expected t is about +1.1. Supported = **t ≥ +1.0**.
+  Contradicted = t ≤ −1.0. In between is uninformative. This check can't
+  promote the feature into the strategy, because it already failed the
+  individual bar.
+- Trials 781 → **782**.
