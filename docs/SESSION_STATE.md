@@ -1,9 +1,9 @@
 # Session state — resume here
 
-Last updated **2026-12-26**. 302 tests passing (`.venv/bin/python -m pytest`,
+Last updated **2026-12-26**. 306 tests passing (`.venv/bin/python -m pytest`,
 ~2 min). Local commits since `a68bc8c` are **not pushed**.
 
-**188 features · 790 trials · 422 feature × asset-class evaluations · 10 asset
+**192 features · 798 trials · 430 feature × asset-class evaluations · 10 asset
 classes.**
 
 ---
@@ -82,6 +82,11 @@ tracking**, not trading. Data: `src/data/tenk_text.py`, word counts for
 Sign test 4/6, best `textpeer_gap_1m` +1.69 large. Correlation with GICS
 industry momentum 0.57–0.59. FINDINGS §6h. Not to be re-cut. Peers in
 `src/data/tenk_peers.py`.
+
+### ~~10-K tone change (LM)~~ — done 2026-12-27, null
+Sign test 2/6. FINDINGS §6i. LM word lists are local only
+(`data/reference/lm_wordlists.parquet`, from `pysentiment2` 0.1.1
+`static/LM.csv`; not committed).
 
 ### 1. Next new-information source *(open)*
 The lesson of the last two attempts: the binding constraint is history, and a

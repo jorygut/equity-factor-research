@@ -746,6 +746,29 @@ firms) stays available as a peer definition for future work.
 
 ---
 
+## 6i. 10-K tone change (Loughran–McDonald): a clean null
+
+Pre-registered in `docs/PREREGISTRATION_tenk_tone.md`. Lazy Prices measured
+how much the 10-K changed. This family measured which way: the change in
+the share of Loughran–McDonald negative, uncertainty and net-positive
+words, on the same 27,142 documents.
+
+| Feature | Sign | Large cap t | Mid cap t |
+|---|---|---|---|
+| `tenk_neg_tone_chg` | − | −0.09 | +0.36 (wrong) |
+| `tenk_unc_tone_chg` | − | +1.88 (wrong) | −0.14 |
+| `tenk_net_tone_chg` | + | −0.54 (wrong) | −0.25 (wrong) |
+| `tenk_neg_tone` (control) | 0 | +1.85 | +0.49 |
+
+Sign test **2 / 6**. Nothing reaches |t| = 2 in the registered direction.
+Tone change is nearly uncorrelated with risk-factor similarity (−0.07 /
++0.06), so the two text families measured different things, and only
+similarity showed directional evidence. Whole-document tone is diluted by
+the financial statements (Feldman et al. used MD&A only). That is a stated
+caveat, not a reason to re-cut. **No variants were tried.**
+
+---
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same
