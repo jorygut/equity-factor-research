@@ -1,0 +1,63 @@
+# Pre-registration: 10-K text similarity ("Lazy Prices")
+
+**Written and committed BEFORE any text feature was computed or evaluated.**
+Date 2026-12-27. Signs are fixed here and must be copied unchanged into
+`src/features/text_features.py`.
+
+## Why this source, and how it differs from what was tested
+
+Cohen, Malloy & Nguyen (2020, JF): firms whose annual report changes a lot
+year over year later underperform. Investors don't read the changes, and the
+changes tend to carry bad news, especially in risk factors. FINDINGS §5
+tested only a **byte-size proxy** (`filing_size_change`, t = −1.81, 0 / 16
+discovery features passed), because the actual text was judged too large to
+fetch. This is the signal itself, computed from the words of every 10-K
+primary document. It covers every filer (~1,000–1,550 tickers a year), so
+breadth is not a concern, and text is information no other family uses.
+
+## Data and point in time (`src/data/tenk_text.py`)
+
+- **Documents.** The primary 10-K document of each filing in
+  `sec_filings_meta` (form `10-K` only, no amendments), 2006 onward. Each is
+  streamed from EDGAR and reduced to word counts. HTML, scripts, styles and
+  the hidden inline-XBRL header are stripped. Tokens are lower-case
+  alphabetic words of ≥ 3 letters. The raw document isn't kept.
+- **Item 1A (risk factors)** is the longest span from an "Item 1A … Risk
+  Factors" heading to the next "Item 1B" or "Item 2 … Properties"
+  heading. Picking the longest skips the table of contents. If no span is
+  found, the 1A features are missing for that filing.
+- **Pairing.** Each 10-K is compared with the same filer's (same CIK)
+  previous 10-K filed **300–430 days** earlier. With no such filing, the
+  value is missing.
+- **Availability.** A filing is used from the first rebalance **strictly
+  after** its filing date. It stays the firm's value until a newer 10-K
+  arrives, for at most **400 days**. After that it's missing, never stale.
+
+## Features and signs
+
+| Feature | Construction | Sign | Basis |
+|---|---|---|---|
+| `tenk_cosine_sim` | cosine similarity of word-count vectors, this 10-K vs the previous one | **+** | CMN 2020: "non-changers" outperform "changers". |
+| `tenk_rf_cosine_sim` | the same, on Item 1A only | **+** | CMN: the effect is concentrated in risk-factor changes. |
+| `tenk_rf_length_chg` | log(words in 1A_t / words in 1A_{t−1}) | **−** | CMN: most changes are additions, and new risk language is the bad news. |
+| `tenk_log_words` | log words in the whole document | **0 (control)** | Complexity and readability (Loughran & McDonald 2014). No unconditional sign is claimed. |
+
+## Decision rule (unchanged from the previous families)
+
+- Breadth floor ≥ 50 names on the median date.
+- Sign test on 3 signed features × 2 universes: **≥ 5 of 6**.
+- Individual |NW t| ≥ 2.0 at 21 days, Bonferroni bar **|t| ≥ 2.39**.
+- Incremental value: |rank correlation with the composite| < 0.3.
+- Reported descriptively, not part of the rule: the correlation with the old
+  proxy `filing_size_change`.
+
+## What I expect, stated in advance
+
+CMN's sample is 1995–2014, and the paper circulated from 2016. Part of the
+evaluation window (2008–2015) is in-sample for them. I expect correct signs
+with t around 1–2.5 on mid caps and weaker on large caps, with risk factors
+stronger than the whole document. A large-cap pass would surprise me.
+
+## Trial budget
+
+773 trials to date. This adds **4 features × 2 universes = 8**, for **781**.
