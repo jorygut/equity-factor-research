@@ -61,3 +61,18 @@ stronger than the whole document. A large-cap pass would surprise me.
 ## Trial budget
 
 773 trials to date. This adds **4 features × 2 universes = 8**, for **781**.
+
+---
+
+## Amendment 1 — 2026-12-27, before any feature was computed
+
+Distribution check, no returns used. Cosine on **raw** word counts is
+dominated by function words ("the", "and", "of"): median 0.998, and 80% of
+filings between 0.995 and 0.999. That measures stopword frequency, not
+disclosure change. Both cosine features now drop the 318 English stopwords
+in scikit-learn's list (`tenk_text.content`). After the change: whole
+document p10 / p50 / p90 = 0.970 / 0.989 / 0.996, Item 1A = 0.929 / 0.985 /
+0.997. Lengths (`tenk_rf_length_chg`, `tenk_log_words`) still count every
+word. Coverage: 27,142 documents fetched with no failures, Item 1A located
+in 88–98% of filings in every year, and a prior-year pair exists for 94% of
+filings (88% for 1A). Nothing else changes.
