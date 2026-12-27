@@ -1,7 +1,7 @@
 # Session state — resume here
 
-Last updated **2026-12-26**. 306 tests passing (`.venv/bin/python -m pytest`,
-~2 min). Local commits since `a68bc8c` are **not pushed**.
+Last updated **2026-12-26**. 310 tests passing (`.venv/bin/python -m pytest`,
+~2 min). All commits pushed.
 
 **192 features · 798 trials · 430 feature × asset-class evaluations · 10 asset
 classes.**
@@ -89,9 +89,25 @@ Sign test 2/6. FINDINGS §6i. LM word lists are local only
 `static/LM.csv`; not committed).
 
 ### 1. Next new-information source *(open)*
-The lesson of the last two attempts: the binding constraint is history, and a
-new source must cover **most of the universe** to clear the breadth floor on
-mid caps. Sector-concentrated sources (contracts: Industrials + IT) cannot.
+Score across the five new-source families of 2026-12-24..27: four nulls and
+one directional pass (Lazy Prices). Breadth is no longer the excuse: 13F,
+text and peers all had 200–430 names a date. What these families have in
+common is that every one is a published signal from before 2015. The
+honest prior for the next one is low.
+
+Recommended next, in order:
+1. **Forward-track `tenk_rf_cosine_sim`** next to the composite in
+   `paper_track.py`. Refresh with `python -m src.data.tenk_text --fetch
+   --similarity` (incremental). It's the only candidate with family-level
+   support, and time is what it lacks.
+2. If testing another source: prefer one whose information is *recent* (a
+   data set that started after ~2015), where the anomaly can't yet have been
+   arbitraged.
+3. Reusable assets built this run: the 13F CUSIP map and per-manager
+   holdings, 27k 10-K word vectors, quarterly text peers, and LM tone shares.
+
+Lesson kept from the contracts attempt: a new source must cover **most of
+the universe** to clear the breadth floor on mid caps.
 
 ### 2. Pipeworx — operations, not research
 Account: Jory Gutman, free tier (200 calls/day once authenticated).
