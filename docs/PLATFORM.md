@@ -64,6 +64,11 @@ names never in the S&P 400, t +3.37.
 
   They appear as columns and flags on the dashboard so they can be watched
   next to the book.
+- **Capacity is about $1B.** Under a deliberately pessimistic
+  square-root impact model, market impact halves the Sharpe at about $1.0B
+  (long-only) or $0.94B (long-short). At $100M the long-only Sharpe is about
+  0.67, against 0.79 spread-only (FINDINGS §6j). The dashboard shows the
+  estimate at the amount entered.
 - **Data come from free sources** (SEC XBRL, Yahoo) and contain errors. The
   share check catches one kind. Check a name before trading it.
 - **Not individual investment advice.**

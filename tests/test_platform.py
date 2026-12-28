@@ -221,3 +221,23 @@ def test_cap_weight_legs_and_weighted_returns():
     assert r.loc[d, "ret"] == pytest.approx(0.75 * 0.04 - 0.01)
     bench = B.universe_mean_vw(pd.Series(1.0, index=idx), y, m)
     assert bench.empty                                   # fewer than MIN_NAMES names
+
+
+def test_impact_cost_square_root():
+    from src.platform.evidence import trade_frame, impact_cost
+    d = pd.to_datetime(["2020-01-31", "2020-02-28"])
+    idx = pd.MultiIndex.from_tuples([(d[0], "A"), (d[1], "B")], names=["date", "ticker"])
+    W = pd.DataFrame({"weight": [1.0, 1.0], "universe": ["sp500", "sp600"]}, index=idx)
+    pidx = pd.MultiIndex.from_product([d, ["A", "B"]], names=["date", "ticker"])
+    panel = pd.DataFrame({"adv20": 1e8, "vol_252": np.sqrt(252) * 0.01}, index=pidx)
+    tf = trade_frame(W, panel)
+    # date 1: buy A (dw 1); date 2: sell A (dw 1, carried sp500) and buy B (dw 1, sp600)
+    assert tf.loc[d[0]]["dw"].tolist() == [1.0]
+    assert sorted(tf.loc[d[1]]["dw"].tolist()) == [1.0, 1.0]
+    c0, _ = impact_cost(tf, 1e6, spread_only=True)
+    assert c0.loc[d[0]] == pytest.approx(2e-4) and c0.loc[d[1]] == pytest.approx(8e-4)
+    c, p95 = impact_cost(tf, 1e6)
+    # impact = 1.0 * 1% * sqrt(1e6 / 1e8) = 10 bps per name traded
+    assert c.loc[d[0]] == pytest.approx(2e-4 + 1e-3)
+    assert c.loc[d[1]] == pytest.approx(8e-4 + 2e-3)
+    assert p95.loc[d[0]] == pytest.approx(0.01)

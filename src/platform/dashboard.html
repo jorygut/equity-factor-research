@@ -99,6 +99,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:44px;d
    <h2 style="margin-top:28px">Does it hold up?</h2>
    <div class="bars" id="robust"></div>
    <p class="lab mut">Net Sharpe of the full book under each check. Nothing here changed the book; these are read-only stress tests.</p>
+   <p class="lab" id="capNote"></p>
   </div>
  </div>
 </section>
@@ -226,6 +227,29 @@ function robust() {
   $('robust').innerHTML = r.map(x => '<div class="r"><span>' + esc(x.check) + '</span><span class="t"><i style="width:' + (Math.max(x.sharpe || 0, 0) / mx * 100).toFixed(1) + '%"></i></span><span class="n">' + (x.sharpe != null ? x.sharpe.toFixed(2) : '–') + '</span></div>').join('');
 }
 
+function capAt(aum) {
+  const c = (D.meta.capacity || {})[S.mode]; if (!c || !c.grid || !c.grid.length) return null;
+  const g = c.grid, la = Math.log(Math.max(aum, 1));
+  if (la <= Math.log(g[0].aum)) return {c, r: g[0]};
+  for (let i = 1; i < g.length; i++) {
+    const a = g[i - 1], b = g[i];
+    if (la <= Math.log(b.aum)) {
+      const f = (la - Math.log(a.aum)) / (Math.log(b.aum) - Math.log(a.aum)), m = k => a[k] + f * (b[k] - a[k]);
+      return {c, r: {sharpe: m('sharpe'), cost_ann: m('cost_ann'), ann_return: m('ann_return'), p95_participation: m('p95_participation')}};
+    }
+  }
+  return {c, r: g[g.length - 1]};
+}
+function capacityNote() {
+  const x = capAt(S.aum); if (!x) { $('capNote').textContent = ''; return; }
+  const cap = x.c.capacity_aum, big = v => v >= 1e9 ? '$' + (v / 1e9).toFixed(1) + 'B' : '$' + Math.round(v / 1e6) + 'M';
+  const capTxt = x.c.above_grid ? ' The edge survives market impact past $5B.' : cap == null ? '' : (
+    ' Estimated capacity: about ' + big(cap) + ', the size at which impact halves the Sharpe.');
+  $('capNote').textContent = 'At ' + usd(S.aum) + ' (full book, all three indexes), estimated trading costs including market impact are ' +
+    pct(x.r.cost_ann, 2) + ' a year, leaving a net Sharpe of about ' + x.r.sharpe.toFixed(2) + '.' + capTxt +
+    ' Square-root impact model with a deliberately high coefficient (pre-registered, amendment 3).';
+}
+
 function chart() {
   const svg = $('chart'), s = SE(); if (!s || s.curve.length < 2) return;
   const W = svg.clientWidth || 600, H = 310, pl = 44, pr = 10, pt = 28, ch = 180, dh = 66;
@@ -297,7 +321,7 @@ function table(b) {
 }
 
 function draw() {
-  const b = book(); header(b); evidence(); robust(); chart(); trades(b); sectors(b); table(b);
+  const b = book(); header(b); evidence(); robust(); capacityNote(); chart(); trades(b); sectors(b); table(b);
   try { localStorage.setItem('ctb', JSON.stringify({mode: S.mode, aum: S.aum})); } catch (e) {}
 }
 

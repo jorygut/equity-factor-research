@@ -854,6 +854,26 @@ the 2.5th percentile of the backtest's rolling 12-month results, which is
 −3.6% for both books. The worst backtest 12 months were −4.7% (long-only)
 and −4.9% (long-short). `ledger.report` checks it.
 
+**Capacity** (amendment 3, model fixed before computing, descriptive):
+- Cost model: half spread of 2/4/6 bps by index, plus a square-root
+  market impact of 1.0 × daily vol × √(trade / ADV20).
+
+| AUM | Long-only net Sharpe | Cost per year | Long-short net Sharpe | Cost per year |
+|---|---|---|---|---|
+| Spread only | 0.79 | 0.05% | 0.96 | 0.11% |
+| $10M | 0.75 | 0.16% | 0.91 | 0.37% |
+| $100M | 0.67 | 0.40% | 0.81 | 0.93% |
+| $500M | 0.51 | 0.83% | 0.61 | 1.94% |
+| $1B | 0.40 | 1.15% | 0.47 | 2.69% |
+| $5B | −0.07 | 2.51% | −0.13 | 5.89% |
+
+- Impact halves the Sharpe at **about $1.0B** for long-only and **$0.94B**
+  for long-short. That sits at the top of the $300M–$1B range I expected.
+- At $1B, the 95th-percentile trade is about 7–8% of a day's volume. That
+  is tradeable over two or three days.
+- The binding names are the S&P 600 ones.
+- The dashboard shows the estimate at the amount entered.
+
 **Platform default** (`python -m src.platform`): banded books with the
 share check, pooled across the three indexes. Trials: 10 (T1–T3) + 6 (T4)
 + 2 (pooled banded books shown on the dashboard) = **816**. T5 adds 6, done

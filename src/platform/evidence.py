@@ -135,6 +135,80 @@ def robustness(us: dict[str, Universe], mode: str) -> list[dict]:
     return rows
 
 
+HALF_SPREAD_BPS = {"sp500": 2.0, "sp400": 4.0, "sp600": 6.0}   # amendment 3, fixed in advance
+IMPACT_Y = 1.0
+AUM_GRID = (1e6, 1e7, 5e7, 1e8, 2.5e8, 5e8, 1e9, 2.5e9, 5e9)
+
+
+def trade_frame(W: pd.DataFrame, panel: pd.DataFrame) -> pd.DataFrame:
+    """Per (date, ticker) |weight change| with the universe, daily vol and ADV at that date.
+
+    W: pooled weights with columns weight, universe. panel: adv20, vol_252 by (date, ticker).
+    Names that left the book trade at the exit date; their characteristics
+    are carried forward from the last date they were observed.
+    """
+    w = W["weight"].unstack("ticker").fillna(0.0).sort_index()
+    dw = w.diff()
+    dw.iloc[0] = w.iloc[0]
+    uni = W["universe"].unstack("ticker").reindex(index=w.index, columns=w.columns).ffill()
+    adv = panel["adv20"].unstack("ticker").reindex(columns=w.columns).sort_index()
+    vol = panel["vol_252"].unstack("ticker").reindex(columns=w.columns).sort_index()
+    adv = adv.reindex(adv.index.union(w.index)).ffill().reindex(w.index)
+    vol = vol.reindex(vol.index.union(w.index)).ffill().reindex(w.index)
+    out = pd.DataFrame({"dw": dw.abs().stack(), "universe": uni.stack(future_stack=True),
+                        "adv": adv.stack(future_stack=True), "vol": vol.stack(future_stack=True)})
+    out = out[out["dw"] > 1e-12]
+    # missing ADV/vol: that universe's median on that date
+    for c in ("adv", "vol"):
+        med = out.groupby([out.index.get_level_values(0), out["universe"]])[c].transform("median")
+        out[c] = out[c].fillna(med).fillna(out[c].median())
+    out["universe"] = out["universe"].fillna("sp600")
+    return out
+
+
+def impact_cost(tf: pd.DataFrame, aum: float, y: float = IMPACT_Y,
+                spread_only: bool = False) -> tuple[pd.Series, pd.Series]:
+    """Per-date cost (fraction of AUM) and per-date 95th pct participation (trade / ADV)."""
+    hs = tf["universe"].map(HALF_SPREAD_BPS).fillna(6.0) / 1e4
+    part = tf["dw"] * aum / tf["adv"]
+    imp = 0.0 if spread_only else y * tf["vol"] / np.sqrt(252) * np.sqrt(part)
+    d = tf.index.get_level_values(0)
+    cost = (tf["dw"] * (hs + imp)).groupby(d).sum()
+    return cost, part.groupby(d).quantile(0.95)
+
+
+def capacity(us: dict[str, Universe], mode: str) -> dict:
+    """Amendment 3 (descriptive): net Sharpe vs AUM under square-root impact."""
+    from src.platform.recommend import MODES, pooled_weights
+    hs = {k: v.history() for k, v in us.items()}
+    P = pooled_weights(hs, MODES[mode])
+    def cat(f):
+        s = pd.concat([f(h) for h in hs.values()]); return s[~s.index.duplicated(keep="first")]
+    y = cat(lambda h: h.y)
+    panel = cat(lambda h: h.panel[["adv20", "vol_252"]])
+    bench = B.universe_mean(cat(lambda h: h.score), y) if mode == "long_only" else None
+    gross = B.returns(P["weight"], y, cost_bps=0.0, benchmark=bench)
+    tf = trade_frame(P, panel)
+    def run(aum, spread_only=False):
+        cost, p95 = impact_cost(tf, aum, spread_only=spread_only)
+        r = gross.assign(net=gross["ret"] - cost.reindex(gross.index).fillna(0.0))
+        sm = B.summary(r, "net")
+        return {"aum": aum, "sharpe": sm["sharpe"], "ann_return": sm["ann_return"],
+                "cost_ann": float(cost.mean() * 12), "p95_participation": float(p95.median())}
+    base = run(1.0, spread_only=True)
+    rows = [run(a) for a in AUM_GRID]
+    half = base["sharpe"] / 2
+    cap = None
+    for a, b in zip(rows, rows[1:]):
+        if a["sharpe"] >= half > b["sharpe"]:
+            f = (a["sharpe"] - half) / (a["sharpe"] - b["sharpe"])
+            cap = float(np.exp(np.log(a["aum"]) + f * (np.log(b["aum"]) - np.log(a["aum"]))))
+            break
+    return {"spread_only": base, "grid": rows, "capacity_aum": cap,
+            "above_grid": bool(cap is None and rows[-1]["sharpe"] >= half),
+            "half_spread_bps": HALF_SPREAD_BPS, "impact_y": IMPACT_Y}
+
+
 def t5(us: dict[str, Universe]) -> tuple[pd.DataFrame, dict]:
     """Amendment 2: cap-weighted long-only vs the cap-weighted universe."""
     rows = []
