@@ -1,6 +1,6 @@
 # Session state — resume here
 
-Last updated **2026-12-27** (evening). 344 tests passing
+Last updated **2026-12-27** (evening). 348 tests passing
 (`.venv/bin/python -m pytest`, ~2 min). Commits from this session are
 local and not yet pushed.
 
@@ -24,7 +24,7 @@ the S&P 500/400/600**. Every book choice was pre-registered
 | Book | Net ann. | Sharpe | t | Max DD | Deflated Sharpe (870 trials) |
 |---|---|---|---|---|---|
 | Long-only, vs its equal-weighted index | +2.2% | 0.77 | 2.8 | −6.3% | 0.39 |
-| Long-short | +5.0% | 0.95 | 3.8 | −9.5% | 0.66 |
+| Long-short | +5.1% | 0.95 | 3.9 | −9.5% | 0.66 |
 | 100 names (T6, `--mode top100`) | +3.2% | 0.84 | 3.0 | −8.1% | 0.50 |
 
 - Figures are with the T4 share check **and the T7 buyback cash check**
@@ -59,6 +59,17 @@ the S&P 500/400/600**. Every book choice was pre-registered
     the 10-K text watch signal stay current.
 
 ---
+
+## Latest platform changes (2026-12-27 evening)
+
+- **T6:** a 100-name book (`--mode top100`).
+- **T7:** the buyback cash check.
+- **Pending-deal flag:** `src/platform/deals.py`.
+- **Capacity and borrow-fee stresses.**
+- **Fixes from an independent code review** (FINDINGS §6j). The open
+  items it left are listed there.
+- The ledger's 2026-12-24 books were recorded before T7. As the ledger is
+  append-only, they stand as issued.
 
 ## Latest family (2026-12-27): 8-K financing events (FINDINGS §6o)
 
