@@ -34,9 +34,13 @@ FAMILIES = {
     "issuance_filings": ["shelf_takedowns_12m", "shelf_registered_12m", "s8_filings_12m",
                          "wksi_automatic_shelf"],
     "payout_intent": ["buyback_capacity", "buyback_capacity_chg", "dps_growth", "dividend_payer"],
+    "fundamental_signals": ["inventory_vs_sales", "receivables_vs_sales", "sga_vs_sales",
+                            "tax_expense_momentum"],
     "asc606": ["rpo_growth", "contract_asset_growth", "contract_liab_recognized", "rpo_to_revenue"],
 }
 BONFERRONI_T = 2.39
+# Families with 4 signed features (no control) pre-registered their own bars.
+RULES = {"fundamental_signals": {"bonferroni": 2.50, "sign_min": 6, "pairs": 8}}
 BREADTH_FLOOR = 50
 CORR_LIMIT = 0.3
 
@@ -129,13 +133,15 @@ def report(df: pd.DataFrame, family: str) -> None:
     print("\ntop sectors by share of observations:")
     for r in df.itertuples():
         print(f"  {r.feature_id:30} {r.asset_class:20} {r.top_sectors}")
+    rule = RULES.get(family, {"bonferroni": BONFERRONI_T, "sign_min": 5, "pairs": 6})
+    bt, smin, pairs = rule["bonferroni"], rule["sign_min"], rule["pairs"]
     signed = df[(df["sign"] != 0) & (df["result"] == "evaluated")]
     n_ok = int((signed["t_signed"] > 0).sum())
     print(f"\nsign test: {n_ok} / {len(signed)} evaluated signed pairs correct "
-          f"(pre-registered pass: >= 5 of 6; {6 - len(signed)} pairs not evaluable)")
+          f"(pre-registered pass: >= {smin} of {pairs}; {pairs - len(signed)} pairs not evaluable)")
     print(f"individual |t|>=2.0 in the right direction: {int((signed['t_signed'] >= 2.0).sum())}")
-    print(f"Bonferroni t>={BONFERRONI_T}: {int((signed['t_signed'] >= BONFERRONI_T).sum())}")
-    passing = signed[(signed["t_signed"] >= BONFERRONI_T) & (signed["corr_composite"].abs() < CORR_LIMIT)]
+    print(f"Bonferroni t>={bt}: {int((signed['t_signed'] >= bt).sum())}")
+    passing = signed[(signed["t_signed"] >= bt) & (signed["corr_composite"].abs() < CORR_LIMIT)]
     print(f"clear Bonferroni AND |corr composite| < {CORR_LIMIT}: {passing['feature_id'].tolist()}")
 
 
