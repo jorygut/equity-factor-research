@@ -376,3 +376,38 @@ S&P 400 side. Adding later-promoted names back to the S&P 600 adds
 winners. The composite ranks within each index, so the long-short effect
 should be small, perhaps ±0.05. The long-only benchmark moves with
 composition, and so does its active return.
+
+---
+
+## Amendment 8 (2026-12-27, before computing): should the S&P 600 stay in the default book?
+
+**Why.** Under point-in-time membership (amendment 7) the S&P 600 on its
+own has long-short Sharpe 0.69 (t 1.38, 2021-03 onward), against 0.99
+for the S&P 400. Dropping it because its in-sample number looks weak would
+be choosing a universe on the outcome. A short, noisy history is not
+evidence that the signal is absent there. The question that can be asked
+fairly is whether the S&P 600 is *significantly worse* than the other two
+indexes over the same months.
+
+**Test.**
+- Monthly long-short net returns of the banded per-index book, as the
+  platform builds it, for each index on months where all three exist
+  (2021-03 onward).
+- d_t = r600_t − ½(r500_t + r400_t).
+- Newey–West t of mean(d), lag 3, as elsewhere.
+
+**Decision rule (fixed now).**
+- t(d) ≤ −2.0: the S&P 600 is removed from the default book. It stays
+  available through the universe checkbox.
+- Otherwise: it stays in the default. The dashboard keeps saying that on
+  its own it is not significant.
+
+**Power.** About 70 months, so only a large shortfall will clear −2.0.
+That is deliberate: the default changes only on clear evidence, and the
+checkbox covers anyone who wants the stricter version.
+
+**Reported as well, not part of the decision:** the same difference for
+the long-only books, and the pooled long-only and long-short figures with
+and without the S&P 600.
+
+**Trials:** +1 (the decision), 870 → 871.
