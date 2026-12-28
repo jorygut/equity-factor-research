@@ -71,3 +71,29 @@ Also reported, no decision: the correlation of `buyback_capacity` with
 ## Trial budget
 
 833 trials to date. This adds **4 × 2 = 8**, for **841**.
+
+---
+
+## Addendum (2026-12-27, after the family result, before the holdout)
+
+**Family result.** Sign test **3/6**, so the family fails.
+- `dps_growth` passes individually on large caps: **t +2.64**, which
+  clears Bonferroni 2.39. Its correlation with the composite is 0.21.
+- On mid caps it is correct-signed at t +1.61, not significant.
+- Its quintile long-short is weak on large caps (net Sharpe 0.13) and
+  negative on mid caps (−0.36). The rank IC is positive, but the effect is
+  not monotone across quintiles.
+- Neither buyback feature works: `buyback_capacity` is −1.74 on mid caps,
+  the wrong way.
+
+**Holdout (one trial).** The same as for `rpo_growth`: S&P 600 names
+never in the S&P 400, 2021-03 →.
+- Statistic: rank-IC NW t of `dps_growth` against `excess_mkt_fwd_21` on
+  investable names.
+- Pass: **t ≥ 1.65**.
+
+**What a pass buys, fixed now:** the same as `rpo_growth`. It is shown on
+the platform as a forward-tracking candidate, not traded, pass or miss. The
+non-monotone quintile spread is a second reason not to trade it.
+
+Trials: **842**.
