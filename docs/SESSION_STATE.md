@@ -43,6 +43,10 @@ the S&P 500/400/600**. Every book choice was pre-registered
   - Rebuild the site files with `python -m src.platform --site <dir>`.
   - Republish with publish_files (index.html + data.json, `base_version`
     from get_artifact).
+- **S&P 600 in the default book:** amendment 8's pre-stated test found
+  it no worse than the S&P 500/400 over 2021-03 onward (long-short
+  difference t −0.89), so it stays, although on its own it is not
+  significant (t 1.4). Do not revisit without new data.
 - **Ledger:** `results/platform/books/<date>.csv` is append-only. Commit it
   each month. It holds 2026-12-14 and 2026-12-24 so far. The 100-name
   book is recorded separately, under `books/top100/`.
