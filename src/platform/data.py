@@ -34,6 +34,10 @@ SP600_START = pd.Timestamp("2021-03-31")
 COMPONENTS = ("net_share_issuance", "deferred_revenue_growth")
 RISK_COLS = ("size_log_mcap", "beta_252", "vol_252")
 WATCH = "tenk_rf_cosine_sim"          # forward-tracking only, never traded
+CHECK_TOL = 0.15                      # amendment 1: |log change disagreement|
+# Amendment 1 / T4 decides whether the traded score uses the cross-checked
+# share change. Set from the pre-registered decision, never tuned.
+USE_SHARE_CHECK = True              # adopted: T4 2026-12-27, 2 of 3 universes
 
 
 @dataclass
@@ -48,7 +52,8 @@ class Universe:
 
     @property
     def score(self) -> pd.Series:
-        return self.panel["score"].dropna()
+        col = "score_checked" if USE_SHARE_CHECK else "score_raw"
+        return self.panel[col].dropna()
 
     @property
     def y(self) -> pd.Series:
@@ -77,11 +82,26 @@ def _current(index_name: str) -> set:
     return set(m.loc[m["date"] == m["date"].max(), "ticker"])
 
 
-def _assemble(name, feats, y, meta, hist_idx, live_idx, live_members) -> Universe:
+def diluted_change(ctx) -> pd.Series:
+    """12-rebalance log change in split-adjusted weighted diluted shares.
+
+    The independent second reading of net_share_issuance used by the
+    cross-check (PREREGISTRATION_platform.md amendment 1).
+    """
+    from src.data.shares import MIN_SHARES, MAX_SHARES
+    raw = ctx.fund.reset_index()
+    w = raw.pivot_table(index="date", columns="ticker", values="shares_diluted", aggfunc="last")
+    w = w.reindex(index=ctx.rebal)
+    cf = ctx.split_factor.reindex(index=ctx.rebal, columns=w.columns).fillna(1.0)
+    adj = (w * cf).mask(lambda x: (x < MIN_SHARES) | (x > MAX_SHARES)).ffill(limit=6)
+    r = adj / adj.shift(12)
+    out = np.log(r.where(r > 0)).stack(future_stack=True).dropna()
+    out.index.names = ["date", "ticker"]
+    return out.rename("nsi_diluted")
+
+
+def _score(f: pd.DataFrame, hist_idx, live_idx) -> pd.Series:
     from src.models.composite_strategy import build_signal
-    idx = hist_idx.union(live_idx)
-    f = feats.reindex(idx)
-    p = pd.DataFrame(index=idx)
     # Ranks are formed within the universe on each date, so the score is
     # computed separately for history and the live date (different member
     # sets on the last date), then stitched.
@@ -90,9 +110,24 @@ def _assemble(name, feats, y, meta, hist_idx, live_idx, live_members) -> Univers
     last = live_idx.get_level_values("date").max() if len(live_idx) else None
     if last is not None:
         sh = sh[sh.index.get_level_values("date") != last]
-    p["score"] = pd.concat([sh, sl]).reindex(idx)
+    return pd.concat([sh, sl])
+
+
+def _assemble(name, feats, y, meta, hist_idx, live_idx, live_members,
+              dil: pd.Series | None = None) -> Universe:
+    idx = hist_idx.union(live_idx)
+    f = feats.reindex(idx)[list(COMPONENTS)].copy()
+    p = pd.DataFrame(index=idx)
+    p["nsi_diluted"] = dil.reindex(idx) if dil is not None else np.nan
+    gap = (f["net_share_issuance"] - p["nsi_diluted"]).abs()
+    p["share_conflict"] = gap > CHECK_TOL
+    p["score_raw"] = _score(f, hist_idx, live_idx).reindex(idx)
+    fc = f.copy()
+    fc.loc[p["share_conflict"].to_numpy(), "net_share_issuance"] = np.nan
+    p["score_checked"] = _score(fc, hist_idx, live_idx).reindex(idx)
+    full = feats.reindex(idx)
     for c in COMPONENTS + RISK_COLS:
-        p[c] = f[c] if c in f.columns else np.nan
+        p[c] = full[c] if c in full.columns else np.nan
     p["y"] = y.reindex(idx)
     p = p.join(meta.reindex(idx))
     p["hist"] = idx.isin(hist_idx)
@@ -138,7 +173,9 @@ def load_large() -> Universe:
     meta = base[["sector", "close", "adv_20"]].rename(columns={"adv_20": "adv20"})
     rebal = pd.DatetimeIndex(sorted(set(hist.get_level_values("date"))))
     meta = meta.join(_watch(rebal, base.index.get_level_values("ticker").unique()))
-    return _assemble("sp500", feats, base[LABELS["sp500"]], meta, hist, live, members)
+    from src.features.engine import FeatureContext
+    dil = diluted_change(FeatureContext.build())
+    return _assemble("sp500", feats, base[LABELS["sp500"]], meta, hist, live, members, dil)
 
 
 def load_midsmall() -> tuple[Universe, Universe]:
@@ -171,8 +208,9 @@ def load_midsmall() -> tuple[Universe, Universe]:
     l4 = idx[(dts == last) & tick.isin(cur400)]
     h6 = idx[tick.isin(ever600 - ever400) & (dts >= SP600_START)]
     l6 = idx[(dts == last) & tick.isin(cur600 - cur400)]
-    u4 = _assemble("sp400", feats, y, meta, h4, l4, cur400)
-    u6 = _assemble("sp600", feats, y, meta, h6, l6, cur600)
+    dil = diluted_change(ctx)
+    u4 = _assemble("sp400", feats, y, meta, h4, l4, cur400, dil)
+    u6 = _assemble("sp600", feats, y, meta, h6, l6, cur600, dil)
     return u4, u6
 
 
@@ -186,6 +224,6 @@ def load_all() -> dict[str, Universe]:
         out[u.name] = u
         live = u.panel[u.panel["live"]]
         log.info("%s: %d dates of history, %d live names on %s", u.name,
-                 u.history().dates.size, live["score"].notna().sum(),
+                 u.history().dates.size, live["score_raw"].notna().sum(),
                  live.index.get_level_values("date").max().date() if len(live) else None)
     return out

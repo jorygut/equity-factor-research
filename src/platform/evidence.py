@@ -24,7 +24,7 @@ log = get_logger("platform.evidence")
 
 OUT_CSV = TABLES.parent / "tables_csv" / "platform_tests.csv"
 OUT_SERIES = TABLES / "platform_book_returns.parquet"
-OUT_JSON = TABLES / "platform_evidence.json"
+OUT_JSON = TABLES.parent / "tables_csv" / "platform_evidence.json"
 T_PASS = 2.0
 
 
@@ -105,6 +105,28 @@ def decide(df: pd.DataFrame) -> dict:
                           "t_nw": get("sp1500_pooled", "quintile_ls", "t_nw")}}
 
 
+def t4(us: dict[str, Universe]) -> pd.DataFrame:
+    """Amendment 1: banded books with and without the share-count cross-check."""
+    import src.platform.data as D
+    rows, prev = [], D.USE_SHARE_CHECK
+    try:
+        for flag in (False, True):
+            D.USE_SHARE_CHECK = flag
+            for name, u in us.items():
+                h = u.history()
+                hp = h.panel
+                for kind in ("banded_ls", "banded_long"):
+                    r = book_series(u, kind)
+                    rows.append({"universe": name, "book": kind, "checked": flag,
+                                 "conflict_rate": float(hp.loc[hp["score_raw"].notna(), "share_conflict"].mean()),
+                                 **B.summary(r, "net")})
+    finally:
+        D.USE_SHARE_CHECK = prev
+    df = pd.DataFrame(rows)
+    df.to_csv(TABLES.parent / "tables_csv" / "platform_t4_share_check.csv", index=False)
+    return df
+
+
 if __name__ == "__main__":
     df, dec = run()
     cols = ["universe", "book", "n_periods", "ann_return", "ann_vol", "sharpe", "t_nw",
@@ -112,3 +134,41 @@ if __name__ == "__main__":
     pd.set_option("display.width", 200)
     print(df[cols].to_string(index=False, float_format=lambda v: f"{v:8.3f}"))
     print(json.dumps(dec, indent=2, default=str))
+
+
+def config_evidence(us: dict[str, Universe], mode: str, universes: list[str] | None = None) -> dict:
+    """Backtest of exactly the book the platform recommends (pooled, banded).
+
+    Descriptive: the pooled banded books were not among the pre-registered
+    tests (T3 pooled the PLAIN quintile book), so they are reported as two
+    extra trials in FINDINGS, not as confirmation.
+    """
+    from src.platform.recommend import MODES, pooled_weights
+    universes = universes or list(us)
+    hs = {k: v.history() for k, v in us.items() if k in universes}
+    W = pooled_weights(hs, MODES[mode])["weight"]
+    y = pd.concat([h.y for h in hs.values()])
+    y = y[~y.index.duplicated(keep="first")]
+    sc = pd.concat([h.score for h in hs.values()])
+    sc = sc[~sc.index.duplicated(keep="first")]
+    out = {"mode": mode, "universes": universes}
+    if mode == "long_only":
+        bench = B.universe_mean(sc, y)
+        act = B.returns(W, y, benchmark=bench)
+        mkt = B.returns(W, y)
+        out["active"] = B.summary(act)
+        out["vs_market"] = B.summary(mkt)
+        main = act
+    else:
+        main = B.returns(W, y)
+        out["active"] = B.summary(main)
+    x = main["net"].dropna()
+    for k in (12, 36):
+        if len(x) >= k:
+            out[f"last_{k}m"] = {"ann_return": float((1 + x.iloc[-k:].mean()) ** 12 - 1),
+                                 "cum": float((1 + x.iloc[-k:]).prod() - 1)}
+    curve = (1 + x).cumprod()
+    out["series"] = pd.DataFrame({"net": x, "curve": curve,
+                                  "drawdown": curve / curve.cummax() - 1})
+    out["current_drawdown"] = float(out["series"]["drawdown"].iloc[-1]) if len(x) else np.nan
+    return out
