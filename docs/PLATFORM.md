@@ -1,0 +1,89 @@
+# Trade recommendation platform
+
+One command turns the research into a book you could trade this month:
+
+```bash
+.venv/bin/python -m src.platform.refresh      # once a month, after the last trading day
+.venv/bin/python -m src.platform              # build the book, trades and dashboard
+.venv/bin/python -m src.platform --aum 250000 --mode long_short --universes sp400 sp600
+```
+
+Outputs go to `results/platform/`:
+
+| File | What it is |
+|---|---|
+| `dashboard_<date>.html` | Self-contained page: the book, this month's trades, reasons, sector exposure, the backtest of exactly that book, caveats. Open it in a browser; the amount, book type and indexes are adjustable in the page. |
+| `positions_<date>.csv` | Every name: side, weight, $, shares, score percentile, both signal inputs, the diluted-share cross-check, beta, volatility, size, flags. |
+| `trades_<date>.csv` | BUY / SELL / SHORT / COVER (and side flips) versus the previous month's book. |
+| `books/<date>.csv` | Append-only ledger of every issued book (tracked in git). |
+
+## What it recommends and why
+
+**The signal** is the repo's one validated result, unchanged
+(`src/models/composite_strategy.py`). It averages two pre-registered
+features with nothing fitted: net share issuance (−) and deferred revenue
+growth (+). Ranks are formed within each index. The signal has been
+confirmed on universes it was not selected on: S&P 500 t +3.85, and S&P 600
+names never in the S&P 400, t +3.37.
+
+**The book** is decided by pre-registered tests (FINDINGS §6j):
+- **Banded.** A stock enters in the top 20% of its index's score and is
+  held until it falls below the 60th percentile. The short side mirrors
+  this. Turnover is about 40% lower than re-sorting monthly.
+- **Share-count cross-check.** A buyback or issuance reading is used only
+  when the cover-page share count and diluted shares agree within 15%.
+  Otherwise the name is scored on deferred revenue alone.
+- **Equal weight** within each leg. No optimiser, no tilt by score.
+- **Pooled** across the S&P 500, 400 and 600.
+
+**Two book types:**
+- **Long-only.** Beats the equal-weighted average of its own indexes: S&P
+  400 t +3.2, and positive on all three. It does **not** reliably beat the
+  market, because equal-weighted mid and small caps lagged from 2010 to
+  2026. Treat it as a replacement for an equal-weight index fund, or hedge
+  it with one.
+- **Long-short.** The spread itself. Returns are per $1 long and $1 short.
+  Borrow costs are not modelled.
+
+## What it can't tell you
+
+- **A year of live results says nothing.** At a Sharpe near 0.9 it takes
+  about 8 years of live data to separate the strategy from zero
+  (`src/models/paper_track.py`). The ledger exists to catch a break, not to
+  confirm.
+- **816 trials.** The signal survived them out of sample. The book-level
+  choices (banding, share check) are small, pre-registered and counted.
+- **Data come from free sources** (SEC XBRL, Yahoo) and contain errors. The
+  share check catches one kind. Check a name before trading it.
+- **Not individual investment advice.**
+
+## Monthly routine
+
+1. After the last trading day of the month, run `python -m
+   src.platform.refresh --membership`. It appends prices (it never re-downloads history,
+   which would drop delisted names), merges splits, and refetches SEC data
+   only for companies that filed. Derived caches are moved to
+   `data/processed/_pre_refresh_<stamp>/`, not deleted.
+2. Run `python -m src.platform`. Review the trades and any **data** or
+   **liq** flags.
+3. Commit `results/platform/books/<date>.csv`. That is the forward record.
+
+The refresh extends `SAMPLE_END` by writing `data/processed/sample_end.txt`,
+which `src/config.py` reads (`QR_SAMPLE_END` overrides it). Delete the file
+to return to the frozen research sample ending 2026-12-15.
+
+Index membership comes from Wikipedia month-end snapshots. Once a month has
+ended, add `--membership` to the refresh to take the new snapshot for all
+three indexes.
+
+## Code
+
+| Module | Role |
+|---|---|
+| `src/platform/data.py` | One panel per index: the score (raw and share-checked), inputs, labels, risk, names. Built from the backtests' own objects. |
+| `src/platform/books.py` | Score → book. The same functions build history and today's book. |
+| `src/platform/evidence.py` | The pre-registered tests (T1–T4) and the backtest of each configuration. |
+| `src/platform/recommend.py` | Today's positions, trades, reasons, risk. |
+| `src/platform/report.py`, `dashboard.html` | The HTML dashboard. |
+| `src/platform/ledger.py` | Issued books and their realised returns. |
+| `src/platform/refresh.py` | The data refresh. |

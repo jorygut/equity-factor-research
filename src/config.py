@@ -21,7 +21,12 @@ SEC_RATE_LIMIT = 9.0          # requests/sec; SEC permits 10
 
 # ── Sample window ────────────────────────────────────────────────────────────
 SAMPLE_START = "2007-04-01"   # first Wikipedia revision carrying a ticker table; covers GFC onward
-SAMPLE_END   = "2026-12-15"
+# The research sample ended 2026-12-15. `python -m src.platform.refresh`
+# extends it by writing data/processed/sample_end.txt; QR_SAMPLE_END overrides.
+_END_FILE = Path(__file__).resolve().parents[1] / "data" / "processed" / "sample_end.txt"
+SAMPLE_END   = (os.environ.get("QR_SAMPLE_END")
+                or (_END_FILE.read_text().strip() if _END_FILE.exists() else "")
+                or "2026-12-15")
 
 # ── Universe construction ────────────────────────────────────────────────────
 MIN_PRICE          = 5.0      # avoid penny-stock microstructure noise

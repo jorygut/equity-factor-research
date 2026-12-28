@@ -52,6 +52,8 @@ INSTANT_CONCEPTS = {
     "deferred_revenue", "allowance_doubtful", "accounts_payable", "goodwill",
     "intangibles", "op_lease_liab", "pension_funded", "nol_carryforward",
     "aoci",
+    # ASC 606 (2026-12-27)
+    "rpo", "contract_asset",
 }
 # Flows aggregated to TTM.
 FLOW_CONCEPTS = {
@@ -61,6 +63,8 @@ FLOW_CONCEPTS = {
     # cash-flow / income-statement additions (2026-12-23)
     "debt_proceeds", "debt_repaid", "equity_proceeds", "goodwill_impair",
     "restructuring",
+    # ASC 606 (2026-12-27)
+    "contract_liab_recognized",
 }
 # Per-share / average-share items: use the latest period's value, not a sum.
 LATEST_CONCEPTS = {"eps_diluted", "shares_diluted", "shares_basic"}

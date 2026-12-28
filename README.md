@@ -10,6 +10,24 @@ negative result kept. Most of what follows is negative results, which is the
 point: a feature store whose failures are undocumented is a list of
 suggestions.
 
+## Use it: the trade recommendation platform
+
+```bash
+.venv/bin/python -m src.platform.refresh   # bring prices and SEC filings up to date
+.venv/bin/python -m src.platform           # this month's book, trades and dashboard
+```
+
+This builds the repo's one validated signal into a monthly book across the
+S&P 500, 400 and 600: net share issuance (−) plus deferred revenue growth
+(+), pre-registered, nothing fitted.
+- **Long-only:** beats its equal-weighted index, about +2.3%/yr net,
+  t 2.8.
+- **Long-short:** net Sharpe about 1.0, t 4.1.
+
+It writes a self-contained HTML dashboard with the trades, per-name reasons,
+data-quality flags and the backtest of exactly that book. See
+[docs/PLATFORM.md](docs/PLATFORM.md) for what it does and doesn't claim.
+
 **151 features · 10 asset classes · 351 feature × asset-class evaluations ·
 14 model backtests · 675 total trials · 20 survivors · 189 tests.**
 

@@ -31,6 +31,7 @@ FAMILIES = {
     "lazy": ["tenk_cosine_sim", "tenk_rf_cosine_sim", "tenk_rf_length_chg", "tenk_log_words"],
     "textpeers": ["textpeer_ret_1m", "textpeer_ret_12_1", "textpeer_gap_1m", "text_uniqueness"],
     "tone": ["tenk_neg_tone_chg", "tenk_unc_tone_chg", "tenk_net_tone_chg", "tenk_neg_tone"],
+    "asc606": ["rpo_growth", "contract_asset_growth", "contract_liab_recognized", "rpo_to_revenue"],
 }
 BONFERRONI_T = 2.39
 BREADTH_FLOOR = 50

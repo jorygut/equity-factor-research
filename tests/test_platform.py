@@ -168,3 +168,26 @@ def test_render_escapes_script_close_and_rejects_nan(tmp_path):
     assert "</script><b>" not in html and "__DATA__" not in html
     with pytest.raises(ValueError):
         render({"x": float("nan")}, tmp_path / "e.html")
+
+
+def _bars(t, dates, adj, close):
+    return pd.DataFrame({"date": pd.DatetimeIndex(dates), "ticker": t, "open": close, "high": close,
+                         "low": close, "close": close, "adj_close": adj, "volume": 100.0})
+
+
+def test_splice_rescales_history_and_keeps_dead_tickers():
+    from src.platform.refresh import splice
+    d = pd.bdate_range("2026-12-01", periods=10)
+    old = pd.concat([_bars("A", d[:8], np.linspace(10, 17, 8), np.linspace(20, 34, 8)),
+                     _bars("DEAD", d[:5], 5.0, 5.0)])
+    # New download: a 2:1 split after the last stored bar halves Yahoo's whole
+    # close history, and a dividend shifts the adjusted series by 1%.
+    new = _bars("A", d[5:], np.linspace(15, 19, 5) * 0.99, np.linspace(30, 38, 5) / 2)
+    out = splice(old, new)
+    a = out[out.ticker == "A"].set_index("date")
+    assert len(a) == 10 and a.index.is_unique
+    r = a["adj_close"].pct_change().dropna()
+    assert r.abs().max() < 0.12                              # no fake jump at the splice
+    assert a.loc[d[0], "close"] == pytest.approx(10.0)       # old history split-adjusted
+    assert a.loc[d[0], "volume"] == pytest.approx(200.0)
+    assert len(out[out.ticker == "DEAD"]) == 5               # not dropped

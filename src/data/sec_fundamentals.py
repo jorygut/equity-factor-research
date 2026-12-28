@@ -65,6 +65,10 @@ TAGS: dict[str, list[str]] = {
     "nol_carryforward": ["DeferredTaxAssetsOperatingLossCarryforwards"],
     "aoci": ["AccumulatedOtherComprehensiveIncomeLossNetOfTax"],
     "restructuring": ["RestructuringCharges", "RestructuringAndRelatedCostIncurredCost"],
+    # ── ASC 606 contract disclosures (2026-12-27, PREREGISTRATION_asc606.md)
+    "rpo": ["RevenueRemainingPerformanceObligation"],
+    "contract_asset": ["ContractWithCustomerAssetNetCurrent", "ContractWithCustomerAssetNet"],
+    "contract_liab_recognized": ["ContractWithCustomerLiabilityRevenueRecognized"],
 
     "revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax",
                 "RevenueFromContractWithCustomerIncludingAssessedTax",

@@ -769,6 +769,60 @@ caveat, not a reason to re-cut. **No variants were tried.**
 
 ---
 
+## 6j. Trading the composite: long-only works against its own index, not the market
+
+Pre-registered in `docs/PREREGISTRATION_platform.md` (with amendment 1),
+before any book below was evaluated. The signal is unchanged. These tests
+ask how it becomes a book: can someone who can't short use it, and can
+turnover be cut. Data end 2026-12-14. Net of 2.5 bps per side.
+
+| Universe | Book | Net Sharpe | t (NW) | Net ann. | Max DD | Turnover/mo |
+|---|---|---|---|---|---|---|
+| S&P 500 | quintile long-short | 0.76 | 3.33 | +5.2% | −15.6% | 42% |
+| S&P 500 | banded long-short | 0.84 | 3.72 | +5.4% | −12.4% | 25% |
+| S&P 500 | long-only, active vs index EW | 0.54 | 2.07 | +2.1% | −13.4% | 20% |
+| S&P 400 | quintile long-short | 0.88 | 3.81 | +6.0% | −8.3% | 47% |
+| S&P 400 | banded long-short | 0.83 | 3.35 | +5.1% | −8.8% | 29% |
+| S&P 400 | long-only, active vs index EW | 0.81 | 3.21 | +3.3% | −5.3% | 22% |
+| S&P 600 (2021+) | quintile long-short | 1.22 | 2.49 | +10.6% | −16.5% | 42% |
+| S&P 600 (2021+) | banded long-short | 1.33 | 2.92 | +9.5% | −7.5% | 27% |
+| S&P 600 (2021+) | long-only, active vs index EW | 1.08 | 2.52 | +5.1% | −9.5% | 19% |
+| S&P 1500 pooled | quintile long-short | 0.96 | 3.93 | +5.6% | −9.7% | 46% |
+
+The four tests:
+- **T1, long-only (passes).** The top quintile beats the equal-weighted
+  average of its own index: S&P 400 t +3.21, and positive on S&P 500
+  (+2.07) and S&P 600 (+2.52). Against the market label (SPY) it does not:
+  Sharpe 0.14 / 0.31 / −0.08. Equal-weighted mid and small caps lagged
+  large caps from 2010 to 2026, and a long-only book carries that tilt. The
+  edge is relative. To isolate it, a holder pairs the book with an
+  equal-weight index short. That hedge is not backtested here.
+- **T2, banding (adopted, 2 of 3).** Enter in the top 20%, hold until
+  below the 60th percentile. This cuts turnover by about 40%. Net Sharpe
+  rises on S&P 500 and S&P 600 and falls on S&P 400 (0.83 vs 0.88), the
+  universe the signal was selected on. The expectation was "slightly
+  lower"; it came out mixed.
+- **T3, pooled S&P 1500.** Sharpe 0.96, t 3.93. Descriptive.
+- **T4, share-count cross-check (adopted, 2 of 3; amendment 1).** It was
+  added after the first dry run put Citigroup, SiTime and Red Rock at the
+  −39% clip on stale or class-switching cover-page share counts. A name's
+  issuance reading is dropped when it disagrees with split-adjusted diluted
+  shares by more than 0.15 in log. That affects about 3% of readings.
+  Banded long-short Sharpe with and without the check:
+  - S&P 500: 0.842 vs 0.840.
+  - S&P 400: 0.860 vs 0.826.
+  - S&P 600: 1.218 vs 1.332.
+
+  The check also drops some correct readings: for firms with a recent split
+  (NFLX, NOW, TPL) the diluted series is off, so those names are scored on
+  deferred revenue alone.
+
+**Platform default** (`python -m src.platform`): banded books with the
+share check, pooled across the three indexes. Trials: 10 (T1–T3) + 6 (T4)
++ 2 (pooled banded books shown on the dashboard) = **816**.
+
+---
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same
