@@ -928,6 +928,21 @@ Default books now: long-only 0.77 (t 2.8), long-short 0.95 (t 3.8).
 Capacity: $0.85B long-only, $0.82B long-short, $1.17B for 100 names.
 Trials: **870**.
 
+**How fast the signal decays** (descriptive, S&P 500, the platform's
+checked score, market-adjusted labels, NW lags set to the overlap):
+
+| Horizon (trading days) | 5 | 21 | 63 | 126 | 252 |
+|---|---|---|---|---|---|
+| Rank IC | 0.027 | 0.025 | 0.036 | 0.049 | 0.070 |
+| NW t | 3.4 | 3.5 | 3.3 | 3.3 | 4.1 |
+
+- If the one-month predictability persisted for a year, the 12-month IC
+  would be about 0.025 × √12 ≈ 0.087. It is 0.070, so the signal decays
+  slowly and most of its information is still unpriced after a year.
+- This is why wide bands work.
+- Someone who checks the book quarterly rather than monthly gives up
+  little. That was not tested as a book, so it is not offered.
+
 **Platform default** (`python -m src.platform`): banded books with the
 share check, pooled across the three indexes. Trials: 10 (T1–T3) + 6 (T4)
 + 2 (pooled banded books shown on the dashboard) = **816**. T5 adds 6, done
