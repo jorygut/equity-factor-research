@@ -58,7 +58,10 @@ def payload(rec_ls, ev: dict, meta: dict) -> dict:
     return {"as_of": rec_ls.as_of.date().isoformat(),
             "prev": rec_ls.prev_date.date().isoformat() if rec_ls.prev_date is not None else None,
             "positions": _records(pos, cols), "trades": _records(tr[tr["action"] != "HOLD"], tcols),
-            "series": series, "stats": stats, "meta": meta}
+            "series": series, "stats": stats,
+            "meta": {k: (v if k != "robustness" else
+                         {m: [{kk: _clean(vv) for kk, vv in r.items()} for r in rows]
+                          for m, rows in v.items()}) for k, v in meta.items()}}
 
 
 def render(data: dict, out: Path, external: bool = False) -> Path:

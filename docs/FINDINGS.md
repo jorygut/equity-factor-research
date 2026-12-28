@@ -834,6 +834,26 @@ The four tests:
   result is descriptive and was not tested; it is noted, not adopted. No
   cap-weighted option is offered.
 
+**Read-only checks of the adopted pooled book.** These are not tests and
+change nothing. The table is net Sharpe, data through 2026-12-24.
+
+| Check | Long-only, active | Long-short |
+|---|---|---|
+| As backtested (2.5 bps) | 0.79 | 0.96 |
+| 10 bps per side | 0.75 | 0.91 |
+| Without financials | 0.88 | 0.99 |
+| 2010–2015 | 0.60 | 0.80 |
+| 2016–2020 | **0.06** | 0.50 |
+| 2021–2026 | 1.73 | 1.65 |
+
+The issuance signal's 2016–2020 flat stretch survives in the long-only book.
+Deferred revenue filled it only on the short side.
+
+**Break rule, stated before any live data:** a live 12-month result below
+the 2.5th percentile of the backtest's rolling 12-month results, which is
+−3.6% for both books. The worst backtest 12 months were −4.7% (long-only)
+and −4.9% (long-short). `ledger.report` checks it.
+
 **Platform default** (`python -m src.platform`): banded books with the
 share check, pooled across the three indexes. Trials: 10 (T1–T3) + 6 (T4)
 + 2 (pooled banded books shown on the dashboard) = **816**. T5 adds 6, done

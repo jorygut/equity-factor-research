@@ -45,11 +45,15 @@ def realised(us: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def report(us: dict, sharpe: float) -> str:
+def report(us: dict, sharpe: float, break_12m: float | None = None) -> str:
     r = realised(us)
     L = [f"Issued books: {len(list(BOOKS_DIR.glob('*.csv')))}; with realised returns: {len(r)}"]
     if len(r):
         x = r["long_short"]
+        if break_12m is not None and len(x) >= 12:
+            last12 = float((1 + x.iloc[-12:]).prod() - 1)
+            L.append(f"last 12 months {last12:+.1%} vs break threshold {break_12m:+.1%}: "
+                     + ("BREAK" if last12 < break_12m else "within the backtest's range"))
         L.append(f"realised long-short, mean per month {x.mean():+.2%} over {len(x)} months")
         se = sharpe_se(sharpe, len(x))
         L.append(f"band any {len(x)}-month Sharpe must escape to be a break: "

@@ -96,6 +96,9 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:44px;d
    <h2>What the evidence says</h2>
    <div class="kv" id="kv"></div>
    <p class="lab mut" id="kvNote"></p>
+   <h2 style="margin-top:28px">Does it hold up?</h2>
+   <div class="bars" id="robust"></div>
+   <p class="lab mut">Net Sharpe of the full book under each check. Nothing here changed the book; these are read-only stress tests.</p>
   </div>
  </div>
 </section>
@@ -203,6 +206,8 @@ function evidence() {
     ['Current drawdown', pct(st.current_drawdown)],
     ['Last 36 months', st.last_36m ? sgn(st.last_36m.cum) : '–'],
     ['Deflated Sharpe, ' + (st.n_trials || '') + ' trials', st.dsr != null ? pct(st.dsr, 0) : '–'],
+    ['Worst 12 months in the backtest', pct(st.worst_12m)],
+    ['Break signal: a live 12 months below', pct(st.break_12m)],
   ];
   if (m) rows.push(['Versus the market (SPY), a year', sgn(m.ann_return)], ['Versus the market, t', m.t_nw?.toFixed(2)]);
   $('kv').innerHTML = rows.map(r => '<span>' + esc(r[0]) + '</span><b>' + esc(r[1] ?? '–') + '</b>').join('');
@@ -213,6 +218,12 @@ function evidence() {
   if (S.unis.has('sp600')) $('kvNote').textContent += ' S&P 600 history starts in 2021, so it only enters the backtest from then.';
   $('chartTitle').textContent = S.mode === 'long_only' ? 'Backtest: long-only book over its equal-weighted index' : 'Backtest: long-short book';
   $('chartNote').textContent = D.meta.trials_note;
+}
+
+function robust() {
+  const r = (D.meta.robustness || {})[S.mode] || [];
+  const mx = Math.max(...r.map(x => Math.abs(x.sharpe || 0)), 0.5);
+  $('robust').innerHTML = r.map(x => '<div class="r"><span>' + esc(x.check) + '</span><span class="t"><i style="width:' + (Math.max(x.sharpe || 0, 0) / mx * 100).toFixed(1) + '%"></i></span><span class="n">' + (x.sharpe != null ? x.sharpe.toFixed(2) : '–') + '</span></div>').join('');
 }
 
 function chart() {
@@ -286,7 +297,7 @@ function table(b) {
 }
 
 function draw() {
-  const b = book(); header(b); evidence(); chart(); trades(b); sectors(b); table(b);
+  const b = book(); header(b); evidence(); robust(); chart(); trades(b); sectors(b); table(b);
   try { localStorage.setItem('ctb', JSON.stringify({mode: S.mode, aum: S.aum})); } catch (e) {}
 }
 

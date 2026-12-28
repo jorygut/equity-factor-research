@@ -105,6 +105,36 @@ def decide(df: pd.DataFrame) -> dict:
                           "t_nw": get("sp1500_pooled", "quintile_ls", "t_nw")}}
 
 
+def robustness(us: dict[str, Universe], mode: str) -> list[dict]:
+    """Descriptive checks of the adopted book (no selection; nothing changes the book)."""
+    from src.platform.recommend import MODES, pooled_weights
+    hs = {k: v.history() for k, v in us.items()}
+    P = pooled_weights(hs, MODES[mode])
+    W = P["weight"]
+    y = pd.concat([h.y for h in hs.values()]); y = y[~y.index.duplicated(keep="first")]
+    sc = pd.concat([h.score for h in hs.values()]); sc = sc[~sc.index.duplicated(keep="first")]
+    sec = pd.concat([h.panel["sector"] for h in hs.values()]); sec = sec[~sec.index.duplicated(keep="first")]
+    bench = B.universe_mean(sc, y) if mode == "long_only" else None
+    base = B.returns(W, y, benchmark=bench)
+    rows = []
+    def add(label, r, col="net"):
+        sm = B.summary(r, col)
+        rows.append({"check": label, "sharpe": sm.get("sharpe"), "ann_return": sm.get("ann_return"),
+                     "t_nw": sm.get("t_nw")})
+    add("As backtested (2.5 bps)", base)
+    add("Costs 10 bps per side", base.assign(net=base["ret"] - base["turnover"] * 10 / 1e4))
+    keep = sec.reindex(W.index) != "Financials"
+    Wx = W[keep.to_numpy()]
+    side = np.sign(Wx)
+    Wx = side / side.groupby([Wx.index.get_level_values("date"), side]).transform("size")
+    scx = sc[(sec.reindex(sc.index) != "Financials").to_numpy()]
+    add("Without financials", B.returns(Wx, y, benchmark=B.universe_mean(scx, y) if bench is not None else None))
+    d = base.index
+    for a, b in ((2010, 2015), (2016, 2020), (2021, 2026)):
+        add(f"{a}–{b} only", base[(d.year >= a) & (d.year <= b)])
+    return rows
+
+
 def t5(us: dict[str, Universe]) -> tuple[pd.DataFrame, dict]:
     """Amendment 2: cap-weighted long-only vs the cap-weighted universe."""
     rows = []
@@ -216,6 +246,11 @@ def config_evidence(us: dict[str, Universe], mode: str, universes: list[str] | N
         if len(x) >= k:
             out[f"last_{k}m"] = {"ann_return": float((1 + x.iloc[-k:].mean()) ** 12 - 1),
                                  "cum": float((1 + x.iloc[-k:]).prod() - 1)}
+    # Pre-stated break rule: a live 12-month result below the 2.5th percentile
+    # of the backtest's own rolling 12-month results is a break, not bad luck.
+    roll = (1 + x).rolling(12).apply(np.prod, raw=True) - 1
+    out["break_12m"] = float(roll.quantile(0.025)) if roll.notna().any() else np.nan
+    out["worst_12m"] = float(roll.min()) if roll.notna().any() else np.nan
     curve = (1 + x).cumprod()
     out["series"] = pd.DataFrame({"net": x, "curve": curve,
                                   "drawdown": curve / curve.cummax() - 1})
