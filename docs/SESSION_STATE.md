@@ -1,6 +1,6 @@
 # Session state — resume here
 
-Last updated **2026-12-27** (evening). 338 tests passing
+Last updated **2026-12-27** (evening). 344 tests passing
 (`.venv/bin/python -m pytest`, ~2 min). Commits from this session are
 local and not yet pushed.
 
@@ -26,6 +26,9 @@ the S&P 500/400/600**. Every book choice was pre-registered
 | Long-only, vs its equal-weighted index | +2.3% | 0.79 | 2.8 | −6.0% | 0.43 |
 | Long-short | +5.4% | 0.99 | 4.1 | −9.9% | 0.68 |
 
+- **Capacity about $1B** under a pessimistic square-root impact model
+  (amendment 3, FINDINGS §6j). The dashboard shows the cost at the amount
+  entered.
 - **Long-only does not beat SPY** (t 0.6). Equal-weighted mid and small
   caps lagged from 2010 to 2026. Say so whenever the long-only book is
   shown.
@@ -47,9 +50,19 @@ the S&P 500/400/600**. Every book choice was pre-registered
 - **Known data limits:**
   - Dual-class share counts (RRR) pass the share check because both share
     series carry the same error.
-  - EDGAR submissions are cached forever by `src/data/http.py`, so
-    `sec_filings_meta` and the 10-K text watch signal are stale since
-    about 2026-12-16.
+  - Refresh now re-fetches EDGAR submissions, uncached, for recent
+    10-K/10-Q/8-K filers (`sec_filings.update`), so filings metadata and
+    the 10-K text watch signal stay current.
+
+---
+
+## Latest family (2026-12-27): 8-K financing events (FINDINGS §6o)
+
+- Sign test 6/6. Acquisitions (item 2.01) give t −3.17 on mid caps.
+- The S&P 600 holdout misses (t −1.14).
+- The disclosure-volume control is −1.92 on mid caps.
+- The platform is unchanged. That is now three right-signed holdout misses
+  in a row (`rpo_growth`, `dps_growth`, acquisitions), all on 68 dates.
 
 ---
 
