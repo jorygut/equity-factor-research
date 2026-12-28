@@ -191,3 +191,18 @@ def test_splice_rescales_history_and_keeps_dead_tickers():
     assert a.loc[d[0], "close"] == pytest.approx(10.0)       # old history split-adjusted
     assert a.loc[d[0], "volume"] == pytest.approx(200.0)
     assert len(out[out.ticker == "DEAD"]) == 5               # not dropped
+
+
+def test_issuance_filing_window_is_strictly_before_and_zero_filled():
+    from src.data.issuance_filings import window_counts
+    f = pd.DataFrame({"ticker": ["A", "A", "A"], "form": ["S-8", "S-8", "424B5"],
+                      "filed": pd.to_datetime(["2020-01-31", "2020-06-15", "2020-03-01"])})
+    rebal = pd.DatetimeIndex(["2020-01-31", "2020-02-28", "2021-01-29", "2021-06-30"])
+    w = window_counts(rebal, f, {"S-8"}, ["A", "B"], days=365)
+    assert w.loc["2020-01-31", "A"] == 0          # filed ON the date: not yet usable
+    assert w.loc["2020-02-28", "A"] == 1
+    assert w.loc["2021-01-29", "A"] == 1          # Jan 2020 filing aged out (>365d)
+    assert w.loc["2021-06-30", "A"] == 1          # June 2020 still inside
+    assert (w["B"] == 0).all()                    # non-filer is zero, not missing
+    ever = window_counts(rebal, f, {"S-8"}, ["A"], days=None)
+    assert ever.loc["2021-06-30", "A"] == 2
