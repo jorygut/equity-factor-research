@@ -915,6 +915,29 @@ Trials: **842**.
 
 ---
 
+## 6n. Fundamental signals and tax expense momentum: a clean null
+
+Pre-registered in `docs/PREREGISTRATION_fundamental_signals.md`. These are
+the 1990s financial-statement signals the repo had not tested: inventory,
+receivables and SG&A each growing faster than sales (Lev & Thiagarajan
+1993; Abarbanell & Bushee 1998), plus tax expense momentum (Thomas & Zhang
+2011). All four are signed, so the pre-registered bars were 6 of 8 and
+Bonferroni 2.50.
+
+| Feature | Sign | Large cap t | Mid cap t |
+|---|---|---|---|
+| `inventory_vs_sales` | − | +0.32 (wrong) | −1.81 |
+| `receivables_vs_sales` | − | +1.24 (wrong) | +0.71 (wrong) |
+| `sga_vs_sales` | − | −0.00 | −1.54 |
+| `tax_expense_momentum` | + | −0.97 (wrong) | +0.19 |
+
+Sign test **4 / 8**, nothing individually. These signals are in every
+factor library, and in this sample they are gone. **No variants tried.**
+
+Trials: **850**.
+
+---
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same
