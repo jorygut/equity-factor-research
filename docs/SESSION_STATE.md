@@ -23,13 +23,16 @@ the S&P 500/400/600**. Every book choice was pre-registered
 
 | Book | Net ann. | Sharpe | t | Max DD | Deflated Sharpe (870 trials) |
 |---|---|---|---|---|---|
-| Long-only, vs its equal-weighted index | +2.2% | 0.77 | 2.8 | −6.3% | 0.39 |
-| Long-short | +5.1% | 0.95 | 3.9 | −9.5% | 0.66 |
-| 100 names (T6, `--mode top100`) | +3.2% | 0.84 | 3.0 | −8.1% | 0.50 |
+| Long-only, vs its equal-weighted index | +2.2% | 0.75 | 2.8 | −6.3% | 0.37 |
+| Long-short | +5.0% | 0.93 | 3.8 | −9.4% | 0.63 |
+| 100 names (T6, `--mode top100`) | +3.0% | 0.79 | 2.9 | −8.1% | 0.43 |
 
+- Figures use point-in-time S&P 400/600 membership (amendment 7). On it,
+  the **S&P 600 alone is not significant** (long-short t 1.4). The
+  S&P 400 is stronger (t 4.1).
 - Figures are with the T4 share check **and the T7 buyback cash check**
   (`USE_CASH_CHECK`).
-- **Capacity about $0.8–1.2B** under a pessimistic square-root impact model
+- **Capacity about $0.8–1.0B** under a pessimistic square-root impact model
   (amendment 3, FINDINGS §6j). The dashboard shows the cost at the amount
   entered.
 - **Long-only does not beat SPY** (t 0.6). Equal-weighted mid and small

@@ -987,6 +987,39 @@ capacity, banding and date-alignment logic. It found the following:
 - The fill for missing ADV is the traded-name median, not the universe
   median. Immaterial.
 
+**Point-in-time index membership** (amendment 7, adopted whatever the
+result):
+- The platform's S&P 400 and S&P 600 histories now use the index as it
+  stood on each date, from monthly snapshots. Before, they used "ever in
+  the 400" and "never in the 400".
+- The research results above keep their pre-registered definitions.
+
+| Book (net Sharpe, t) | Ever / never in the 400 | Point in time |
+|---|---|---|
+| Pooled long-only, active | 0.77 (2.83) | 0.75 (2.82) |
+| Pooled long-short | 0.95 (3.86) | 0.93 (3.78) |
+| Pooled 100 names | 0.84 (3.04) | 0.79 (2.88) |
+| S&P 400 long-short | 0.82 (3.34) | **0.99 (4.12)** |
+| S&P 600 long-short (2021+) | 1.22 (2.52) | **0.69 (1.38)** |
+| S&P 600 long-only (2021+) | 0.91 (2.22) | 0.56 (1.32) |
+
+- **The pooled books barely move.**
+- **The split between indexes does move.** The old S&P 600 sample left out
+  names later promoted to the 400. Adding them back, and dropping the 400's
+  pre-membership months, roughly halves the S&P 600 result. It also
+  strengthens the S&P 400.
+- **On true index membership the S&P 600 is no longer significant on its
+  own.**
+  - Read this beside §0. The pre-registered S&P 600 secondary result was
+    already weak (t 1.08).
+  - Read it beside the §6j T1–T5 figures for the S&P 600, which used the
+    old definition.
+  - The pooled platform figures do not depend on it.
+- **T6 on point-in-time data:**
+  - 100 names: Sharpe 0.79 (t 2.88), still clears the bar.
+  - 50 names: 0.59.
+  - 30 names: 0.40.
+
 **Platform default** (`python -m src.platform`): banded books with the
 share check, pooled across the three indexes. Trials: 10 (T1–T3) + 6 (T4)
 + 2 (pooled banded books shown on the dashboard) = **816**. T5 adds 6, done

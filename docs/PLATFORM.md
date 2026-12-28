@@ -49,9 +49,9 @@ names never in the S&P 400, t +3.37.
 
 | Book | What it holds | Net Sharpe | Use when |
 |---|---|---|---|
-| Long-only (default) | About 360 names, top fifth of each index | 0.77 active | Fractional shares, any size |
-| **100 names** (T6) | The 100 best-scored across all three indexes | 0.84 active, +3.2% a year | A smaller account, or fewer line items |
-| Long-short | About 360 long, 345 short | 0.95 (0.87 after base borrow fees) | You can short |
+| Long-only (default) | About 360 names, top fifth of each index | 0.75 active | Fractional shares, any size |
+| **100 names** (T6) | The 100 best-scored across all three indexes | 0.79 active, +3.0% a year | A smaller account, or fewer line items |
+| Long-short | About 360 long, 345 short | 0.93 (0.84 after base borrow fees) | You can short |
 
 A 100-name book adds about 4% tracking error against the equal-weighted
 index; 50- and 30-name books failed the pre-registered bar. In the
@@ -80,17 +80,20 @@ through.
 
   They appear as columns and flags on the dashboard so they can be watched
   next to the book.
-- **Capacity is about $0.8–1.2B.** Under a deliberately pessimistic
+- **Capacity is about $0.8–1.0B.** Under a deliberately pessimistic
   square-root impact model, market impact halves the Sharpe at about:
-  - $0.85B for long-only.
-  - $0.82B for long-short.
-  - $1.17B for the 100-name book.
+  - $0.83B for long-only.
+  - $0.80B for long-short.
+  - $1.04B for the 100-name book.
 
-  At $100M the long-only Sharpe is about 0.64 (FINDINGS §6j). The dashboard shows the
+  At $100M the long-only Sharpe is about 0.62 (FINDINGS §6j). The dashboard shows the
   estimate at the amount entered.
 - **Borrow fees are not in the headline long-short figures.** Under fees
   fixed in advance, the Sharpe is 0.88 (base) or 0.67 (severe). The
   realised market beta is 0.02, so the book is market-neutral in practice.
+- **Mid/small backtests use point-in-time index membership.** On it, the
+  S&P 600 alone is not significant (long-short t 1.4). The edge in the
+  pooled book comes mainly from the S&P 500 and S&P 400 (FINDINGS §6j).
 - **Pending deals are flagged, not removed.** A "deal" tag marks a
   company that filed a merger proxy, a tender-offer response or a
   going-private statement in the last 270 days (EDGAR form index). A target

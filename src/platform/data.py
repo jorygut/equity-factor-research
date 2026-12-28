@@ -40,6 +40,7 @@ CHECK_TOL = 0.15                      # amendment 1: |log change disagreement|
 # share change. Set from the pre-registered decision, never tuned.
 USE_SHARE_CHECK = True              # adopted: T4 2026-12-27, 2 of 3 universes
 CASH_SHRINK, CASH_RATIO = 0.05, 3.0   # amendment 6 / T7: shrink > 5% and cash < shrink / 3
+PIT_MEMBERSHIP = True               # amendment 7: point-in-time S&P 400/600 histories (adopted, pre-committed)
 USE_CASH_CHECK = True               # adopted: T7 2026-12-27 (Sharpe -0.02 / -0.01, within 0.05)
 
 
@@ -193,6 +194,21 @@ def load_large() -> Universe:
     return _assemble("sp500", feats, base[LABELS["sp500"]], meta, hist, live, members, dil)
 
 
+def pit_members(mem: pd.DataFrame, index_name: str, dates) -> pd.MultiIndex:
+    """(date, ticker) pairs where the latest snapshot on or before `date` lists
+    the ticker in `index_name` (amendment 7)."""
+    m = mem[mem["index_name"] == index_name]
+    wide = m.assign(x=True).pivot_table(index="date", columns="ticker", values="x",
+                                        aggfunc="first", observed=True)
+    wide = wide.reindex(sorted(set(wide.index))).notna()        # False on snapshot dates it is absent
+    wide = wide.reindex(wide.index.union(pd.DatetimeIndex(dates))).ffill()
+    wide = wide.reindex(pd.DatetimeIndex(dates)).fillna(False).astype(bool)
+    s = wide.stack()
+    s = s[s]
+    s.index.names = ["date", "ticker"]
+    return s.index
+
+
 def load_midsmall() -> tuple[Universe, Universe]:
     from src.features.engine import compute_all
     from src.features import registry
@@ -219,9 +235,13 @@ def load_midsmall() -> tuple[Universe, Universe]:
     meta = meta.join(_watch(ctx.rebal, ctx.px.columns))
 
     cur400, cur600 = _current("sp400"), _current("sp600")
-    h4 = idx[tick.isin(ever400)]
+    if PIT_MEMBERSHIP:
+        h4 = idx[idx.isin(pit_members(mem, "sp400", ctx.rebal))]
+        h6 = idx[idx.isin(pit_members(mem, "sp600", ctx.rebal)) & (dts >= SP600_START)]
+    else:
+        h4 = idx[tick.isin(ever400)]
+        h6 = idx[tick.isin(ever600 - ever400) & (dts >= SP600_START)]
     l4 = idx[(dts == last) & tick.isin(cur400)]
-    h6 = idx[tick.isin(ever600 - ever400) & (dts >= SP600_START)]
     l6 = idx[(dts == last) & tick.isin(cur600 - cur400)]
     dil = diluted_change(ctx)
     u4 = _assemble("sp400", feats, y, meta, h4, l4, cur400, dil)

@@ -26,19 +26,19 @@ S&P 500, 400 and 600: net share issuance (−) plus deferred revenue growth
 
 | Book | Net over equal-weighted index / spread | Sharpe | t |
 |---|---|---|---|
-| Long-only, ~360 names | +2.2%/yr | 0.77 | 2.8 |
-| 100 names | +3.2%/yr | 0.84 | 3.0 |
-| Long-short | +5.0%/yr | 0.95 (0.87 after borrow fees) | 3.8 |
+| Long-only, ~360 names | +2.2%/yr | 0.75 | 2.8 |
+| 100 names | +3.0%/yr | 0.79 | 2.9 |
+| Long-short | +5.0%/yr | 0.93 (0.84 after borrow fees) | 3.8 |
 
 - None of these books beats SPY reliably.
-- Capacity is about $0.8–1.2B under a pessimistic market-impact model.
+- Capacity is about $0.8–1.0B under a pessimistic market-impact model.
 - The realised market beta is 0.02 (long-short).
 
 It writes a self-contained HTML dashboard with the trades, per-name reasons,
 data-quality flags and the backtest of exactly that book. See
 [docs/PLATFORM.md](docs/PLATFORM.md) for what it does and doesn't claim.
 
-**220 features · 10 asset classes · 870 total trials · 346 tests.**
+**220 features · 10 asset classes · 870 total trials · 349 tests.**
 
 ## The store
 
