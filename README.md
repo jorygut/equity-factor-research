@@ -15,21 +15,30 @@ suggestions.
 ```bash
 .venv/bin/python -m src.platform.refresh   # bring prices and SEC filings up to date
 .venv/bin/python -m src.platform           # this month's book, trades and dashboard
+.venv/bin/python -m src.platform --mode top100   # the 100 best-scored names
+scripts/monthly_book.sh                     # both steps, after month-end
 ```
 
 This builds the repo's one validated signal into a monthly book across the
 S&P 500, 400 and 600: net share issuance (−) plus deferred revenue growth
-(+), pre-registered, nothing fitted.
-- **Long-only:** beats its equal-weighted index, about +2.3%/yr net,
-  t 2.8.
-- **Long-short:** net Sharpe about 1.0, t 4.1.
+(+), pre-registered, nothing fitted. Every book choice is pre-registered
+(T1–T7 in `docs/PREREGISTRATION_platform.md`).
+
+| Book | Net over equal-weighted index / spread | Sharpe | t |
+|---|---|---|---|
+| Long-only, ~360 names | +2.2%/yr | 0.77 | 2.8 |
+| 100 names | +3.2%/yr | 0.84 | 3.0 |
+| Long-short | +5.0%/yr | 0.95 (0.87 after borrow fees) | 3.8 |
+
+- None of these books beats SPY reliably.
+- Capacity is about $0.8–1.2B under a pessimistic market-impact model.
+- The realised market beta is 0.02 (long-short).
 
 It writes a self-contained HTML dashboard with the trades, per-name reasons,
 data-quality flags and the backtest of exactly that book. See
 [docs/PLATFORM.md](docs/PLATFORM.md) for what it does and doesn't claim.
 
-**151 features · 10 asset classes · 351 feature × asset-class evaluations ·
-14 model backtests · 675 total trials · 20 survivors · 189 tests.**
+**220 features · 10 asset classes · 870 total trials · 346 tests.**
 
 ## The store
 
