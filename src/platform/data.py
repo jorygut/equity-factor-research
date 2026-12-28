@@ -39,6 +39,8 @@ CHECK_TOL = 0.15                      # amendment 1: |log change disagreement|
 # Amendment 1 / T4 decides whether the traded score uses the cross-checked
 # share change. Set from the pre-registered decision, never tuned.
 USE_SHARE_CHECK = True              # adopted: T4 2026-12-27, 2 of 3 universes
+CASH_SHRINK, CASH_RATIO = 0.05, 3.0   # amendment 6 / T7: shrink > 5% and cash < shrink / 3
+USE_CASH_CHECK = True               # adopted: T7 2026-12-27 (Sharpe -0.02 / -0.01, within 0.05)
 
 
 @dataclass
@@ -53,7 +55,7 @@ class Universe:
 
     @property
     def score(self) -> pd.Series:
-        col = "score_checked" if USE_SHARE_CHECK else "score_raw"
+        col = ("score_cash" if USE_CASH_CHECK else "score_checked") if USE_SHARE_CHECK else "score_raw"
         return self.panel[col].dropna()
 
     @property
@@ -114,6 +116,13 @@ def _score(f: pd.DataFrame, hist_idx, live_idx) -> pd.Series:
     return pd.concat([sh, sl])
 
 
+def cash_conflict(nsi: pd.Series, buyback_yield: pd.Series) -> pd.Series:
+    """T7: the share count fell > 5% but reported buyback cash could retire at most a third of it."""
+    shrink = -np.expm1(nsi)
+    return ((shrink > CASH_SHRINK) & buyback_yield.notna()
+            & (buyback_yield < shrink / CASH_RATIO)).fillna(False).astype(bool)
+
+
 def _assemble(name, feats, y, meta, hist_idx, live_idx, live_members,
               dil: pd.Series | None = None) -> Universe:
     idx = hist_idx.union(live_idx)
@@ -127,6 +136,11 @@ def _assemble(name, feats, y, meta, hist_idx, live_idx, live_members,
     fc.loc[p["share_conflict"].to_numpy(), "net_share_issuance"] = np.nan
     p["score_checked"] = _score(fc, hist_idx, live_idx).reindex(idx)
     full = feats.reindex(idx)
+    p["buyback_yield"] = full["buyback_yield"] if "buyback_yield" in full.columns else np.nan
+    p["cash_conflict"] = cash_conflict(f["net_share_issuance"], p["buyback_yield"])
+    fk = fc.copy()
+    fk.loc[p["cash_conflict"].to_numpy(), "net_share_issuance"] = np.nan
+    p["score_cash"] = _score(fk, hist_idx, live_idx).reindex(idx)
     for c in COMPONENTS + RISK_COLS + CANDIDATES:
         p[c] = full[c] if c in full.columns else np.nan
     p["y"] = y.reindex(idx)

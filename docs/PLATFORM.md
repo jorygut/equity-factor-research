@@ -49,14 +49,17 @@ names never in the S&P 400, t +3.37.
 
 | Book | What it holds | Net Sharpe | Use when |
 |---|---|---|---|
-| Long-only (default) | About 360 names, top fifth of each index | 0.79 active | Fractional shares, any size |
-| **100 names** (T6) | The 100 best-scored across all three indexes | 0.78 active, +3.0% a year | A smaller account, or fewer line items |
-| Long-short | About 360 long, 345 short | 0.96 (0.88 after base borrow fees) | You can short |
+| Long-only (default) | About 360 names, top fifth of each index | 0.77 active | Fractional shares, any size |
+| **100 names** (T6) | The 100 best-scored across all three indexes | 0.84 active, +3.2% a year | A smaller account, or fewer line items |
+| Long-short | About 360 long, 345 short | 0.95 (0.87 after base borrow fees) | You can short |
 
 A 100-name book adds about 4% tracking error against the equal-weighted
 index; 50- and 30-name books failed the pre-registered bar. In the
 100-name book each data error is a 1% position, so check the top names'
-share counts by hand: RRR's dual-class count is wrong and ranks third.
+share counts by hand. Since T7, the cash check stops names whose share
+count fell with no matching buyback cash (RRR's dual-class error) from
+scoring on the share count. Errors with a plausible cash trail still get
+through.
 
 ## What it can't tell you
 
@@ -64,9 +67,9 @@ share counts by hand: RRR's dual-class count is wrong and ranks third.
   about 8 years of live data to separate the strategy from zero
   (`src/models/paper_track.py`). The ledger exists to catch a break, not to
   confirm.
-- **868 trials.** The signal itself was confirmed on data it was not chosen
+- **870 trials.** The signal itself was confirmed on data it was not chosen
   on. Ignoring that confirmation, the deflated Sharpe gives the probability
-  that the book's Sharpe beats the best of 868 tries by luck alone (Bailey &
+  that the book's Sharpe beats the best of 870 tries by luck alone (Bailey &
   López de Prado). It is **0.68** for long-short and **0.43** for
   long-only, so neither clears the usual 0.95. The book-level choices
   (banding, share check) are small, pre-registered and counted.
@@ -77,10 +80,13 @@ share counts by hand: RRR's dual-class count is wrong and ranks third.
 
   They appear as columns and flags on the dashboard so they can be watched
   next to the book.
-- **Capacity is about $1B.** Under a deliberately pessimistic
-  square-root impact model, market impact halves the Sharpe at about $1.0B
-  (long-only) or $0.94B (long-short). At $100M the long-only Sharpe is about
-  0.67, against 0.79 spread-only (FINDINGS §6j). The dashboard shows the
+- **Capacity is about $0.8–1.2B.** Under a deliberately pessimistic
+  square-root impact model, market impact halves the Sharpe at about:
+  - $0.85B for long-only.
+  - $0.82B for long-short.
+  - $1.17B for the 100-name book.
+
+  At $100M the long-only Sharpe is about 0.64 (FINDINGS §6j). The dashboard shows the
   estimate at the amount entered.
 - **Borrow fees are not in the headline long-short figures.** Under fees
   fixed in advance, the Sharpe is 0.88 (base) or 0.67 (severe). The

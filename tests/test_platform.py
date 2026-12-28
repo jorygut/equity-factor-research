@@ -80,7 +80,7 @@ def test_returns_leg_means_turnover_and_benchmark():
 
 
 def _universe(name, s, y=None, last_live=True):
-    p = pd.DataFrame({"score_raw": s, "score_checked": s})
+    p = pd.DataFrame({"score_raw": s, "score_checked": s, "score_cash": s})
     p["y"] = y if y is not None else 0.0
     dates = p.index.get_level_values("date")
     p["hist"] = True
@@ -255,3 +255,11 @@ def test_topn_long_banding():
     assert first == {"T00", "T01", "T02"}
     assert second == {"T00", "T02", "T03"} and len(second) == 3
     assert w.loc[d[1]].sum() == pytest.approx(1.0)
+
+
+def test_cash_conflict_rule():
+    from src.platform.data import cash_conflict
+    nsi = pd.Series(np.log([0.80, 0.80, 0.80, 0.97, 1.10]))
+    by = pd.Series([0.20, 0.03, np.nan, 0.0, 0.0])
+    # 20% shrink fully paid; 20% shrink with 3% cash; cash unreported; 3% shrink; issuer
+    assert cash_conflict(nsi, by).tolist() == [False, True, False, False, False]

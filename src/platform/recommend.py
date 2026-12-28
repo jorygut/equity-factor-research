@@ -70,6 +70,9 @@ def _reason(r) -> str:
     if r.get("share_conflict") is True and pd.notna(nsi):
         bits.append(f"share data conflict (cover page {np.expm1(nsi) * 100:+.0f}%, diluted "
                     f"{np.expm1(r.get('nsi_diluted')) * 100:+.0f}%), not scored")
+    elif r.get("cash_conflict") is True and pd.notna(nsi):
+        bits.append(f"share count {np.expm1(nsi) * 100:+.0f}% but buyback cash only "
+                    f"{r.get('buyback_yield') * 100:.1f}% of market cap, not scored")
     elif pd.notna(nsi):
         pct = np.expm1(nsi) * 100
         what = "bought back" if pct < -0.5 else ("issued" if pct > 0.5 else "flat")

@@ -4,7 +4,7 @@ Last updated **2026-12-27** (evening). 344 tests passing
 (`.venv/bin/python -m pytest`, ~2 min). Commits from this session are
 local and not yet pushed.
 
-**220 features · 868 trials · 10 asset classes.** Data refreshed through
+**220 features · 870 trials · 10 asset classes.** Data refreshed through
 **2026-12-24** (`data/processed/sample_end.txt`).
 
 ---
@@ -21,13 +21,15 @@ unchanged, as a **banded, share-checked, equal-weight book pooled across
 the S&P 500/400/600**. Every book choice was pre-registered
 (`PREREGISTRATION_platform.md`, FINDINGS §6j).
 
-| Book | Net ann. | Sharpe | t | Max DD | Deflated Sharpe (868 trials) |
+| Book | Net ann. | Sharpe | t | Max DD | Deflated Sharpe (870 trials) |
 |---|---|---|---|---|---|
-| Long-only, vs its equal-weighted index | +2.3% | 0.79 | 2.8 | −6.0% | 0.43 |
-| Long-short | +5.4% | 0.99 | 4.1 | −9.9% | 0.68 |
-| 100 names (T6, `--mode top100`) | +3.0% | 0.78 | 2.9 | −8.7% | 0.41 |
+| Long-only, vs its equal-weighted index | +2.2% | 0.77 | 2.8 | −6.3% | 0.39 |
+| Long-short | +5.0% | 0.95 | 3.8 | −9.5% | 0.66 |
+| 100 names (T6, `--mode top100`) | +3.2% | 0.84 | 3.0 | −8.1% | 0.50 |
 
-- **Capacity about $1B** under a pessimistic square-root impact model
+- Figures are with the T4 share check **and the T7 buyback cash check**
+  (`USE_CASH_CHECK`).
+- **Capacity about $0.8–1.2B** under a pessimistic square-root impact model
   (amendment 3, FINDINGS §6j). The dashboard shows the cost at the amount
   entered.
 - **Long-only does not beat SPY** (t 0.6). Equal-weighted mid and small

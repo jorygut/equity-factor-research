@@ -264,6 +264,30 @@ def t6(us: dict[str, Universe]) -> tuple[pd.DataFrame, dict]:
     return df, dec
 
 
+def t7(us: dict[str, Universe]) -> tuple[pd.DataFrame, dict]:
+    """Amendment 6: buyback cash cross-check, pooled default books, vs the T4-checked books."""
+    from src.platform import data as D
+    rows, keep = [], D.USE_CASH_CHECK
+    try:
+        for flag in (False, True):
+            D.USE_CASH_CHECK = flag
+            for mode in ("long_only", "long_short"):
+                e = config_evidence(us, mode)
+                rows.append({"cash_check": flag, "mode": mode,
+                             **{k: e["active"][k] for k in ("sharpe", "ann_return", "t_nw", "max_dd")}})
+    finally:
+        D.USE_CASH_CHECK = keep
+    df = pd.DataFrame(rows)
+    hs = [u.history().panel for u in us.values()]
+    flagged = pd.concat([h["cash_conflict"] for h in hs])
+    df.attrs["flag_rate"] = float(flagged.mean())
+    df.to_csv(TABLES.parent / "tables_csv" / "platform_t7_cash_check.csv", index=False)
+    g = lambda f, m: float(df[(df.cash_check == f) & (df["mode"] == m)]["sharpe"].iloc[0])
+    dec = {m: g(True, m) - g(False, m) for m in ("long_only", "long_short")}
+    dec["adopt"] = bool(all(dec[m] >= -0.05 for m in ("long_only", "long_short")))
+    return df, dec
+
+
 def t5(us: dict[str, Universe]) -> tuple[pd.DataFrame, dict]:
     """Amendment 2: cap-weighted long-only vs the cap-weighted universe."""
     rows = []
@@ -317,7 +341,7 @@ if __name__ == "__main__":
     print(json.dumps(dec, indent=2, default=str))
 
 
-N_TRIALS = 868
+N_TRIALS = 870
 
 
 def trial_sharpe_sd() -> float:

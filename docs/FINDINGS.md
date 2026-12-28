@@ -906,6 +906,28 @@ and −4.9% (long-short). `ledger.report` checks it.
 - It is a dashboard option (`--mode top100`), for all three indexes only,
   as tested. The default is unchanged.
 
+**T7, buyback cash cross-check** (amendment 6):
+- A name's share-count reading is dropped from its score when both:
+  - its count fell more than 5% over 12 months;
+  - the buyback cash it reported over the same 12 months could have
+    retired at most a third of that.
+- It catches errors that both share series carry, such as RRR's
+  dual-class count, which T4 cannot see. It flags 1.9% of scored names.
+- Rule: adopt if neither pooled book loses more than 0.05 of Sharpe.
+
+| Book | T4 only | T4 + T7 | Change |
+|---|---|---|---|
+| Long-only active | 0.791 | 0.767 | −0.024 |
+| Long-short | 0.962 | 0.950 | −0.013 |
+
+**Adopted.** The cost is small and points the expected way: some flagged
+names are real retirements without cash, such as exchange offers, and they
+lose their buyback credit. The 100-name book, re-run with the check (not a
+new decision), has Sharpe 0.84, t 3.0, +3.2% a year, and RRR leaves it.
+Default books now: long-only 0.77 (t 2.8), long-short 0.95 (t 3.8).
+Capacity: $0.85B long-only, $0.82B long-short, $1.17B for 100 names.
+Trials: **870**.
+
 **Platform default** (`python -m src.platform`): banded books with the
 share check, pooled across the three indexes. Trials: 10 (T1–T3) + 6 (T4)
 + 2 (pooled banded books shown on the dashboard) = **816**. T5 adds 6, done
