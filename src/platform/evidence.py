@@ -158,7 +158,7 @@ if __name__ == "__main__":
     print(json.dumps(dec, indent=2, default=str))
 
 
-N_TRIALS = 850
+N_TRIALS = 856
 
 
 def trial_sharpe_sd() -> float:

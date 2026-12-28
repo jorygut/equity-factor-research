@@ -22,7 +22,7 @@ from src.logging_utils import get_logger
 
 log = get_logger("platform")
 OUT = ROOT / "results" / "platform"
-TRIALS = 850
+TRIALS = 856
 
 
 def build(aum: float = 100_000, universes=None, write: bool = True, site=None) -> dict:

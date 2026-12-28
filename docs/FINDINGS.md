@@ -817,9 +817,27 @@ The four tests:
   (NFLX, NOW, TPL) the diluted series is off, so those names are scored on
   deferred revenue alone.
 
+- **T5, cap-weighted long-only (fails; amendment 2).** This is for
+  investors benchmarked to a cap-weighted index. The top quintile is
+  cap-weighted and compared with the cap-weighted mean of its universe.
+  The bar was S&P 500 t ≥ 2.0.
+
+  | Universe | Quintile, cap-weighted: t / Sharpe | Banded, cap-weighted: t / Sharpe |
+  |---|---|---|
+  | S&P 500 | **+0.07** / 0.02 | +1.21 / 0.34 |
+  | S&P 400 | +4.26 / 0.93 | +5.29 / 1.18 |
+  | S&P 600 (2021+) | +0.93 / 0.38 | +0.56 / 0.22 |
+
+  In the largest names the edge disappears once they are cap-weighted, as
+  expected (Hou, Xue & Zhang 2020). It survives cap-weighting in mid caps
+  and is stronger there than the equal-weighted mid-cap book. That S&P 400
+  result is descriptive and was not tested; it is noted, not adopted. No
+  cap-weighted option is offered.
+
 **Platform default** (`python -m src.platform`): banded books with the
 share check, pooled across the three indexes. Trials: 10 (T1–T3) + 6 (T4)
-+ 2 (pooled banded books shown on the dashboard) = **816**.
++ 2 (pooled banded books shown on the dashboard) = **816**. T5 adds 6, done
+after the §6k–6n families, which brings the total to **856**.
 
 ---
 
