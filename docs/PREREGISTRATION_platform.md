@@ -1,0 +1,98 @@
+# Pre-registration: how the platform trades the composite
+
+**Written and committed BEFORE any of the books below was evaluated.**
+Date 2026-12-27.
+
+## What this is and isn't
+
+The trade recommendation platform (`src/platform/`) trades **one signal**:
+the existing composite (`build_signal`: `net_share_issuance` (−) and
+`deferred_revenue_growth` (+), 50/50, permissive). The signal is **not**
+changed here. What's new is how it becomes a book a person can hold. Two
+questions have never been tested:
+
+1. **Can someone who can't short use it?** Every result so far is the
+   long-short quintile spread. The issuance literature (Pontiff & Woodgate
+   2008) puts much of the effect on the short side, among issuers. So a
+   long-only book may be much weaker.
+2. **Can turnover be cut without losing the edge?** That is, hold a name
+   until it clearly leaves the top group, rather than re-sorting every month.
+
+These are implementation tests. They still spend trials, and they are
+counted.
+
+## Universes, labels, dates (all as already used)
+
+| Universe | Names | Label | Periods |
+|---|---|---|---|
+| S&P 500 | `load_eval_data` investable | `mktadj_fwd_21` | 2007-04 → |
+| S&P 400 | `_load_midsmall` investable | `excess_mkt_fwd_21` | 2011-01 → |
+| S&P 600 never in S&P 400 | midsmall context, investable | `excess_mkt_fwd_21` | 2021-03 → |
+
+Quintiles are formed **within each universe**, monthly, equal weight, with
+a minimum of 50 names. Costs are a flat 2.5 bps per side, the repo
+constant.
+
+## Tests
+
+**T1. Long-only top quintile, active.** Monthly return of the
+equal-weighted top composite quintile, minus the equal-weighted mean over
+all names in that universe with a composite score. Sign **+**.
+- **Pass:** NW t ≥ 2.0 on S&P 400, **and** a positive mean on both S&P 500
+  and S&P 600.
+- **If it passes,** the platform offers a long-only book. **If it fails,**
+  the long-only book is still shown but labelled *not supported*.
+- Reported, no decision: the top quintile's return in excess of the market
+  label (what a long-only holder sees against SPY), and its net Sharpe.
+
+**T2. Banding (hysteresis) on the long-short book.**
+- A name enters the long leg when it ranks in the top 20%. It stays until
+  it falls below the 60th percentile. The short leg mirrors this: enter in
+  the bottom 20%, exit above the 40th percentile.
+- Legs are equal-weighted. Names that drop out of the scored, investable
+  set are removed.
+- **Adopt as the platform default** if its net Sharpe (2.5 bps) is ≥ the
+  plain quintile book's on at least 2 of the 3 universes. Otherwise the
+  plain quintile book stays the default.
+- Reported: turnover and gross/net Sharpe for both books.
+
+**T3. Pooled S&P 1500 long-short.**
+- Within-universe quintile legs, pooled into one book each month. Each name
+  is equally weighted within its leg, across whichever universes have data
+  on that date.
+- Descriptive only. It is the number the platform's evidence card shows for
+  the combined book. No decision rides on it.
+
+T1 and T2 each also run a long-only banded variant (enter top 20%, exit
+below the 60th percentile). These are reported and count as trials, but
+carry no decision.
+
+## Trial budget
+
+798 trials to date.
+- T1: 3 universes.
+- T2: 3 universes.
+- Long-only banded: 3 universes.
+- T3: 1.
+
+Together that is **10**, for **808**.
+
+## What I expect, stated in advance
+
+- **Long-only:** the active spread should be about 40% of the long-short
+  spread, t around 2 on S&P 400, and weaker on S&P 500.
+- **Banding:** turnover falls by about a third. At 2.5 bps the cost saving
+  is small (the composite turns over slowly already), so net Sharpe will be
+  close either way. I'd guess slightly lower, because held names are
+  staler.
+
+## Platform rules fixed here (not tuned afterwards)
+
+- **Investable:** the backtest's own screen: price ≥ $5, 20-day median
+  dollar volume ≥ $1M, ≥ 252 days of history, index member on the date.
+- **Liquidity flag:** a position larger than 5% of 20-day median dollar
+  volume is flagged, not resized.
+- **Weights:** equal weight within each leg, as backtested. There is no
+  optimiser and no per-name tilt by score.
+- **Shown alongside, never traded:** `tenk_rf_cosine_sim`, flagged
+  "experimental, forward-tracking only" (FINDINGS §6g).
