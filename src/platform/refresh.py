@@ -166,8 +166,8 @@ def refresh_splits(path: Path, tickers: list[str], end: str) -> int:
 
 # ── SEC ────────────────────────────────────────────────────────────────────
 
-def recent_filers(since: pd.Timestamp, until: pd.Timestamp) -> pd.DataFrame:
-    """(cik, form, filed) for 10-K/10-Q filings in [since, until] from EDGAR form.idx."""
+def recent_filers(since: pd.Timestamp, until: pd.Timestamp, forms=FORMS) -> pd.DataFrame:
+    """(cik, form, filed) for `forms` filed in [since, until] from EDGAR form.idx."""
     from src.data.http import get
     rows = []
     for q in pd.period_range(since.to_period("Q"), until.to_period("Q"), freq="Q"):
@@ -180,7 +180,7 @@ def recent_filers(since: pd.Timestamp, until: pd.Timestamp) -> pd.DataFrame:
         body = txt.split("-" * 20, 1)[-1].splitlines()
         for ln in body:
             parts = ln.split()
-            if len(parts) < 5 or parts[0] not in FORMS:
+            if len(parts) < 5 or parts[0] not in forms:
                 continue
             # columns: form, company..., cik, date, file
             try:
@@ -270,6 +270,16 @@ def run_steps(skip_sec: bool = False, skip_text: bool = False,
         from src.data import sec_fundamentals, sec_midsmall
         sec_fundamentals.build_facts(force=True)
         sec_midsmall.build_facts(force=True)
+
+        # Filing metadata (10-K/10-Q/8-K): the HTTP cache never expires, so
+        # re-fetch uncached for companies that filed since the stored list.
+        from src.data import sec_filings
+        meta = pd.read_parquet(sec_filings.FILINGS, columns=["filed"])
+        since = meta["filed"].max() - pd.Timedelta(days=3)
+        rf = recent_filers(since, today, forms=FORMS + ("8-K", "8-K/A"))
+        ciks = {f"{int(c):010d}" for c in rf["cik"].unique()}
+        log.info("filings meta: %d new rows from %d filers since %s",
+                 sec_filings.update(ciks), len(ciks), since.date())
 
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     log.info("derived caches moved: %s", backup_derived(stamp))

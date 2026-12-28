@@ -1,0 +1,9 @@
+feature_id,asset_class,median_names,n_dates,top_sectors,corr_composite,ic_mean,ic_tstat_nw,ls_sharpe_net,sign_ok,result
+rpo_growth,us_equity_large,156.0,102,"{'Information Technology': 0.27, 'Industrials': 0.25, 'Health Care': 0.12}",0.24502473243549644,0.026996171517753305,1.5398479659201942,0.6219643910872179,True,evaluated
+contract_asset_growth,us_equity_large,125.0,93,"{'Industrials': 0.26, 'Information Technology': 0.16, 'Health Care': 0.11}",0.07048341931067703,0.013141315612765186,1.1581373321196509,-0.16753450011501708,False,evaluated
+contract_liab_recognized,us_equity_large,195.0,107,"{'Information Technology': 0.24, 'Industrials': 0.22, 'Consumer Discretionary': 0.11}",0.21917506058499436,0.004644530348223983,0.39501793293925486,0.11443217810114077,True,evaluated
+rpo_to_revenue,us_equity_large,160.0,114,"{'Information Technology': 0.27, 'Industrials': 0.25, 'Health Care': 0.12}",0.2246872930842159,0.011461410348801876,0.8325199701397934,0.15805090043779904,,evaluated
+rpo_growth,us_equity_midsmall,109.5,102,"{'Industrials': 0.34, 'Information Technology': 0.23, 'Consumer Discretionary': 0.13}",0.14736596626065515,0.030341810378030586,2.6756728291519303,0.8030469637469667,True,evaluated
+contract_asset_growth,us_equity_midsmall,130.0,93,"{'Industrials': 0.38, 'Information Technology': 0.18, 'Health Care': 0.09}",-0.020851754274531866,-0.011049382182883111,-1.3613769480200735,0.19021728946102529,True,evaluated
+contract_liab_recognized,us_equity_midsmall,140.0,114,"{'Industrials': 0.29, 'Information Technology': 0.23, 'Consumer Discretionary': 0.17}",0.038564538869519535,-0.006036943588842912,-0.5864503805879037,-0.3365618845681793,False,evaluated
+rpo_to_revenue,us_equity_midsmall,106.0,114,"{'Industrials': 0.34, 'Information Technology': 0.23, 'Consumer Discretionary': 0.13}",0.08618670894179299,0.02097394223188784,1.649867764425002,0.26736823237943497,,evaluated

@@ -33,11 +33,17 @@ FILINGS = RAW / "sec_filings_meta.parquet"
 FORMS = {"10-K", "10-K/A", "10-Q", "10-Q/A", "8-K"}
 
 
-def fetch_submissions(cik: str) -> pd.DataFrame:
-    """All filings for one CIK, including the paginated older files."""
+def fetch_submissions(cik: str, fresh: bool = False) -> pd.DataFrame:
+    """All filings for one CIK, including the paginated older files.
+
+    `fresh` bypasses the HTTP cache for the main (recent-filings) document.
+    The cache never expires, so without it a refresh sees the filings list as
+    it was on the first fetch. Older pages are immutable and stay cached.
+    """
     frames = []
     try:
-        d = get(f"https://data.sec.gov/submissions/CIK{cik}.json", kind="sec", timeout=60).json()
+        d = get(f"https://data.sec.gov/submissions/CIK{cik}.json", kind="sec", timeout=60,
+                no_cache=fresh).json()
     except Exception as e:
         log.warning("submissions CIK%s failed: %s", cik, e)
         return pd.DataFrame()
@@ -87,6 +93,38 @@ def build(force: bool = False) -> pd.DataFrame:
             log.info("filings %d/%d (%d rows)", i, len(cmap), sum(len(f) for f in frames))
 
     out = pd.concat(frames, ignore_index=True)
+    out = _to_meta(out)
+    out.to_parquet(FILINGS, index=False)
+    log.info("filings: %d rows, %d tickers, forms=%s",
+             len(out), out["ticker"].nunique(), out["form"].value_counts().to_dict())
+    return out
+
+
+def update(ciks: set[str]) -> int:
+    """Re-fetch (uncached) the submissions of `ciks` and replace their rows.
+
+    Used by the platform refresh for companies that filed since the last
+    build. Returns the number of new filing rows.
+    """
+    old = pd.read_parquet(FILINGS)
+    from src.data.research_universe import all_tickers, cik_map
+    cmap = cik_map()
+    cmap = cmap[cmap["ticker"].isin(set(all_tickers())) & cmap["cik"].isin(ciks)]
+    frames = []
+    for _, row in cmap.iterrows():
+        df = fetch_submissions(row["cik"], fresh=True)
+        if not df.empty:
+            frames.append(df.assign(ticker=row["ticker"]))
+    if not frames:
+        return 0
+    new = _to_meta(pd.concat(frames, ignore_index=True))
+    keep = old[~old["ticker"].isin(set(new["ticker"]))]
+    out = pd.concat([keep, new], ignore_index=True).sort_values(["ticker", "filed"]).reset_index(drop=True)
+    out.to_parquet(FILINGS, index=False)
+    return len(out) - len(old)
+
+
+def _to_meta(out: pd.DataFrame) -> pd.DataFrame:
     out = out[out["form"].isin(FORMS)].copy()
     out["filingDate"] = pd.to_datetime(out["filingDate"], errors="coerce")
     out["reportDate"] = pd.to_datetime(out["reportDate"], errors="coerce")
@@ -99,11 +137,7 @@ def build(force: bool = False) -> pd.DataFrame:
     out = out[out["filingDate"] <= pd.Timestamp(SAMPLE_END)]
     out = out.rename(columns={"filingDate": "filed", "reportDate": "period_end"})
     out.loc[out["filed"] < pd.Timestamp("2004-08-23"), "items"] = ""   # pre-reform numbering
-    out = out.sort_values(["ticker", "filed"]).reset_index(drop=True)
-    out.to_parquet(FILINGS, index=False)
-    log.info("filings: %d rows, %d tickers, forms=%s",
-             len(out), out["ticker"].nunique(), out["form"].value_counts().to_dict())
-    return out
+    return out.sort_values(["ticker", "filed"]).reset_index(drop=True)
 
 
 if __name__ == "__main__":

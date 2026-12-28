@@ -1,0 +1,9 @@
+feature_id,asset_class,median_names,n_dates,top_sectors,corr_composite,ic_mean,ic_tstat_nw,ls_sharpe_net,sign_ok,result
+buyback_capacity,us_equity_large,157.5,150,"{'Information Technology': 0.21, 'Health Care': 0.16, 'Consumer Discretionary': 0.16}",0.1747497133819797,0.00594675358882923,0.5305842531028828,0.1395632503104214,True,evaluated
+buyback_capacity_chg,us_equity_large,155.0,138,"{'Information Technology': 0.21, 'Health Care': 0.16, 'Consumer Discretionary': 0.16}",0.03138164002239122,-0.005277459709297321,-0.6458123856318332,-0.22957236902738715,False,evaluated
+dps_growth,us_equity_large,319.5,198,"{'Industrials': 0.17, 'Financials': 0.16, 'Consumer Discretionary': 0.11}",0.21042620646428806,0.01742115813026785,2.6359853646695,0.13032078376557243,True,evaluated
+dividend_payer,us_equity_large,331.0,210,"{'Industrials': 0.17, 'Financials': 0.16, 'Consumer Discretionary': 0.11}",0.03155156871225078,0.006045362843236697,1.1371808622715227,0.34621337072082364,,evaluated
+buyback_capacity,us_equity_midsmall,94.0,150,"{'Consumer Discretionary': 0.19, 'Industrials': 0.19, 'Information Technology': 0.17}",0.13788830388244822,-0.01981547208222102,-1.744016389515399,-0.21906074001159545,False,evaluated
+buyback_capacity_chg,us_equity_midsmall,123.0,138,"{'Consumer Discretionary': 0.2, 'Industrials': 0.19, 'Information Technology': 0.17}",-0.004521648442016884,-0.00014269525786225496,-0.0191155280904591,0.01626638890083188,False,evaluated
+dps_growth,us_equity_midsmall,189.5,180,"{'Industrials': 0.22, 'Financials': 0.21, 'Consumer Discretionary': 0.15}",0.18401422648039958,0.009840640282663321,1.6107694375417614,-0.356591965151582,True,evaluated
+dividend_payer,us_equity_midsmall,199.5,192,"{'Industrials': 0.22, 'Financials': 0.21, 'Consumer Discretionary': 0.16}",0.03827218290939134,-0.0027649202551802803,-0.4726516894922057,-0.1651185069815358,,evaluated

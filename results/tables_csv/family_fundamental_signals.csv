@@ -1,0 +1,9 @@
+feature_id,asset_class,median_names,n_dates,top_sectors,corr_composite,ic_mean,ic_tstat_nw,ls_sharpe_net,sign_ok,result
+inventory_vs_sales,us_equity_large,245.0,195,"{'Industrials': 0.17, 'Health Care': 0.16, 'Consumer Discretionary': 0.16}",-0.033660644107635064,0.0019698769692626504,0.3236493269592002,-0.1966245633566452,False,evaluated
+receivables_vs_sales,us_equity_large,289.0,195,"{'Industrials': 0.17, 'Information Technology': 0.16, 'Health Care': 0.14}",-0.04215870033944339,0.008488520967384654,1.2363933812992725,-0.3174860562481855,False,evaluated
+sga_vs_sales,us_equity_large,216.0,195,"{'Health Care': 0.18, 'Industrials': 0.17, 'Consumer Discretionary': 0.17}",-0.0005159691076842618,-9.472763101164056e-06,-0.0011821823851555756,0.059016532646596384,True,evaluated
+tax_expense_momentum,us_equity_large,396.0,195,"{'Industrials': 0.16, 'Financials': 0.15, 'Consumer Discretionary': 0.12}",0.01784563797904827,-0.007050534299160218,-0.9718457468936986,-0.23644477601317127,False,evaluated
+inventory_vs_sales,us_equity_midsmall,155.0,180,"{'Industrials': 0.25, 'Consumer Discretionary': 0.21, 'Information Technology': 0.16}",0.016020995241817344,-0.014570333207775463,-1.8125084118771073,0.4206495377518499,True,evaluated
+receivables_vs_sales,us_equity_midsmall,181.5,180,"{'Industrials': 0.24, 'Consumer Discretionary': 0.18, 'Information Technology': 0.18}",-0.008301269048119172,0.004203086152098012,0.714045744355462,-0.03406049394547779,False,evaluated
+sga_vs_sales,us_equity_midsmall,136.0,180,"{'Industrials': 0.27, 'Consumer Discretionary': 0.19, 'Information Technology': 0.16}",0.003616524243763162,-0.01245185835980191,-1.535267750822454,0.32621076082789385,True,evaluated
+tax_expense_momentum,us_equity_midsmall,261.0,180,"{'Industrials': 0.21, 'Financials': 0.16, 'Consumer Discretionary': 0.16}",-0.002126544457803592,0.001529550246779475,0.1877377547689298,-0.08785879320953409,True,evaluated
