@@ -245,3 +245,43 @@ The dashboard also shows the current book's ex-ante net beta.
 
 **Expectation.** Base fees cost about 0.5% a year, for a Sharpe near 0.87.
 Severe fees cost about 1.8%, for a Sharpe near 0.6.
+
+---
+
+## Amendment 5 (2026-12-27, before evaluation): T6, concentrated long-only books
+
+**Why.** The default long-only book holds about 360 names. At $100k that
+is about $280 a name: possible with fractional shares, but unwieldy, and
+many brokers and accounts can't do it. The question is whether a book of a
+few dozen of the best-scored names keeps enough of the edge to offer as an
+option.
+
+**Books.**
+- **Pooled ranking.** On each date, each name's composite score is turned
+  into a percentile within its own index, the same as the dashboard's
+  "Score". The three indexes are then pooled and ranked on that percentile.
+  The S&P 600 enters from 2021-03, as everywhere else.
+- **Banded top N, equal weight.** Names already held stay while their
+  pooled rank is within the top **2N**. Empty slots are filled with the
+  highest-ranked names not held, so the book always holds exactly N.
+- **N ∈ {30, 50, 100}.**
+- Share check on (T4). Costs are 2.5 bps per side.
+- **Benchmark:** the equal-weighted mean of all scored names in the pooled
+  indexes, the same as the default long-only book.
+
+**T6 decision, for each N separately.**
+- **Offer** "Concentrated, N names" as a dashboard option if its net
+  active Sharpe is **≥ 0.6** and its NW t is **≥ 2.0**.
+- The default book is unchanged either way.
+- An N that fails is not offered.
+
+**Reported, no decision:** tracking error, max drawdown, turnover, the
+vs-SPY figure, and the 12-month break threshold for any N offered.
+
+**Expectation.** The composite's edge is spread thinly. Concentrating
+raises the active return a little and the tracking error a lot. My guess:
+- N = 100: Sharpe about 0.65, passes.
+- N = 50: about 0.55, borderline.
+- N = 30: about 0.45, fails.
+
+**Trials:** 3, for **868**.
