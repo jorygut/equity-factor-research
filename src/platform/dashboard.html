@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composite trade book</title>
+<meta name="claude:search" content="A monthly stock recommendation dashboard for a two-signal equity strategy (share buybacks and deferred revenue growth) across the S&P 500, 400 and 600. It lists the current long and short book, this month's trades, sector exposure and the backtest behind it, with switches for long-only or long-short and an amount to invest. Resembles a quant fund's monthly portfolio sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mut:light-dark(#4d5560,#9fb3a7);--band:#00a862;--bandink:#03190e;--mist:light-dark(#eafaf2,#0d2118);--rule:light-dark(#dfe5e1,#1d3529);--neg:light-dark(#c2364b,#ff7b8c);--pos:light-dark(#00804b,#3fd28f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.6vw,50px);max-width:22ch}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink)}
+.top p{max-width:68ch;margin:14px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:28px;border-top:1px solid #03190e40}
+.figs div{padding:14px 16px 4px 0}
+.big{font-size:clamp(28px,3.4vw,40px)}
+.lab{font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-top:26px}
+.seg{display:inline-flex;border:2px solid var(--bandink);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--bandink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bandink);color:#e8f3ec}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:2px solid var(--bandink);border-radius:8px;background:#ffffffd9;color:#0b0b10}
+.chk{display:flex;gap:14px;flex-wrap:wrap;font-weight:600;font-size:15px}
+.chk label{display:flex;gap:6px;align-items:center;min-height:44px}
+.chk input{min-height:0;width:20px;height:20px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,48px)}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%}
+.rule{border-top:1px solid var(--rule)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:15px}
+.kv b{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;font-size:18px;text-align:end}
+.mut{color:var(--mut)}
+.mist{background:var(--mist)}
+.bars div.r{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.bars .t{height:14px;background:var(--rule);border-radius:3px;position:relative}
+.bars .t i{position:absolute;inset:0 auto 0 0;background:var(--band);border-radius:3px}
+.bars .t u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td.w{white-space:normal;min-width:16em}
+th{font-weight:600;cursor:pointer;user-select:none}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:13px;font-weight:600;background:var(--mist)}
+.BUY,.long,.COVER\+BUY{color:var(--pos)}.SELL,.COVER,.short,.SHORT,.SELL\+SHORT{color:var(--neg)}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
+.tools input,.tools select{border-color:var(--rule);background:var(--bg);color:var(--ink)}
+.more{font:inherit;font-weight:600;min-height:44px;padding:0 18px;margin-top:14px;border:2px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.cols3 p{margin:6px 0 0}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="in">
+  <div class="lab" id="asof">Book as of …</div>
+  <h1 id="headline">Composite trade book</h1>
+  <p id="sub">Long companies that shrink their share count and grow deferred revenue, across the S&amp;P 500, 400 and 600. Rebalanced monthly; names held until they clearly drop out.</p>
+  <div class="ctl">
+   <div class="seg" role="group" aria-label="Book">
+    <button id="m_lo" aria-pressed="true">Long-only</button>
+    <button id="m_ls" aria-pressed="false">Long-short</button>
+   </div>
+   <label class="f" for="aum">Amount to invest ($)<input id="aum" type="number" min="1000" step="1000" value="100000" inputmode="numeric"></label>
+   <div class="chk" id="unis">
+    <label><input type="checkbox" id="u_sp500" checked>S&amp;P 500</label>
+    <label><input type="checkbox" id="u_sp400" checked>S&amp;P 400</label>
+    <label><input type="checkbox" id="u_sp600" checked>S&amp;P 600</label>
+   </div>
+  </div>
+  <div class="figs" id="figs"></div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="in grid2">
+  <div>
+   <h2 id="chartTitle">Backtest of this exact book</h2>
+   <svg id="chart" height="310" role="img" aria-label="Cumulative net return and drawdown of the selected book"></svg>
+   <p class="mut lab" id="chartNote"></p>
+  </div>
+  <div>
+   <h2>What the evidence says</h2>
+   <div class="kv" id="kv"></div>
+   <p class="lab mut" id="kvNote"></p>
+  </div>
+ </div>
+</section>
+
+<section class="band mist">
+ <div class="in grid2">
+  <div>
+   <h2 id="trTitle">This month's trades</h2>
+   <div class="scroll"><table id="trades"><thead><tr><th>Action</th><th>Ticker</th><th>Company</th><th>Index</th><th class="n">Price</th><th class="n">Shares</th><th class="n">Score</th></tr></thead><tbody></tbody></table></div>
+   <p class="lab mut">Everything else is held. Equal weights move slightly as the count of names changes; rebalancing those small differences is optional and not costed in the backtest beyond the turnover shown.</p>
+  </div>
+  <div>
+   <h2>Sector exposure</h2>
+   <div class="bars" id="sectors"></div>
+   <p class="lab mut">Bar: share of the long book. Tick: share of the scored universe.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2 id="posTitle">Holdings</h2>
+  <div class="tools">
+   <label class="f" for="q">Search<input id="q" type="search" placeholder="Ticker, company or sector"></label>
+   <label class="f" for="side">Side<select id="side"><option value="">All</option><option value="long">Long</option><option value="short">Short</option></select></label>
+   <label class="f" for="st">Status<select id="st"><option value="">All</option><option value="NEW">New this month</option><option value="HOLD">Held</option></select></label>
+  </div>
+  <div class="scroll"><table id="pos"><thead><tr>
+   <th data-k="ticker">Ticker</th><th data-k="company">Company</th><th data-k="universe">Index</th><th data-k="sector">Sector</th><th data-k="side">Side</th><th data-k="status">Status</th>
+   <th class="n" data-k="score_pct">Score</th><th class="n" data-k="nsi_pct_chg">Shares 12m</th><th class="n" data-k="deferred_revenue_growth">Def. rev.</th><th class="n" data-k="usd">Position $</th><th class="n" data-k="sh">Shares</th><th data-k="why">Why</th><th>Flags</th>
+  </tr></thead><tbody></tbody></table></div>
+  <button class="more" id="more">Show more</button>
+  <p class="lab mut">Share counts are fractional (most brokers allow it); round down if yours doesn't. Score is the percentile of the composite within the stock's own index (1.00 = best). "Shares 12m" is the split-adjusted change in shares outstanding; negative means buybacks. "Def. rev." is the 12-month change in deferred revenue as a share of sales. Flags: <b>data</b>, the cover-page share count disagrees with diluted shares by more than 15% (the share reading is dropped from the score); <b>liq</b>, the position exceeds 5% of daily dollar volume; <b>text</b>, the 10-K risk-factor section was rewritten heavily (bottom fifth of similarity). That last flag is experimental and is not traded.</p>
+ </div>
+</section>
+
+<section class="band mist">
+ <div class="in">
+  <h2>How it works and what it can't tell you</h2>
+  <div class="cols3" id="notes">
+   <div><b>The signal</b><p>Two pre-registered features, equal-weighted, nothing fitted: net share issuance (firms that buy back stock outperform issuers; Pontiff &amp; Woodgate 2008) and deferred revenue growth (cash collected before delivery is good news; Prakash &amp; Sinha 2013). They are uncorrelated (rank correlation −0.04), which is why the pair works better than either alone.</p></div>
+   <div><b>The book</b><p>Within each index, a stock enters the long side in the top fifth of the score and stays until it falls below the 60th percentile; shorts mirror this. Equal weight, no optimiser. Holding until a name clearly drops out cut turnover by about 40% and was adopted by a pre-registered rule.</p></div>
+   <div><b>Long-only means relative</b><p>The long-only book beats an equal-weighted version of its own index, not the market. Against SPY it has had no reliable edge, because equal-weighted mid and small caps lagged large caps from 2010 to 2026. To keep only the edge, pair it with an equal-weight index short (for example RSP); that hedge has not been backtested here.</p></div>
+   <div><b>Uncertainty</b><p>At a Sharpe near 0.9 a year of live results proves nothing either way. The 95% range for any one year is roughly −1 to +3. Watch for a break (a drawdown far beyond the backtest), not for confirmation.</p></div>
+   <div><b>Costs and size</b><p>Net figures assume 2.5 bps per side. Under a liquidity-aware cost model the long-short edge stays significant up to about $2bn.</p></div>
+   <div><b>Not advice</b><p>This is research output from a backtest, not individual investment advice. Data come from free public sources (SEC XBRL, Yahoo prices) and contain errors. Check any name before trading it.</p></div>
+  </div>
+ </div>
+</section>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (v, d=1) => v == null ? '–' : (v*100).toFixed(d) + '%';
+const sgn = (v, d=1) => v == null ? '–' : (v > 0 ? '+' : '') + (v*100).toFixed(d) + '%';
+const nsh = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a < 100 ? a.toFixed(2) : Math.round(a).toLocaleString('en-US')); };
+const usd = v => v == null ? '–' : (v < 0 ? '−$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+const UL = {sp500:'S&P 500', sp400:'S&P 400', sp600:'S&P 600'};
+const S = {mode:'long_only', aum:100000, unis:new Set(['sp500','sp400','sp600']), q:'', side:'', st:'', sort:'score_pct', dir:-1, shown:100};
+try { const s = JSON.parse(localStorage.getItem('ctb') || '{}'); if (s.mode) S.mode = s.mode; if (s.aum) S.aum = s.aum; } catch (e) {}
+
+const key = () => [...S.unis].sort().join('+');
+const ST = () => (D.stats[key()] || D.stats['sp400+sp500+sp600'])[S.mode];
+const SE = () => (D.series[key()] || D.series['sp400+sp500+sp600'])[S.mode];
+function book() {
+  const rows = D.positions.filter(p => S.unis.has(p.universe) && (S.mode === 'long_short' || p.side === 'long'));
+  const nL = rows.filter(p => p.side === 'long').length, nS = rows.filter(p => p.side === 'short').length;
+  for (const p of rows) {
+    const w = p.side === 'long' ? 1 / nL : -1 / nS;
+    p.w = w; p.usd = w * S.aum; p.sh = p.close > 0 ? p.usd / p.close : 0;
+  }
+  return {rows, nL, nS};
+}
+
+function header(b) {
+  const st = ST(), a = st.active || {};
+  $('asof').textContent = 'Book as of ' + D.as_of + ' · previous ' + (D.prev || '–') + ' · next rebalance at month-end';
+  $('headline').textContent = S.mode === 'long_only'
+    ? b.nL + ' stocks to hold, chosen by buybacks and deferred revenue'
+    : b.nL + ' longs against ' + b.nS + ' shorts, chosen by buybacks and deferred revenue';
+  const f = [
+    [a.ann_return != null ? sgn(a.ann_return) : '–', S.mode === 'long_only' ? 'a year over its equal-weighted index, net' : 'a year, long-short spread, net'],
+    [a.sharpe != null ? a.sharpe.toFixed(2) : '–', 'Sharpe ratio, ' + (a.start || '').slice(0,4) + '–' + (a.end || '').slice(0,4)],
+    [a.t_nw != null ? a.t_nw.toFixed(1) : '–', 't-statistic (Newey–West)'],
+    [a.max_dd != null ? pct(a.max_dd) : '–', 'worst drawdown'],
+    [st.last_12m ? sgn(st.last_12m.cum) : '–', 'last 12 months of the backtest'],
+  ];
+  $('figs').innerHTML = f.map(x => '<div><div class="big">' + esc(x[0]) + '</div><div class="lab">' + esc(x[1]) + '</div></div>').join('');
+  for (const [id, m] of [['m_lo','long_only'], ['m_ls','long_short']]) $(id).setAttribute('aria-pressed', S.mode === m);
+}
+
+function evidence() {
+  const st = ST(), a = st.active || {}, m = st.vs_market;
+  const rows = [
+    ['Months tested', a.n_periods],
+    ['Annual return, net', sgn(a.ann_return)],
+    ['Annual volatility', pct(a.ann_vol)],
+    ['Months positive', pct(a.hit_rate, 0)],
+    ['Turnover a month', pct(a.turnover, 0)],
+    ['Current drawdown', pct(st.current_drawdown)],
+    ['Last 36 months', st.last_36m ? sgn(st.last_36m.cum) : '–'],
+  ];
+  if (m) rows.push(['Versus the market (SPY), a year', sgn(m.ann_return)], ['Versus the market, t', m.t_nw?.toFixed(2)]);
+  $('kv').innerHTML = rows.map(r => '<span>' + esc(r[0]) + '</span><b>' + esc(r[1] ?? '–') + '</b>').join('');
+  $('kvNote').textContent = S.mode === 'long_only'
+    ? 'Long-only figures are relative to the equal-weighted average of all scored stocks in the same indexes. The pre-registered test passed on all three indexes (S&P 400 t 3.2). Against the market the book shows no reliable edge.'
+    : 'Returns are per $1 long and $1 short. Pre-registered pooled test: Sharpe 0.96, t 3.9. Shorting costs (borrow fees) are not included.';
+  if (S.unis.has('sp600')) $('kvNote').textContent += ' S&P 600 history starts in 2021, so it only enters the backtest from then.';
+  $('chartTitle').textContent = S.mode === 'long_only' ? 'Backtest: long-only book over its equal-weighted index' : 'Backtest: long-short book';
+  $('chartNote').textContent = D.meta.trials_note;
+}
+
+function chart() {
+  const svg = $('chart'), s = SE(); if (!s || s.curve.length < 2) return;
+  const W = svg.clientWidth || 600, H = 310, pl = 44, pr = 10, pt = 28, ch = 180, dh = 66;
+  const n = s.curve.length, x = i => pl + (W - pl - pr) * i / (n - 1);
+  const lc = s.curve.map(v => Math.log(v)), lo = Math.min(0, ...lc), hi = Math.max(...lc);
+  const y = v => pt + ch - (Math.log(v) - lo) / (hi - lo || 1) * ch;
+  const dmin = Math.min(...s.dd, -0.01), yd = v => pt + ch + 26 + (v / dmin) * dh;
+  const line = s.curve.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1)).join('');
+  const area = 'M' + x(0) + ',' + yd(0) + s.dd.map((v, i) => 'L' + x(i).toFixed(1) + ',' + yd(v).toFixed(1)).join('') + 'L' + x(n - 1) + ',' + yd(0) + 'Z';
+  const ticks = [];
+  for (let k = 0; k < 5; k++) { const v = Math.exp(lo + (hi - lo) * k / 4); ticks.push('<text x="' + (pl - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="12" fill="var(--mut)">' + sgn(v - 1, 0) + '</text><line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--rule)"/>'); }
+  const years = []; let last = '';
+  s.dates.forEach((d, i) => { const yr = d.slice(0, 4); if (yr !== last && +yr % 4 === 0) { years.push('<text x="' + x(i) + '" y="' + (H - 2) + '" font-size="12" fill="var(--mut)" text-anchor="middle">' + yr + '</text>'); } last = yr; });
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.innerHTML = ticks.join('') + '<path d="' + line + '" fill="none" stroke="var(--band)" stroke-width="2.5"/>' +
+    '<text x="' + (W - pr) + '" y="' + (y(s.curve[n - 1]) - 8) + '" text-anchor="end" font-size="13" font-weight="600" fill="var(--ink)">' + sgn(s.curve[n - 1] - 1, 0) + ' cumulative</text>' +
+    '<path d="' + area + '" fill="var(--neg)" opacity=".35"/><text x="' + pl + '" y="' + (pt + ch + 20) + '" font-size="12" fill="var(--mut)">Drawdown (worst ' + pct(dmin, 1) + ')</text>' + years.join('');
+}
+
+function trades(b) {
+  const inBook = new Map(b.rows.map(p => [p.ticker, p]));
+  const t = D.trades.filter(r => S.unis.has(r.universe) && (S.mode === 'long_short' || ['BUY', 'SELL'].includes(r.action)));
+  $('trTitle').textContent = "This month's trades: " + t.length;
+  $('trades').tBodies[0].innerHTML = t.map(r => {
+    const p = inBook.get(r.ticker);
+    const sh = p ? nsh(Math.abs(p.sh)) : 'all';
+    return '<tr><td><span class="tag ' + esc(r.action) + '">' + esc(r.action) + '</span></td><td><b>' + esc(r.ticker) + '</b></td><td>' + esc(r.company) + '</td><td>' + esc(UL[r.universe]) + '</td><td class="n">' + (r.close != null ? '$' + r.close.toFixed(2) : '–') + '</td><td class="n">' + sh + '</td><td class="n">' + (r.score_pct != null ? r.score_pct.toFixed(2) : '–') + '</td></tr>';
+  }).join('') || '<tr><td colspan="7">No trades this month.</td></tr>';
+}
+
+function sectors(b) {
+  const L = b.rows.filter(p => p.side === 'long'), tot = {}, uni = D.meta.universe_sectors || {};
+  for (const p of L) tot[p.sector || 'Unknown'] = (tot[p.sector || 'Unknown'] || 0) + 1 / L.length;
+  const keys = Object.keys({...tot, ...uni}).sort((a, c) => (tot[c] || 0) - (tot[a] || 0));
+  const mx = Math.max(...keys.map(k => Math.max(tot[k] || 0, uni[k] || 0)), 0.01);
+  $('sectors').innerHTML = keys.map(k => '<div class="r"><span>' + esc(k) + '</span><span class="t"><i style="width:' + ((tot[k] || 0) / mx * 100).toFixed(1) + '%"></i><u style="left:' + ((uni[k] || 0) / mx * 100).toFixed(1) + '%"></u></span><span class="n">' + pct(tot[k] || 0, 0) + '</span></div>').join('');
+}
+
+function table(b) {
+  const q = S.q.toLowerCase();
+  let r = b.rows.filter(p => (!S.side || p.side === S.side) && (!S.st || p.status === S.st) &&
+    (!q || (p.ticker + ' ' + p.company + ' ' + p.sector).toLowerCase().includes(q)));
+  const k = S.sort;
+  r.sort((a, c) => { const x = a[k], y = c[k]; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * S.dir; });
+  $('posTitle').textContent = 'Holdings: ' + b.nL + ' long' + (S.mode === 'long_short' ? ', ' + b.nS + ' short' : '');
+  const thr = D.meta.text_flag_threshold;
+  $('pos').tBodies[0].innerHTML = r.slice(0, S.shown).map(p => {
+    const fl = [p.share_conflict ? 'data' : '', Math.abs(p.usd) > 0.05 * (p.adv20 || Infinity) ? 'liq' : '', (p.tenk_rf_cosine_sim != null && thr != null && p.tenk_rf_cosine_sim < thr) ? 'text' : ''].filter(Boolean);
+    return '<tr><td><b>' + esc(p.ticker) + '</b></td><td>' + esc(p.company) + '</td><td>' + esc(UL[p.universe]) + '</td><td>' + esc(p.sector) + '</td><td class="' + p.side + '">' + p.side + '</td><td>' + (p.status === 'NEW' ? '<span class="tag">new</span>' : 'held') + '</td><td class="n">' + (p.score_pct?.toFixed(2) ?? '–') + '</td><td class="n">' + sgn(p.nsi_pct_chg) + '</td><td class="n">' + sgn(p.deferred_revenue_growth) + '</td><td class="n">' + usd(p.usd) + '</td><td class="n">' + nsh(p.sh) + '</td><td class="w">' + esc(p.why) + '</td><td>' + fl.map(x => '<span class="tag">' + x + '</span>').join(' ') + '</td></tr>';
+  }).join('');
+  $('more').hidden = r.length <= S.shown;
+  $('more').textContent = 'Show more (' + (r.length - S.shown) + ' left)';
+}
+
+function draw() {
+  const b = book(); header(b); evidence(); chart(); trades(b); sectors(b); table(b);
+  try { localStorage.setItem('ctb', JSON.stringify({mode: S.mode, aum: S.aum})); } catch (e) {}
+}
+
+$('aum').value = S.aum;
+$('m_lo').addEventListener('click', () => { S.mode = 'long_only'; draw(); });
+$('m_ls').addEventListener('click', () => { S.mode = 'long_short'; draw(); });
+$('aum').addEventListener('input', e => { const v = +e.target.value; if (v > 0) { S.aum = v; draw(); } });
+for (const u of ['sp500', 'sp400', 'sp600']) $('u_' + u).addEventListener('change', e => { e.target.checked ? S.unis.add(u) : S.unis.delete(u); if (!S.unis.size) { S.unis.add(u); e.target.checked = true; } draw(); });
+$('q').addEventListener('input', e => { S.q = e.target.value; S.shown = 100; table(book()); });
+$('side').addEventListener('change', e => { S.side = e.target.value; table(book()); });
+$('st').addEventListener('change', e => { S.st = e.target.value; table(book()); });
+$('more').addEventListener('click', () => { S.shown += 200; table(book()); });
+for (const th of document.querySelectorAll('#pos th[data-k]')) th.addEventListener('click', () => { const k = th.dataset.k; S.dir = S.sort === k ? -S.dir : (k === 'score_pct' || k === 'usd' ? -1 : 1); S.sort = k; table(book()); });
+const ro = new ResizeObserver(chart); ro.observe($('chart'));
+draw();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

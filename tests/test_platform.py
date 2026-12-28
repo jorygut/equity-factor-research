@@ -1,0 +1,170 @@
+"""Trade recommendation platform: book construction, returns, trades, report."""
+import json
+import numpy as np
+import pandas as pd
+import pytest
+
+from src.platform import books as B
+from src.platform.data import Universe, CHECK_TOL
+
+
+def _scores(n_dates=4, n=100, seed=0, drift=None):
+    rng = np.random.default_rng(seed)
+    dates = pd.date_range("2020-01-31", periods=n_dates, freq="ME")
+    tick = [f"T{i:03d}" for i in range(n)]
+    base = rng.normal(size=n)
+    rows = {}
+    for k, d in enumerate(dates):
+        s = base + (drift[k] if drift is not None else rng.normal(scale=0.3, size=n))
+        rows[d] = pd.Series(s, index=tick)
+    out = pd.concat(rows, names=["date", "ticker"])
+    return out
+
+
+def test_quintile_book_legs_sum_and_size():
+    s = _scores()
+    w = B.quintile_ls(s)
+    for d, g in w.groupby(level="date"):
+        assert g[g > 0].sum() == pytest.approx(1.0)
+        assert g[g < 0].sum() == pytest.approx(-1.0)
+        assert (g > 0).sum() == 20 and (g < 0).sum() == 20
+    lo = B.quintile_long(s)
+    assert (lo > 0).all() and lo.groupby(level="date").sum().round(9).eq(1).all()
+
+
+def test_thin_dates_get_no_book():
+    s = _scores(n=40)
+    assert B.quintile_ls(s).empty and B.banded_ls(s).empty
+
+
+def test_banding_holds_until_exit_threshold():
+    n = 100
+    dates = pd.date_range("2020-01-31", periods=3, freq="ME")
+    tick = [f"T{i:03d}" for i in range(n)]
+    v0 = pd.Series(np.arange(n, dtype=float), index=tick)     # T099 best
+    v1 = v0.copy(); v1["T099"] = 65.0                          # falls to ~66th pct: kept
+    v2 = v0.copy(); v2["T099"] = 50.0                          # falls to ~51st pct: dropped
+    s = pd.concat({dates[0]: v0, dates[1]: v1, dates[2]: v2}, names=["date", "ticker"])
+    w = B.banded_long(s)
+    held = lambda d: set(w.xs(d, level="date").index)
+    assert "T099" in held(dates[0])
+    assert "T099" in held(dates[1])
+    assert "T099" not in held(dates[2])
+    # a name that never reached the top 20% never enters on the band alone
+    assert "T070" not in held(dates[0])
+
+
+def test_book_at_date_never_depends_on_later_scores():
+    s1 = _scores(n_dates=6, seed=1)
+    s2 = s1.copy()
+    last = s2.index.get_level_values("date").max()
+    s2.loc[last] = np.random.default_rng(9).normal(size=(s2.loc[last].shape[0],))
+    for f in (B.quintile_ls, B.banded_ls):
+        a, b = f(s1), f(s2)
+        early = a.index.get_level_values("date") < last
+        pd.testing.assert_series_equal(a[early], b[b.index.get_level_values("date") < last])
+
+
+def test_returns_leg_means_turnover_and_benchmark():
+    d = pd.Timestamp("2020-01-31")
+    idx = pd.MultiIndex.from_tuples([(d, "A"), (d, "B"), (d, "C")], names=["date", "ticker"])
+    w = pd.Series([0.5, 0.5, -1.0], index=idx)
+    y = pd.Series([0.02, np.nan, -0.01], index=idx)          # B unlabelled: dropped from leg mean
+    r = B.returns(w, y, cost_bps=10)
+    assert r.loc[d, "ret"] == pytest.approx(0.02 - (-0.01))
+    assert r.loc[d, "turnover"] == pytest.approx(2.0)
+    assert r.loc[d, "net"] == pytest.approx(0.03 - 2.0 * 10 / 1e4)
+    bench = pd.Series([0.005], index=[d])
+    r2 = B.returns(w[w > 0], y, benchmark=bench)
+    assert r2.loc[d, "ret"] == pytest.approx(0.02 - 0.005)
+
+
+def _universe(name, s, y=None, last_live=True):
+    p = pd.DataFrame({"score_raw": s, "score_checked": s})
+    p["y"] = y if y is not None else 0.0
+    dates = p.index.get_level_values("date")
+    p["hist"] = True
+    p["live"] = dates == dates.max() if last_live else False
+    for c in ("net_share_issuance", "deferred_revenue_growth", "nsi_diluted", "beta_252",
+              "vol_252", "size_log_mcap", "tenk_rf_cosine_sim"):
+        p[c] = 0.0
+    p["share_conflict"] = False
+    p["close"], p["adv20"], p["sector"], p["company"] = 10.0, 1e7, "X", "Co"
+    return Universe(name, p)
+
+
+def test_recommend_trades_and_dollars():
+    from src.platform.recommend import recommend
+    n = 100
+    dates = pd.date_range("2020-01-31", periods=2, freq="ME")
+    tick = [f"T{i:03d}" for i in range(n)]
+    v0 = pd.Series(np.arange(n, dtype=float), index=tick)
+    v1 = v0.copy(); v1["T099"] = 10.0; v1["T010"] = 1000.0    # T099 sold, T010 bought
+    s = pd.concat({dates[0]: v0, dates[1]: v1}, names=["date", "ticker"])
+    rec = recommend({"sp400": _universe("sp400", s)}, mode="long_only", aum=10_000)
+    t = rec.trades["action"]
+    assert t["T099"] == "SELL" and t["T010"] == "BUY"
+    pos = rec.positions
+    assert (pos["side"] == "long").all()
+    assert pos["dollars"].sum() == pytest.approx(10_000)
+    assert pos.loc["T010", "shares"] == pytest.approx(pos.loc["T010", "dollars"] / 10.0)
+    assert pos.loc["T010", "status"] == "NEW"
+    rec2 = recommend({"sp400": _universe("sp400", s)}, mode="long_short", aum=10_000)
+    assert rec2.positions["weight"].sum() == pytest.approx(0.0, abs=1e-12)
+    # T099 went from the long leg straight to the bottom fifth
+    assert rec2.trades.loc["T099", "action"] == "SELL+SHORT"
+
+
+def test_reason_reports_conflicts_instead_of_fake_buyback():
+    from src.platform.recommend import _reason
+    r = {"net_share_issuance": np.log(0.6), "nsi_diluted": 0.0, "share_conflict": True,
+         "deferred_revenue_growth": 0.05}
+    txt = _reason(r)
+    assert "conflict" in txt and "bought back" not in txt and "deferred revenue +5.0%" in txt
+    r["share_conflict"] = False
+    assert "bought back" in _reason(r)
+
+
+def test_share_check_masks_only_disagreeing_names():
+    from src.platform.data import _assemble
+    d = pd.Timestamp("2020-01-31")
+    tick = [f"T{i:03d}" for i in range(60)]
+    idx = pd.MultiIndex.from_product([[d], tick], names=["date", "ticker"])
+    nsi = pd.Series(np.linspace(-0.2, 0.2, 60), index=idx)
+    feats = pd.DataFrame({"net_share_issuance": nsi, "deferred_revenue_growth": np.nan}, index=idx)
+    dil = nsi.copy()
+    dil.iloc[0] = nsi.iloc[0] + CHECK_TOL + 0.01             # disagrees
+    dil.iloc[1] = nsi.iloc[1] + CHECK_TOL - 0.01             # within tolerance
+    dil = dil.drop(idx[2])                                    # no diluted reading
+    meta = pd.DataFrame(index=idx)
+    u = _assemble("sp400", feats, pd.Series(0.0, index=idx), meta, idx, idx[:0], set(), dil)
+    p = u.panel
+    assert bool(p["share_conflict"].iloc[0]) and not p["share_conflict"].iloc[1:].any()
+    assert np.isnan(p["score_checked"].iloc[0]) and not np.isnan(p["score_raw"].iloc[0])
+    assert p["score_checked"].iloc[1:].notna().all()
+
+
+def test_decide_rules():
+    from src.platform.evidence import decide
+    rows = []
+    for u, t, m, bs, ps in (("sp500", 0.5, 0.001, 0.9, 0.8), ("sp400", 2.1, 0.002, 0.7, 0.8),
+                            ("sp600", 1.0, 0.001, 1.1, 1.0)):
+        rows += [{"universe": u, "book": "quintile_long", "t_nw": t, "mean_month": m},
+                 {"universe": u, "book": "banded_ls", "sharpe": bs, "turnover": 0.2},
+                 {"universe": u, "book": "quintile_ls", "sharpe": ps, "turnover": 0.4}]
+    rows.append({"universe": "sp1500_pooled", "book": "quintile_ls", "sharpe": 1.0, "t_nw": 4.0})
+    dec = decide(pd.DataFrame(rows))
+    assert dec["T1_long_only"]["pass"] is True
+    assert dec["T2_banding"]["wins"] == 2 and dec["T2_banding"]["adopt"] is True
+    rows[3]["t_nw"] = 1.99                                     # S&P 400 just short
+    assert decide(pd.DataFrame(rows))["T1_long_only"]["pass"] is False
+
+
+def test_render_escapes_script_close_and_rejects_nan(tmp_path):
+    from src.platform.report import render, _clean
+    assert _clean(float("nan")) is None and _clean(np.float32(1.5)) == 1.5
+    out = render({"x": "</script><b>"}, tmp_path / "d.html")
+    html = out.read_text()
+    assert "</script><b>" not in html and "__DATA__" not in html
+    with pytest.raises(ValueError):
+        render({"x": float("nan")}, tmp_path / "e.html")

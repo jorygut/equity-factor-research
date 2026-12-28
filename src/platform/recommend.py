@@ -53,7 +53,10 @@ def pooled_weights(us: dict[str, Universe], kind: str) -> pd.Series:
 def _reason(r) -> str:
     bits = []
     nsi = r.get("net_share_issuance")
-    if pd.notna(nsi):
+    if r.get("share_conflict") is True and pd.notna(nsi):
+        bits.append(f"share data conflict (cover page {np.expm1(nsi) * 100:+.0f}%, diluted "
+                    f"{np.expm1(r.get('nsi_diluted')) * 100:+.0f}%), not scored")
+    elif pd.notna(nsi):
         pct = np.expm1(nsi) * 100
         what = "bought back" if pct < -0.5 else ("issued" if pct > 0.5 else "flat")
         bits.append(f"share count {pct:+.1f}% over 12m ({what})")
@@ -100,8 +103,7 @@ def recommend(us: dict[str, Universe], mode: str = "long_only", aum: float = 100
     pos = cur.join(scores.drop(columns=["universe"]), how="left")
     pos["side"] = np.where(pos["weight"] > 0, "long", "short")
     pos["dollars"] = pos["weight"] * aum
-    pos["shares"] = np.where(pos["close"] > 0,
-                             np.sign(pos["dollars"]) * np.floor(pos["dollars"].abs() / pos["close"]), 0)
+    pos["shares"] = np.where(pos["close"] > 0, (pos["dollars"] / pos["close"]).round(4), 0.0)
     pos["pct_adv"] = pos["dollars"].abs() / pos["adv20"]
     pos["liquidity_flag"] = pos["pct_adv"] > ADV_FLAG
     pos["status"] = np.where(pos.index.isin(old.index), "HOLD", "NEW")
@@ -121,12 +123,15 @@ def recommend(us: dict[str, Universe], mode: str = "long_only", aum: float = 100
         if r.w_old == 0 and r.w_new < 0: return "SHORT"
         if r.w_old > 0 and r.w_new == 0: return "SELL"
         if r.w_old < 0 and r.w_new == 0: return "COVER"
+        if r.w_old > 0 and r.w_new < 0: return "SELL+SHORT"
+        if r.w_old < 0 and r.w_new > 0: return "COVER+BUY"
         return "HOLD"          # same side: only the equal-weight rescale moves
     t["action"] = t.apply(action, axis=1)
     t["dollars"] = t["dw"] * aum
     t = t.join(scores[["company", "close", "score_pct", "sector"]], how="left")
     t.index.name = "ticker"
-    order = {"BUY": 0, "SHORT": 1, "SELL": 2, "COVER": 3, "HOLD": 4}
+    order = {"BUY": 0, "SHORT": 1, "SELL+SHORT": 2, "COVER+BUY": 3, "SELL": 4,
+             "COVER": 5, "HOLD": 6}
     t = t.sort_values(by="action", key=lambda s: s.map(order))
 
     return Recommendation(as_of=as_of, prev_date=prev, mode=mode, aum=aum,

@@ -1,0 +1,98 @@
+"""Trade recommendation platform.
+
+  python -m src.platform                       # today's book, dashboard, ledger
+  python -m src.platform --aum 250000 --mode long_short
+  python -m src.platform --universes sp400 sp600
+  python -m src.platform --refresh             # pull new prices + filings first
+
+Writes to results/platform/:
+  dashboard_<as_of>.html   self-contained page (open in a browser)
+  positions_<as_of>.csv    every name in the book with reasons and flags
+  trades_<as_of>.csv       BUY / SELL / SHORT / COVER versus last month
+  books/<as_of>.csv        append-only ledger of issued books
+"""
+from __future__ import annotations
+import argparse
+from itertools import combinations
+import numpy as np
+import pandas as pd
+
+from src.config import ROOT
+from src.logging_utils import get_logger
+
+log = get_logger("platform")
+OUT = ROOT / "results" / "platform"
+TRIALS = 816
+
+
+def build(aum: float = 100_000, universes=None, write: bool = True) -> dict:
+    from src.platform.data import load_all, UNIVERSES
+    from src.platform.recommend import recommend
+    from src.platform.evidence import config_evidence
+    from src.platform import report, ledger
+
+    us = load_all()
+    rec = recommend(us, mode="long_short", aum=aum, universes=universes)
+    ev = {}
+    for k in range(1, 4):
+        for combo in combinations(UNIVERSES, k):
+            key = "+".join(sorted(combo))
+            ev[key] = {m: config_evidence(us, m, list(combo)) for m in ("long_only", "long_short")}
+    sc = rec.scores
+    meta = {"universe_sectors": sc["sector"].value_counts(normalize=True).round(4).to_dict(),
+            "text_flag_threshold": float(sc["tenk_rf_cosine_sim"].quantile(0.2))
+            if sc["tenk_rf_cosine_sim"].notna().any() else None,
+            "trials_note": (f"Net of 2.5 bps per side. One of {TRIALS} pre-registered trials in this "
+                            "project; the signal itself was confirmed out of sample on the S&P 600.")}
+    out = {"rec": rec, "evidence": ev, "universes": us}
+    if write:
+        d = rec.as_of.date().isoformat()
+        OUT.mkdir(parents=True, exist_ok=True)
+        data = report.payload(rec, ev, meta)
+        out["html"] = report.render(data, OUT / f"dashboard_{d}.html")
+        rec.positions.to_csv(OUT / f"positions_{d}.csv", float_format="%.6g")
+        rec.trades.to_csv(OUT / f"trades_{d}.csv", float_format="%.6g")
+        out["ledger"] = ledger.record(rec)
+    return out
+
+
+def summary(out: dict, mode: str, aum: float) -> str:
+    rec, ev = out["rec"], out["evidence"]
+    key = "+".join(sorted(rec.universes))
+    e = ev[key][mode]["active"]
+    pos = rec.positions if mode == "long_short" else rec.positions[rec.positions.side == "long"]
+    n_l, n_s = int((pos.side == "long").sum()), int((pos.side == "short").sum())
+    tr = rec.trades if mode == "long_short" else rec.trades[rec.trades.action.isin(["BUY", "SELL"])]
+    L = ["=" * 78, f"BOOK {rec.as_of.date()}  ({mode}, ${aum:,.0f}, {key})", "=" * 78,
+         f"{n_l} long" + (f", {n_s} short" if mode == "long_short" else "")
+         + f"; each long ${aum / max(n_l, 1):,.0f}",
+         f"backtest {e['start']}..{e['end']}: net {e['ann_return']:+.1%}/yr, Sharpe {e['sharpe']:.2f}, "
+         f"t {e['t_nw']:.1f}, max DD {e['max_dd']:.1%}"
+         + ("  (relative to equal-weighted index)" if mode == "long_only" else ""),
+         "", "trades vs " + (str(rec.prev_date.date()) if rec.prev_date is not None else "none") + ":"]
+    for a, g in tr[tr.action != "HOLD"].groupby("action"):
+        L.append(f"  {a:6s} {len(g):3d}: " + ", ".join(g.index[:15]) + (" ..." if len(g) > 15 else ""))
+    top = pos[pos.side == "long"].sort_values("score_pct", ascending=False).head(10)
+    L += ["", "top longs:"] + [f"  {t:6s} {r.company[:28] if isinstance(r.company, str) else '':28s} "
+                               f"{r.universe}  {r.why}" for t, r in top.iterrows()]
+    if "html" in out:
+        L += ["", f"dashboard: {out['html']}"]
+    return "\n".join(L)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--aum", type=float, default=100_000)
+    ap.add_argument("--mode", choices=["long_only", "long_short"], default="long_only")
+    ap.add_argument("--universes", nargs="+", choices=["sp500", "sp400", "sp600"])
+    ap.add_argument("--refresh", action="store_true", help="refresh data before building")
+    a = ap.parse_args()
+    if a.refresh:
+        from src.platform.refresh import refresh
+        refresh()
+    out = build(a.aum, a.universes)
+    print(summary(out, a.mode, a.aum))
+
+
+if __name__ == "__main__":
+    main()
