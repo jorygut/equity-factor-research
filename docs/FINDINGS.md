@@ -884,6 +884,37 @@ Trials: **833**.
 
 ---
 
+## 6m. Payout intent (buyback authorizations, dividend growth): the family fails, DPS growth passes on large caps only
+
+Pre-registered in `docs/PREREGISTRATION_payout_intent.md`. The share count
+records buybacks after the fact. These features measure intent: the unused
+authorisation under announced programmes (XBRL, from about 2016) and the
+dividend-per-share decision.
+
+| Feature | Sign | Large cap t | Mid cap t | Names (L / M) |
+|---|---|---|---|---|
+| `buyback_capacity` | + | +0.53 | −1.74 (wrong) | 158 / 94 |
+| `buyback_capacity_chg` | + | −0.65 (wrong) | −0.02 (wrong) | 155 / 123 |
+| `dps_growth` | + | **+2.64** | +1.61 | 320 / 190 |
+| `dividend_payer` (control) | 0 | +1.14 | −0.47 | 331 / 200 |
+
+- **Family:** sign test **3 / 6**, so it fails.
+- **Buyback authorisations:** carry no signal. Unused capacity leans the
+  wrong way on mid caps.
+- **`dps_growth`:**
+  - Clears Bonferroni on large caps, with 0.21 correlation with the
+    composite.
+  - Its quintile long-short is weak (large 0.13) or negative (mid −0.36),
+    so the effect is not monotone.
+  - Pre-registered S&P 600 holdout: t **+0.47** against a pass mark of
+    1.65, a miss.
+  - Forward-tracking candidate only. I had expected it near zero, and the
+    holdout agrees.
+
+Trials: **842**.
+
+---
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same

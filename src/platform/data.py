@@ -34,7 +34,7 @@ SP600_START = pd.Timestamp("2021-03-31")
 COMPONENTS = ("net_share_issuance", "deferred_revenue_growth")
 RISK_COLS = ("size_log_mcap", "beta_252", "vol_252")
 WATCH = "tenk_rf_cosine_sim"          # forward-tracking only, never traded
-CANDIDATES = ("rpo_growth",)          # FINDINGS 6k: forward-tracking only, never traded
+CANDIDATES = ("rpo_growth", "dps_growth")   # FINDINGS 6k/6m: forward-tracking only, never traded
 CHECK_TOL = 0.15                      # amendment 1: |log change disagreement|
 # Amendment 1 / T4 decides whether the traded score uses the cross-checked
 # share change. Set from the pre-registered decision, never tuned.
