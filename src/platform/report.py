@@ -40,7 +40,7 @@ def payload(rec_ls, ev: dict, meta: dict) -> dict:
     cols = ["ticker", "company", "universe", "sector", "side", "status", "close", "adv20",
             "score_pct", "nsi_pct_chg", "dil_pct_chg", "share_conflict",
             "deferred_revenue_growth", "beta_252", "vol_252", "size_log_mcap",
-            "tenk_rf_cosine_sim", "why"]
+            "tenk_rf_cosine_sim", "rpo_growth", "why"]
     tr = rec_ls.trades.copy()
     tcols = ["ticker", "company", "universe", "sector", "action", "close", "score_pct"]
     # ev: {universe-subset key: {mode: config_evidence dict}}

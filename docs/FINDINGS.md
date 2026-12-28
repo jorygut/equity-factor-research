@@ -823,6 +823,38 @@ share check, pooled across the three indexes. Trials: 10 (T1–T3) + 6 (T4)
 
 ---
 
+## 6k. ASC 606 contract disclosures: the family fails, backlog growth passes on mid caps only
+
+Pre-registered in `docs/PREREGISTRATION_asc606.md`. This is the first
+family built on a disclosure that only began in 2018: remaining performance
+obligations (RPO), contract assets, and revenue recognised from contract
+liabilities. It is the same mechanism as the composite's deferred revenue
+leg. Data end 2026-12-24.
+
+| Feature | Sign | Large cap t | Mid cap t | Names (L / M) |
+|---|---|---|---|---|
+| `rpo_growth` | + | +1.54 | **+2.68** | 156 / 110 |
+| `contract_asset_growth` | − | −1.16 | +1.36 (wrong) | 125 / 130 |
+| `contract_liab_recognized` | + | +0.40 | −0.59 (wrong) | 195 / 140 |
+| `rpo_to_revenue` (control) | 0 | +0.83 | +1.65 | 160 / 106 |
+
+- **Family:** sign test **4 / 6**, so it fails.
+- **`rpo_growth`:**
+  - Clears t 2.0 and Bonferroni 2.39 on mid caps, with rank correlation
+    0.15 with the composite.
+  - Correlation with `deferred_revenue_growth` is 0.39–0.45, so much of it
+    is the same information.
+  - Pre-registered S&P 600 holdout (names never in the S&P 400, 68 dates,
+    71 names): t **+1.19** against a pass mark of 1.65. That is a miss, in
+    the right direction, near the t of about 1.6 that its power predicted.
+- **Platform:** shown as a forward-tracking candidate, not traded. The rule
+  was fixed before the holdout: a three-leg composite would double-weight
+  the deferred revenue leg and needs its own test.
+
+Trials: **825**.
+
+---
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same
