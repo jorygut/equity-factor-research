@@ -4,7 +4,7 @@ Last updated **2026-12-27** (evening). 338 tests passing
 (`.venv/bin/python -m pytest`, ~2 min). Commits from this session are
 local and not yet pushed.
 
-**216 features · 856 trials · 10 asset classes.** Data refreshed through
+**220 features · 865 trials · 10 asset classes.** Data refreshed through
 **2026-12-24** (`data/processed/sample_end.txt`).
 
 ---
@@ -21,7 +21,7 @@ unchanged, as a **banded, share-checked, equal-weight book pooled across
 the S&P 500/400/600**. Every book choice was pre-registered
 (`PREREGISTRATION_platform.md`, FINDINGS §6j).
 
-| Book | Net ann. | Sharpe | t | Max DD | Deflated Sharpe (856 trials) |
+| Book | Net ann. | Sharpe | t | Max DD | Deflated Sharpe (865 trials) |
 |---|---|---|---|---|---|
 | Long-only, vs its equal-weighted index | +2.3% | 0.79 | 2.8 | −6.0% | 0.43 |
 | Long-short | +5.4% | 0.99 | 4.1 | −9.9% | 0.68 |

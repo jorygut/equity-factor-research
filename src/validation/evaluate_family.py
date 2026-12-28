@@ -37,6 +37,8 @@ FAMILIES = {
     "fundamental_signals": ["inventory_vs_sales", "receivables_vs_sales", "sga_vs_sales",
                             "tax_expense_momentum"],
     "asc606": ["rpo_growth", "contract_asset_growth", "contract_liab_recognized", "rpo_to_revenue"],
+    "financing_8k": ["debt_obligation_8k_12m", "unregistered_equity_8k_12m", "acquisition_8k_12m",
+                     "material_agreement_8k_12m"],
 }
 BONFERRONI_T = 2.39
 # Families with 4 signed features (no control) pre-registered their own bars.

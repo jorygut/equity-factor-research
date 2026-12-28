@@ -94,3 +94,24 @@ composite would need its own pre-registered platform test, as T1–T5 were.
 
 856 trials to date. This adds **4 × 2 = 8**, for **864**, plus at most 3
 holdout trials.
+
+---
+
+## Result (2026-12-27, recorded after evaluation; no change to the rule)
+
+| Feature | Sign | Large t | Mid t | Corr composite (L / M) |
+|---|---|---|---|---|
+| `debt_obligation_8k_12m` | − | −0.13 | −0.80 | −0.07 / −0.09 |
+| `unregistered_equity_8k_12m` | − | −1.96 | −1.54 | −0.14 / −0.13 |
+| `acquisition_8k_12m` | − | −1.18 | **−3.17** | −0.09 / −0.13 |
+| `material_agreement_8k_12m` (control) | 0 | +0.07 | −1.92 | −0.10 / −0.13 |
+
+- Sign test **6/6**. `acquisition_8k_12m` clears Bonferroni on mid caps,
+  so by the rule **the family passes**.
+- Holdout (one trial, as fixed above): `acquisition_8k_12m` on S&P 600
+  names never in the S&P 400, 2021-03 →, 68 dates, about 345 names. Signed
+  t **+1.14** against 1.65: **a miss**, in the right direction.
+- The control is −1.92 on mid caps. Part of the mid-cap effect is general
+  filing activity, not acquisitions.
+
+Trials: **864 + 1 holdout = 865**.

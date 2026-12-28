@@ -976,6 +976,53 @@ Trials: **850**.
 
 ---
 
+## 6o. Financing events in 8-K items: the family passes, the holdout misses
+
+Pre-registered in `docs/PREREGISTRATION_financing_8k.md`. The composite
+reads equity financing from the share count. These features read other
+external financing from the 8-K items filed the day it happens:
+- Item 2.03: new debt obligations.
+- Item 3.02: unregistered equity sales.
+- Item 2.01: completed acquisitions.
+- Item 1.01: material agreements, as a disclosure-volume control.
+
+Each is counted over the 365 days strictly before the rebalance date, with
+zeros filled.
+
+| Feature | Sign | Large cap t | Mid cap t | Corr with `net_share_issuance` (L / M) | Share flagged |
+|---|---|---|---|---|---|
+| `debt_obligation_8k_12m` | − | −0.13 | −0.80 | 0.08 / 0.08 | 45% |
+| `unregistered_equity_8k_12m` | − | −1.96 | −1.54 | 0.18 / 0.16 | 6% |
+| `acquisition_8k_12m` | − | −1.18 | **−3.17** | 0.11 / 0.14 | 12% |
+| `material_agreement_8k_12m` (control) | 0 | +0.07 | −1.92 | 0.11 / 0.13 | 60% |
+
+- **Family:**
+  - Sign test **6/6**. `acquisition_8k_12m` clears Bonferroni 2.39 on mid
+    caps, with −0.13 correlation with the composite.
+  - Under the pre-registered rule the family **passes**. It is the first
+    to do so since Lazy Prices.
+- **Holdout:**
+  - The pre-stated S&P 600 test (never in the S&P 400, 2021-03 →, 68
+    dates, about 345 names) gives t **−1.14** against a pass mark of 1.65.
+  - That is a **miss**, in the right direction. It repeats the
+    `rpo_growth` and `dps_growth` pattern: right-signed and short of the
+    bar on 68 dates.
+- **Caveat:** the disclosure-volume control is −1.92 on mid caps. Firms
+  that file more 8-Ks of any kind did worse there, so part of the
+  acquisition effect is filing activity.
+- **Debt:** new debt obligations (item 2.03) carry essentially nothing.
+  Correlations with `asset_growth` are at most 0.15, so this is not the
+  asset-growth anomaly in disguise.
+- **Platform:**
+  - Nothing changes. The rule fixed in advance was that even a holdout
+    pass would only buy a forward-tracking column, and the holdout missed.
+  - Using acquisitions as an exclusion on the long leg would need its own
+    pre-registered platform test.
+
+Trials: **865**.
+
+---
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same
