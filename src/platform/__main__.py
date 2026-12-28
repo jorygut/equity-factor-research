@@ -38,10 +38,11 @@ def build(aum: float = 100_000, universes=None, write: bool = True, site=None) -
         for combo in combinations(UNIVERSES, k):
             key = "+".join(sorted(combo))
             ev[key] = {m: config_evidence(us, m, list(combo)) for m in ("long_only", "long_short")}
-    from src.platform.evidence import robustness, capacity
+    from src.platform.evidence import robustness, capacity, market_beta
     sc = rec.scores
     meta = {"robustness": {m: robustness(us, m) for m in ("long_only", "long_short")},
             "capacity": {m: capacity(us, m) for m in ("long_only", "long_short")},
+            "market_beta": {m: market_beta(us, m) for m in ("long_only", "long_short")},
             "universe_sectors": sc["sector"].value_counts(normalize=True).round(4).to_dict(),
             "text_flag_threshold": float(sc["tenk_rf_cosine_sim"].quantile(0.2))
             if sc["tenk_rf_cosine_sim"].notna().any() else None,

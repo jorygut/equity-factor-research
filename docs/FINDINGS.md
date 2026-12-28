@@ -845,6 +845,14 @@ change nothing. The table is net Sharpe, data through 2026-12-24.
 | 2010–2015 | 0.60 | 0.80 |
 | 2016–2020 | **0.06** | 0.50 |
 | 2021–2026 | 1.73 | 1.65 |
+| Borrow fees, base (0.3/0.5/1.0% a year) | n/a | 0.88 |
+| Borrow fees, severe (1/2/3% a year) | n/a | 0.67 (t 2.7) |
+
+Borrow fees (amendment 4) are fixed in advance by index, since there is no
+free fee history. Market exposure: the realised beta of the monthly
+returns to SPY's forward return is **0.02** for long-short and **0.05** for
+long-only active. Today's long-short book has an ex-ante net beta of
+−0.08. Neither book is a disguised market bet.
 
 The issuance signal's 2016–2020 flat stretch survives in the long-only book.
 Deferred revenue filled it only on the short side.

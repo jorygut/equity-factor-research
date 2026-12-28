@@ -105,6 +105,10 @@ def decide(df: pd.DataFrame) -> dict:
                           "t_nw": get("sp1500_pooled", "quintile_ls", "t_nw")}}
 
 
+BORROW_BASE = {"sp500": 0.003, "sp400": 0.005, "sp600": 0.010}      # amendment 4, per year
+BORROW_SEVERE = {"sp500": 0.010, "sp400": 0.020, "sp600": 0.030}
+
+
 def robustness(us: dict[str, Universe], mode: str) -> list[dict]:
     """Descriptive checks of the adopted book (no selection; nothing changes the book)."""
     from src.platform.recommend import MODES, pooled_weights
@@ -129,10 +133,34 @@ def robustness(us: dict[str, Universe], mode: str) -> list[dict]:
     Wx = side / side.groupby([Wx.index.get_level_values("date"), side]).transform("size")
     scx = sc[(sec.reindex(sc.index) != "Financials").to_numpy()]
     add("Without financials", B.returns(Wx, y, benchmark=B.universe_mean(scx, y) if bench is not None else None))
+    if mode == "long_short":
+        for label, fees in (("Borrow fees, base", BORROW_BASE), ("Borrow fees, severe", BORROW_SEVERE)):
+            fee = P["universe"].map(fees).fillna(max(fees.values()))
+            short = W < 0
+            per = (W[short].abs() * fee[short] / 12).groupby(level="date").sum()
+            add(label, base.assign(net=base["net"] - per.reindex(base.index).fillna(0.0)))
     d = base.index
     for a, b in ((2010, 2015), (2016, 2020), (2021, 2026)):
         add(f"{a}–{b} only", base[(d.year >= a) & (d.year <= b)])
     return rows
+
+
+def market_beta(us: dict[str, Universe], mode: str) -> dict:
+    """Realised beta of the book's monthly return to SPY's forward 21-day return
+    (descriptive, amendment 4). The labels are already market-excess, so a
+    market-neutral book shows a beta near zero."""
+    from src.config import RAW
+    from src.platform.recommend import MODES, pooled_weights
+    hs = {k: v.history() for k, v in us.items()}
+    P = pooled_weights(hs, MODES[mode])
+    y = pd.concat([h.y for h in hs.values()]); y = y[~y.index.duplicated(keep="first")]
+    r = B.returns(P["weight"], y)["net"].dropna()
+    px = pd.read_parquet(RAW / "benchmarks_daily.parquet")["spy"].dropna()
+    m = (px.shift(-21) / px - 1).asof(r.index)
+    m.index = r.index
+    ok = m.notna()
+    beta = float(np.polyfit(m[ok], r[ok], 1)[0]) if ok.sum() > 24 else np.nan
+    return {"beta": beta, "corr": float(np.corrcoef(m[ok], r[ok])[0, 1]), "n": int(ok.sum())}
 
 
 HALF_SPREAD_BPS = {"sp500": 2.0, "sp400": 4.0, "sp600": 6.0}   # amendment 3, fixed in advance

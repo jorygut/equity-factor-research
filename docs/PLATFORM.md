@@ -69,6 +69,9 @@ names never in the S&P 400, t +3.37.
   (long-only) or $0.94B (long-short). At $100M the long-only Sharpe is about
   0.67, against 0.79 spread-only (FINDINGS §6j). The dashboard shows the
   estimate at the amount entered.
+- **Borrow fees are not in the headline long-short figures.** Under fees
+  fixed in advance, the Sharpe is 0.88 (base) or 0.67 (severe). The
+  realised market beta is 0.02, so the book is market-neutral in practice.
 - **Data come from free sources** (SEC XBRL, Yahoo) and contain errors. The
   share check catches one kind. Check a name before trading it.
 - **Not individual investment advice.**

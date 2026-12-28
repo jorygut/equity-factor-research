@@ -196,8 +196,10 @@ function header(b) {
   for (const [id, m] of [['m_lo','long_only'], ['m_ls','long_short']]) $(id).setAttribute('aria-pressed', S.mode === m);
 }
 
-function evidence() {
+function evidence(b) {
   const st = ST(), a = st.active || {}, m = st.vs_market;
+  const bx = b.rows.filter(p => p.beta_252 != null), nb = bx.reduce((t, p) => t + p.w * p.beta_252, 0) / (bx.reduce((t, p) => t + Math.abs(p.w), 0) / (S.mode === 'long_short' ? 2 : 1) || 1);
+  const mb = (D.meta.market_beta || {})[S.mode];
   const rows = [
     ['Months tested', a.n_periods],
     ['Annual return, net', sgn(a.ann_return)],
@@ -209,12 +211,14 @@ function evidence() {
     ['Deflated Sharpe, ' + (st.n_trials || '') + ' trials', st.dsr != null ? pct(st.dsr, 0) : '–'],
     ['Worst 12 months in the backtest', pct(st.worst_12m)],
     ['Break signal: a live 12 months below', pct(st.break_12m)],
+    [S.mode === 'long_short' ? 'Net market beta of this book (1-year betas)' : 'Average beta of these holdings (1-year)', nb.toFixed(2)],
+    [S.mode === 'long_short' ? 'Realised beta to SPY, backtest' : 'Realised beta of the excess return to SPY', mb && mb.beta != null ? mb.beta.toFixed(2) : '–'],
   ];
   if (m) rows.push(['Versus the market (SPY), a year', sgn(m.ann_return)], ['Versus the market, t', m.t_nw?.toFixed(2)]);
   $('kv').innerHTML = rows.map(r => '<span>' + esc(r[0]) + '</span><b>' + esc(r[1] ?? '–') + '</b>').join('');
   $('kvNote').textContent = S.mode === 'long_only'
     ? 'Long-only figures are relative to the equal-weighted average of all scored stocks in the same indexes. The pre-registered test passed on all three indexes (S&P 400 t 3.2). Against the market the book shows no reliable edge.'
-    : 'Returns are per $1 long and $1 short. Pre-registered pooled test: Sharpe 0.96, t 3.9. Shorting costs (borrow fees) are not included.';
+    : 'Returns are per $1 long and $1 short. Pre-registered pooled test: Sharpe 0.96, t 3.9. Borrow fees are not in these figures; "Does it hold up?" shows the book under base and severe borrow fees fixed in advance.';
   $('kvNote').textContent += ' Deflated Sharpe: the probability this Sharpe beats the best of ' + (st.n_trials || 'all') + ' tries by luck alone (Bailey and López de Prado), which ignores that the signal was then confirmed on data it was not chosen on.';
   if (S.unis.has('sp600')) $('kvNote').textContent += ' S&P 600 history starts in 2021, so it only enters the backtest from then.';
   $('chartTitle').textContent = S.mode === 'long_only' ? 'Backtest: long-only book over its equal-weighted index' : 'Backtest: long-short book';
@@ -321,7 +325,7 @@ function table(b) {
 }
 
 function draw() {
-  const b = book(); header(b); evidence(); robust(); capacityNote(); chart(); trades(b); sectors(b); table(b);
+  const b = book(); header(b); evidence(b); robust(); capacityNote(); chart(); trades(b); sectors(b); table(b);
   try { localStorage.setItem('ctb', JSON.stringify({mode: S.mode, aum: S.aum})); } catch (e) {}
 }
 
