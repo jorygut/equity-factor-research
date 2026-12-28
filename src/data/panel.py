@@ -150,8 +150,13 @@ def build_labels(daily: pd.DataFrame, rebal: pd.DatetimeIndex) -> pd.DataFrame:
     wide = wide.reindex(cal).sort_index()
 
     # Cumulative market and risk-free factors on the trading calendar.
-    rf = ff["rf"].reindex(cal).fillna(0.0)
-    mkt = (ff["mkt_rf"] + ff["rf"]).reindex(cal).fillna(0.0)
+    # Ken French lags the price data by weeks. Past its last date, use SPY for
+    # the market (as engine.mkt_ret does) and carry the last risk-free rate,
+    # so the newest labels are still market-adjusted rather than raw returns.
+    from src.config import RAW
+    spy = pd.read_parquet(RAW / "benchmarks_daily.parquet")["spy"].reindex(cal).pct_change()
+    rf = ff["rf"].reindex(cal).ffill().fillna(0.0)
+    mkt = (ff["mkt_rf"] + ff["rf"]).reindex(cal).fillna(spy).fillna(0.0)
     cum_rf = (1 + rf).cumprod()
     cum_mkt = (1 + mkt).cumprod()
 

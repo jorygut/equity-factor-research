@@ -15,6 +15,8 @@ TEMPLATE = Path(__file__).with_name("dashboard.html")
 
 
 def _clean(v):
+    if v is pd.NaT:
+        return None
     if isinstance(v, (float, np.floating)):
         return None if not math.isfinite(float(v)) else round(float(v), 6)
     if isinstance(v, (np.integer,)):
@@ -54,7 +56,7 @@ def payload(rec_ls, ev: dict, meta: dict, rec_top=None) -> dict:
     cols = ["ticker", "company", "universe", "sector", "side", "status", "close", "adv20",
             "score_pct", "nsi_pct_chg", "dil_pct_chg", "share_conflict",
             "deferred_revenue_growth", "beta_252", "vol_252", "size_log_mcap",
-            "tenk_rf_cosine_sim", "rpo_growth", "dps_growth", "why", "in_ls", "top100", "top100_status", "cash_conflict", "buyback_yield"]
+            "tenk_rf_cosine_sim", "rpo_growth", "dps_growth", "why", "in_ls", "top100", "top100_status", "cash_conflict", "buyback_yield", "deal_form", "deal_filed"]
     tr = rec_ls.trades.copy()
     tcols = ["ticker", "company", "universe", "sector", "action", "close", "score_pct"]
     # ev: {universe-subset key: {mode: config_evidence dict}}

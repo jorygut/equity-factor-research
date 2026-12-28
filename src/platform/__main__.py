@@ -43,6 +43,8 @@ def build(aum: float = 100_000, universes=None, write: bool = True, site=None) -
     full = "+".join(sorted(UNIVERSES))
     ev[full]["top100"] = config_evidence(us, "top100", list(UNIVERSES))
     rec_top = recommend(us, mode="top100", aum=aum, universes=list(UNIVERSES))
+    rec.positions = _deals(rec.positions, rec.as_of)
+    rec_top.positions = _deals(rec_top.positions, rec_top.as_of)
     from src.platform.evidence import robustness, capacity, market_beta
     sc = rec.scores
     MODES3 = ("long_only", "long_short", "top100")
@@ -71,13 +73,36 @@ def build(aum: float = 100_000, universes=None, write: bool = True, site=None) -
     return out
 
 
+LONG_ONLY_ACTION = {"BUY": "BUY", "SELL": "SELL", "COVER+BUY": "BUY", "SELL+SHORT": "SELL"}
+
+
+def long_only_trades(t: pd.DataFrame) -> pd.DataFrame:
+    """The long side of a long-short trade list: a short turned long is a BUY,
+    a long turned short is a SELL; pure SHORT/COVER trades don't apply."""
+    t = t[t["action"].isin(LONG_ONLY_ACTION)].copy()
+    t["action"] = t["action"].map(LONG_ONLY_ACTION)
+    return t
+
+
+def _deals(pos: pd.DataFrame, as_of) -> pd.DataFrame:
+    """Join the display-only pending-deal flag; a failed fetch leaves it empty."""
+    try:
+        from src.platform.deals import deal_flags
+        f = deal_flags(pos.index, as_of)
+    except Exception as e:
+        log.warning("deal flags unavailable: %s", e)
+        f = pd.DataFrame(columns=["deal_form", "deal_filed"])
+    pos = pos.drop(columns=[c for c in ("deal_form", "deal_filed") if c in pos.columns])
+    return pos.join(f, how="left")
+
+
 def summary(out: dict, mode: str, aum: float) -> str:
     rec, ev = (out["rec_top100"] if mode == "top100" else out["rec"]), out["evidence"]
     key = "+".join(sorted(rec.universes))
     e = ev[key][mode]["active"]
     pos = rec.positions if mode == "long_short" else rec.positions[rec.positions.side == "long"]
     n_l, n_s = int((pos.side == "long").sum()), int((pos.side == "short").sum())
-    tr = rec.trades if mode == "long_short" else rec.trades[rec.trades.action.isin(["BUY", "SELL"])]
+    tr = rec.trades if mode == "long_short" else long_only_trades(rec.trades)
     L = ["=" * 78, f"BOOK {rec.as_of.date()}  ({mode}, ${aum:,.0f}, {key})", "=" * 78,
          f"{n_l} long" + (f", {n_s} short" if mode == "long_short" else "")
          + f"; each long ${aum / max(n_l, 1):,.0f}",

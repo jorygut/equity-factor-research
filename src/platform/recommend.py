@@ -123,7 +123,9 @@ def recommend(us: dict[str, Universe], mode: str = "long_only", aum: float = 100
     pos["shares"] = np.where(pos["close"] > 0, (pos["dollars"] / pos["close"]).round(4), 0.0)
     pos["pct_adv"] = pos["dollars"].abs() / pos["adv20"]
     pos["liquidity_flag"] = pos["pct_adv"] > ADV_FLAG
-    pos["status"] = np.where(pos.index.isin(old.index), "HOLD", "NEW")
+    # HOLD only if it was held on the same side: a short turned long is a new long.
+    old_side = np.sign(old["weight"]).reindex(pos.index)
+    pos["status"] = np.where(old_side.to_numpy() == np.sign(pos["weight"]).to_numpy(), "HOLD", "NEW")
     pos["why"] = pos.apply(_reason, axis=1)
     pos.index.name = "ticker"
     pos = pos.sort_values(["side", "score_pct"], ascending=[True, False])

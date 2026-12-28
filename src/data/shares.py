@@ -89,10 +89,11 @@ def build(dates: pd.DatetimeIndex | None = None, force: bool = False) -> pd.Data
     bad_abs = (adj < MIN_SHARES) | (adj > MAX_SHARES)
     adj = adj.mask(bad_abs)
 
-    # 2. robust outlier rejection against a centered rolling median. Centered so
-    #    a single bad point is judged against good neighbours on BOTH sides,
-    #    rather than poisoning the window it is compared with.
-    med = adj.rolling(MEDIAN_WINDOW, min_periods=3, center=True).median()
+    # 2. robust outlier rejection against a TRAILING rolling median. It was
+    #    centred until 2026-12-27, which on the monthly grid looked about four
+    #    months ahead (look-ahead found in review; 142 of 104,314 S&P 500
+    #    values moved by more than 0.01 when switched).
+    med = adj.rolling(MEDIAN_WINDOW, min_periods=3).median()
     ratio = adj / med
     bad_rel = (ratio > OUTLIER_RATIO) | (ratio < 1 / OUTLIER_RATIO)
     adj = adj.mask(bad_rel)

@@ -135,7 +135,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:44px;d
    <th class="n" data-k="score_pct">Score</th><th class="n" data-k="nsi_pct_chg">Shares 12m</th><th class="n" data-k="deferred_revenue_growth">Def. rev.</th><th class="n" data-k="rpo_growth">Backlog</th><th class="n" data-k="usd">Position $</th><th class="n" data-k="sh">Shares</th><th data-k="why">Why</th><th>Flags</th>
   </tr></thead><tbody></tbody></table></div>
   <button class="more" id="more">Show more</button>
-  <p class="lab mut">Share counts are fractional (most brokers allow it); round down if yours doesn't. Score is the percentile of the composite within the stock's own index (1.00 = best). "Shares 12m" is the split-adjusted change in shares outstanding; negative means buybacks. "Def. rev." is the 12-month change in deferred revenue as a share of sales. "Backlog" is the same for remaining performance obligations; it passed on mid caps but missed its holdout, so it is shown for tracking and not traded. Flags: <b>data</b>, the cover-page share count disagrees with diluted shares by more than 15% (the share reading is dropped from the score); <b>cash</b>, the share count fell more than 5% but the buybacks paid for in the cash-flow statement could have retired at most a third of that (the share reading is dropped from the score); <b>liq</b>, the position exceeds 5% of daily dollar volume; <b>text</b>, the 10-K risk-factor section was rewritten heavily (bottom fifth of similarity). That last flag is experimental and is not traded.</p>
+  <p class="lab mut">Share counts are fractional (most brokers allow it); round down if yours doesn't. Score is the percentile of the composite within the stock's own index (1.00 = best). "Shares 12m" is the split-adjusted change in shares outstanding; negative means buybacks. "Def. rev." is the 12-month change in deferred revenue as a share of sales. "Backlog" is the same for remaining performance obligations; it passed on mid caps but missed its holdout, so it is shown for tracking and not traded. Flags: <b>data</b>, the cover-page share count disagrees with diluted shares by more than 15% (the share reading is dropped from the score); <b>cash</b>, the share count fell more than 5% but the buybacks paid for in the cash-flow statement could have retired at most a third of that (the share reading is dropped from the score); <b>deal</b>, the company filed a merger proxy, a tender-offer response or a going-private statement in the last 270 days, so the price may be pinned to a deal (it may also be the acquirer); check before trading; <b>liq</b>, the position exceeds 5% of daily dollar volume; <b>text</b>, the 10-K risk-factor section was rewritten heavily (bottom fifth of similarity). That last flag is experimental and is not traded.</p>
  </div>
 </section>
 
@@ -172,7 +172,11 @@ const LO = () => S.mode !== 'long_short';
 const ALL = new Set(['sp500', 'sp400', 'sp600']);
 const U = () => T1() ? ALL : S.unis;
 const key = () => [...U()].sort().join('+');
-const TR = () => (T1() ? D.trades_top100 || [] : D.trades).filter(r => U().has(r.universe) && (S.mode === 'long_short' || ['BUY', 'SELL'].includes(r.action)));
+const LOA = {'BUY': 'BUY', 'SELL': 'SELL', 'COVER+BUY': 'BUY', 'SELL+SHORT': 'SELL'};
+const TR = () => {
+  const t = (T1() ? D.trades_top100 || [] : D.trades).filter(r => U().has(r.universe));
+  return S.mode === 'long_short' ? t : t.filter(r => LOA[r.action]).map(r => Object.assign({}, r, {action: LOA[r.action]}));
+};
 const ST = () => (D.stats[key()] || D.stats['sp400+sp500+sp600'])[S.mode];
 const SE = () => (D.series[key()] || D.series['sp400+sp500+sp600'])[S.mode];
 function book() {
@@ -228,7 +232,7 @@ function evidence(b) {
   if (m) rows.push(['Versus the market (SPY), a year', sgn(m.ann_return)], ['Versus the market, t', m.t_nw?.toFixed(2)]);
   $('kv').innerHTML = rows.map(r => '<span>' + esc(r[0]) + '</span><b>' + esc(r[1] ?? '–') + '</b>').join('');
   $('kvNote').textContent = T1()
-    ? 'The 100 best-scored names across all three indexes, equal weight; a name stays until it falls out of the top 200. Pre-registered test T6: it had to reach a net Sharpe of 0.6 and t of 2.0 over the equal-weighted index; 100 names passed, 50 and 30 names did not (Sharpe 0.56 and 0.55). Offered only for all three indexes, as tested. Against the market it shows no reliable edge.'
+    ? 'The 100 best-scored names across all three indexes, equal weight; a name stays until it falls out of the top 200. Pre-registered test T6 asked for a net Sharpe of at least 0.6 and t of 2.0 over the equal-weighted index. On the score in use then, 100 names passed (0.78) and 50 and 30 names did not (0.56 and 0.55). The buyback cash check adopted afterwards moved them (100 names to the figures shown here, 50 names to 0.61, 30 names to 0.46); the decision was not revisited, so only 100 names is offered. Offered only for all three indexes, as tested. Against the market it shows no reliable edge.'
     : S.mode === 'long_only'
     ? 'Long-only figures are relative to the equal-weighted average of all scored stocks in the same indexes. The pre-registered test passed on all three indexes (S&P 400 t 3.2). Against the market the book shows no reliable edge.'
     : 'Returns are per $1 long and $1 short. Pre-registered pooled test: Sharpe 0.96, t 3.9. Borrow fees are not in these figures; "Does it hold up?" shows the book under base and severe borrow fees fixed in advance.';
@@ -330,7 +334,7 @@ function table(b) {
   $('posTitle').textContent = 'Holdings: ' + b.nL + ' long' + (S.mode === 'long_short' ? ', ' + b.nS + ' short' : '');
   const thr = D.meta.text_flag_threshold;
   $('pos').tBodies[0].innerHTML = r.slice(0, S.shown).map(p => {
-    const fl = [p.share_conflict ? 'data' : '', p.cash_conflict ? 'cash' : '', Math.abs(p.usd) > 0.05 * (p.adv20 || Infinity) ? 'liq' : '', (p.tenk_rf_cosine_sim != null && thr != null && p.tenk_rf_cosine_sim < thr) ? 'text' : ''].filter(Boolean);
+    const fl = [p.share_conflict ? 'data' : '', p.cash_conflict ? 'cash' : '', p.deal_form ? 'deal' : '', Math.abs(p.usd) > 0.05 * (p.adv20 || Infinity) ? 'liq' : '', (p.tenk_rf_cosine_sim != null && thr != null && p.tenk_rf_cosine_sim < thr) ? 'text' : ''].filter(Boolean);
     return '<tr><td><b>' + esc(p.ticker) + '</b></td><td>' + esc(p.company) + '</td><td>' + esc(UL[p.universe]) + '</td><td>' + esc(p.sector) + '</td><td class="' + p.side + '">' + p.side + '</td><td>' + (p.status === 'NEW' ? '<span class="tag">new</span>' : 'held') + '</td><td class="n">' + (p.score_pct?.toFixed(2) ?? '–') + '</td><td class="n">' + sgn(p.nsi_pct_chg) + '</td><td class="n">' + sgn(p.deferred_revenue_growth) + '</td><td class="n">' + sgn(p.rpo_growth) + '</td><td class="n">' + usd(p.usd) + '</td><td class="n">' + nsh(p.sh) + '</td><td class="w">' + esc(p.why) + '</td><td>' + fl.map(x => '<span class="tag">' + x + '</span>').join(' ') + '</td></tr>';
   }).join('');
   $('more').hidden = r.length <= S.shown;

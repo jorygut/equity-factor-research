@@ -91,6 +91,12 @@ through.
 - **Borrow fees are not in the headline long-short figures.** Under fees
   fixed in advance, the Sharpe is 0.88 (base) or 0.67 (severe). The
   realised market beta is 0.02, so the book is market-neutral in practice.
+- **Pending deals are flagged, not removed.** A "deal" tag marks a
+  company that filed a merger proxy, a tender-offer response or a
+  going-private statement in the last 270 days (EDGAR form index). A target
+  trades pinned to its deal price, so its score means little. The tag also
+  catches acquirers whose own shareholders vote. Check before trading. The
+  flag is display-only and changes no book.
 - **Data come from free sources** (SEC XBRL, Yahoo) and contain errors. The
   share check catches one kind. Check a name before trading it.
 - **Not individual investment advice.**

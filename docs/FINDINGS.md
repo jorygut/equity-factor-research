@@ -943,6 +943,50 @@ checked score, market-adjusted labels, NW lags set to the overlap):
 - Someone who checks the book quarterly rather than monthly gives up
   little. That was not tested as a book, so it is not offered.
 
+**Independent code review (2026-12-27).** A reviewer read the platform
+code without my conclusions. It confirmed the turnover, impact-cost, borrow,
+capacity, banding and date-alignment logic. It found the following:
+
+*Fixed:*
+- **Long-only trade lists dropped side flips.** A short turned long
+  (COVER+BUY) is a BUY for a long-only holder, and the reverse is a SELL.
+  Both were omitted, about 2.5 trades a month. Status also counts as "held"
+  only on the same side now.
+- **The newest S&P 500 labels were raw returns.** The Fama–French factors
+  end about two months before prices. The mid/small labels already fell
+  back to SPY, and now the S&P 500 labels do too.
+- **Look-ahead in share-count cleaning.** The outlier median was centred,
+  which on the monthly grid looked about 4 months ahead. It is now
+  trailing.
+- **Effect of all three fixes:**
+  - Pooled Sharpe changes by at most 0.003, and today's books are identical.
+  - Long-only vs SPY moves from +1.06% to +1.10% a year.
+  - Long-short t moves from 3.83 to 3.86.
+
+*Reported, not changed (pre-registered rules):*
+- The T4 share check compares the clipped (±0.5) `net_share_issuance`
+  with the unclipped diluted change. About 15–35% of its conflicts are
+  both readings agreeing on more than 40%.
+- The T7 check takes negative buyback cash, which is likely a sign error,
+  at face value.
+- Fixing both would add 0.01–0.03 of Sharpe.
+
+*T6 after T7:*
+- T6 was decided on the T4 score. On the current score:
+  - 100 names: Sharpe 0.84 (t 3.04).
+  - 50 names: 0.61 (t 2.38), which would now pass.
+  - 30 names: 0.46.
+- The decision is not revisited, and only 100 names is offered. Moving a
+  flag that touches 2% of names changed the 50-name verdict, which says
+  how fragile concentrated books are.
+
+*Noted:*
+- The S&P 400/600 history uses later membership: "ever in the 400" and
+  "never in the 400". This predates the platform.
+- `topn_long` holds 61 names on its first date.
+- The fill for missing ADV is the traded-name median, not the universe
+  median. Immaterial.
+
 **Platform default** (`python -m src.platform`): banded books with the
 share check, pooled across the three indexes. Trials: 10 (T1–T3) + 6 (T4)
 + 2 (pooled banded books shown on the dashboard) = **816**. T5 adds 6, done

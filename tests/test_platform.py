@@ -276,3 +276,11 @@ def test_parse_form_idx_fixed_width_forms():
     assert df["form"].tolist() == ["SC 14D9", "DEFM14A"]
     assert df["cik"].tolist() == [1385818, 1703056]
     assert df["filed"].iloc[0] == pd.Timestamp("2026-11-20")
+
+
+def test_long_only_trades_maps_side_flips():
+    from src.platform.__main__ import long_only_trades
+    t = pd.DataFrame({"action": ["BUY", "SHORT", "COVER+BUY", "SELL+SHORT", "COVER", "SELL", "HOLD"]},
+                     index=list("ABCDEFG"))
+    out = long_only_trades(t)
+    assert out["action"].to_dict() == {"A": "BUY", "C": "BUY", "D": "SELL", "F": "SELL"}
