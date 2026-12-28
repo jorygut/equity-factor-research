@@ -855,6 +855,35 @@ Trials: **825**.
 
 ---
 
+## 6l. Issuance-intent filings (S-3, 424B5, S-8): a clean null
+
+Pre-registered in `docs/PREREGISTRATION_issuance_filings.md`. The idea:
+read the decision to issue from EDGAR filings, which are public on their
+filing date, instead of from the share count, which moves a quarter or
+more later. Filings come from the cached submissions JSON (17,986 424B5,
+14,495 shelf registrations and 18,370 S-8s since 2007). Every universe name
+with a CIK is scored, with zeros filled.
+
+| Feature | Sign | Large cap t | Mid cap t | Rank corr with `net_share_issuance` (L / M) |
+|---|---|---|---|---|
+| `shelf_takedowns_12m` | − | −0.44 | −1.11 | 0.10 / 0.21 |
+| `shelf_registered_12m` | − | −0.59 | −2.27 | 0.05 / 0.14 |
+| `s8_filings_12m` | − | **+2.11 (wrong)** | +1.19 (wrong) | 0.06 / 0.09 |
+| `wksi_automatic_shelf` (control) | 0 | −0.28 | −1.37 | |
+
+- **Sign test 4 / 6.** Nothing clears Bonferroni 2.39 in the registered
+  direction. The mid-cap shelf registration indicator reaches −2.27.
+- **S-8.** The feature I'd bet on came out the wrong way, significantly on
+  large caps. More employee-plan registrations go with *higher* returns. A
+  plausible reading is that S-8 counts measure equity compensation at
+  growing firms, not dilution.
+- **No re-cut.** The near-zero correlations with `net_share_issuance` say
+  the filings do not capture what makes the share-count signal work.
+
+Trials: **833**.
+
+---
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same
