@@ -165,3 +165,49 @@ names, where both anomalies are weakest. I expect the S&P 500 t to be
 around 1.0–1.5, so a fail.
 
 **Trials:** T5a 3 + T5b 3 = **6**, for **856**.
+
+---
+
+## Amendment 3 (2026-12-27, before computing): capacity under market impact (descriptive)
+
+**Why.** Every backtest so far charges a flat 2.5 bps per side, whatever
+the account size. That is reasonable for a $1M book and wrong for a $1B
+one: the S&P 600 names trade a few million dollars a day. Anyone sizing a
+book needs to know where the edge runs out.
+
+**Model, fixed now.** The cost of trading name *i* at a rebalance, as a
+fraction of the traded value:
+
+    cost_i = half_spread(universe) + Y · σ_daily,i · sqrt(trade_i / ADV20_i)
+
+- Half spread is fixed by universe: S&P 500 **2 bps**, S&P 400
+  **4 bps**, S&P 600 **6 bps**.
+- **Y = 1.0.** This is the square-root impact law. Almgren et al. (2005)
+  and Tóth et al. (2011) put Y between 0.5 and 1. Frazzini, Israel &
+  Moskowitz (2018) find lower costs for a real institutional trader.
+  Taking the high end is deliberate.
+- σ_daily = `vol_252` / √252, as of the rebalance date.
+- ADV20 = `adv20` on the rebalance date, in dollars. Missing values take
+  the universe's median on that date.
+- trade_i = |Δw_i| × AUM.
+  - Long-only: AUM is the long book.
+  - Long-short: AUM is **each** leg, so gross exposure is 2 × AUM.
+- The book's cost per period is Σ |Δw_i| · cost_i.
+
+**Grid.** AUM of $1M, $10M, $50M, $100M, $250M, $500M, $1B, $2.5B and $5B.
+The pooled default book is computed in both modes.
+
+**Reported.** At each AUM:
+- Net Sharpe, net annual return and annual cost drag.
+- The 95th percentile of trade_i / ADV20_i.
+
+**Capacity, defined now:** the AUM at which net Sharpe falls to **half**
+the spread-only Sharpe (impact set to zero), interpolated in log AUM.
+
+**No decision.** This changes nothing in the book. The dashboard shows the
+estimate at the user's AUM, and PLATFORM.md states the capacity. Not a
+selection trial, so the trial count stays at 865.
+
+**Expectation.** Turnover is about 40% a month one way and spread over
+about 700 names. Long-only capacity is probably $300M–$1B; long-short
+lower, because the short leg is concentrated in small issuers.
