@@ -263,3 +263,16 @@ def test_cash_conflict_rule():
     by = pd.Series([0.20, 0.03, np.nan, 0.0, 0.0])
     # 20% shrink fully paid; 20% shrink with 3% cash; cash unreported; 3% shrink; issuer
     assert cash_conflict(nsi, by).tolist() == [False, True, False, False, False]
+
+
+def test_parse_form_idx_fixed_width_forms():
+    from src.platform.deals import parse_form_idx
+    hdr = "Form Type   Company Name   CIK   Date Filed  File Name\n" + "-" * 40 + "\n"
+    rows = ["SC 14D9          AYTU BIOPHARMA, INC        1385818     2026-11-20  edgar/data/x.txt",
+            "DEFM14A          ADT Inc.                   1703056     2026-12-02  edgar/data/y.txt",
+            "DEF 14A          Some Co                    1111111     2026-12-02  edgar/data/z.txt",
+            "SC TO-T          Bidder Corp                2222222     2026-12-03  edgar/data/w.txt"]
+    df = parse_form_idx(hdr + "\n".join(rows))
+    assert df["form"].tolist() == ["SC 14D9", "DEFM14A"]
+    assert df["cik"].tolist() == [1385818, 1703056]
+    assert df["filed"].iloc[0] == pd.Timestamp("2026-11-20")
