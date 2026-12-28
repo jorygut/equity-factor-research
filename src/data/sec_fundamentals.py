@@ -69,6 +69,9 @@ TAGS: dict[str, list[str]] = {
     "rpo": ["RevenueRemainingPerformanceObligation"],
     "contract_asset": ["ContractWithCustomerAssetNetCurrent", "ContractWithCustomerAssetNet"],
     "contract_liab_recognized": ["ContractWithCustomerLiabilityRevenueRecognized"],
+    # ── payout intent (2026-12-27, PREREGISTRATION_payout_intent.md)
+    "buyback_remaining": ["StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1"],
+    "dps_declared": ["CommonStockDividendsPerShareDeclared", "CommonStockDividendsPerShareCashPaid"],
 
     "revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax",
                 "RevenueFromContractWithCustomerIncludingAssessedTax",

@@ -54,6 +54,8 @@ INSTANT_CONCEPTS = {
     "aoci",
     # ASC 606 (2026-12-27)
     "rpo", "contract_asset",
+    # payout intent (2026-12-27)
+    "buyback_remaining",
 }
 # Flows aggregated to TTM.
 FLOW_CONCEPTS = {
@@ -65,6 +67,8 @@ FLOW_CONCEPTS = {
     "restructuring",
     # ASC 606 (2026-12-27)
     "contract_liab_recognized",
+    # payout intent (2026-12-27): per-share, but quarterly DPS add up to TTM
+    "dps_declared",
 }
 # Per-share / average-share items: use the latest period's value, not a sum.
 LATEST_CONCEPTS = {"eps_diluted", "shares_diluted", "shares_basic"}

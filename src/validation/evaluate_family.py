@@ -33,6 +33,7 @@ FAMILIES = {
     "tone": ["tenk_neg_tone_chg", "tenk_unc_tone_chg", "tenk_net_tone_chg", "tenk_neg_tone"],
     "issuance_filings": ["shelf_takedowns_12m", "shelf_registered_12m", "s8_filings_12m",
                          "wksi_automatic_shelf"],
+    "payout_intent": ["buyback_capacity", "buyback_capacity_chg", "dps_growth", "dividend_payer"],
     "asc606": ["rpo_growth", "contract_asset_growth", "contract_liab_recognized", "rpo_to_revenue"],
 }
 BONFERRONI_T = 2.39
