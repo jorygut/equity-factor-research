@@ -211,3 +211,37 @@ selection trial, so the trial count stays at 865.
 **Expectation.** Turnover is about 40% a month one way and spread over
 about 700 names. Long-only capacity is probably $300M–$1B; long-short
 lower, because the short leg is concentrated in small issuers.
+
+---
+
+## Amendment 4 (2026-12-27, before computing): short-borrow fees (descriptive)
+
+**Why.** The long-short backtest charges no borrow fee. The short leg is
+the composite's bottom: net issuers with falling deferred revenue, a third
+of them S&P 600 names. Some will be expensive to borrow. There is no free
+history of borrow fees, so this is a stress test with fees fixed in
+advance, not an estimate.
+
+**Fees, per year on the short notional:**
+
+| Case | S&P 500 | S&P 400 | S&P 600 |
+|---|---|---|---|
+| Base | 0.30% (general collateral) | 0.50% | 1.00% |
+| Severe | 1.00% | 2.00% | 3.00% |
+
+Cost per month = Σ over shorts of |w| × fee / 12, on top of the 2.5 bps
+trading cost.
+
+**Reported:** net Sharpe and annual return of the pooled long-short book
+in both cases. They appear as rows in the dashboard's robustness checks.
+No decision follows, and the trial count stays at 865.
+
+**Also reported, computed just before this amendment was written:** the
+realised beta of the backtest returns to SPY's forward 21-day return.
+- Long-short: 0.02.
+- Long-only active: 0.05.
+
+The dashboard also shows the current book's ex-ante net beta.
+
+**Expectation.** Base fees cost about 0.5% a year, for a Sharpe near 0.87.
+Severe fees cost about 1.8%, for a Sharpe near 0.6.
