@@ -240,7 +240,7 @@ function evidence(b) {
     ? 'Long-only figures are relative to the equal-weighted average of all scored stocks in the same indexes. The pre-registered test passed on all three indexes (S&P 400 t 3.2). Against the market the book shows no reliable edge.'
     : 'Returns are per $1 long and $1 short. Pre-registered pooled test: Sharpe 0.96, t 3.9. Borrow fees are not in these figures; "Does it hold up?" shows the book under base and severe borrow fees fixed in advance.';
   $('kvNote').textContent += ' Deflated Sharpe: the probability this Sharpe beats the best of ' + (st.n_trials || 'all') + ' tries by luck alone (Bailey and López de Prado), which ignores that the signal was then confirmed on data it was not chosen on.';
-  if (U().has('sp600')) $('kvNote').textContent += ' S&P 600 history starts in 2021, so it only enters the backtest from then.';
+  if (U().has('sp600')) $('kvNote').textContent += ' S&P 600 history starts in 2021, so it only enters the backtest from then. On its own it is not significant (long-short t 1.4), but a pre-stated test found it no worse than the other two indexes over the same months (t −0.9), so it stays in the default.';
   $('chartTitle').textContent = T1() ? 'Backtest: 100-name book over the equal-weighted index' : S.mode === 'long_only' ? 'Backtest: long-only book over its equal-weighted index' : 'Backtest: long-short book';
   $('chartNote').textContent = D.meta.trials_note;
 }

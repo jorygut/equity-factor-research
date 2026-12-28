@@ -67,9 +67,9 @@ through.
   about 8 years of live data to separate the strategy from zero
   (`src/models/paper_track.py`). The ledger exists to catch a break, not to
   confirm.
-- **870 trials.** The signal itself was confirmed on data it was not chosen
+- **871 trials.** The signal itself was confirmed on data it was not chosen
   on. Ignoring that confirmation, the deflated Sharpe gives the probability
-  that the book's Sharpe beats the best of 870 tries by luck alone (Bailey &
+  that the book's Sharpe beats the best of 871 tries by luck alone (Bailey &
   López de Prado). It is **0.68** for long-short and **0.43** for
   long-only, so neither clears the usual 0.95. The book-level choices
   (banding, share check) are small, pre-registered and counted.
@@ -93,7 +93,9 @@ through.
   realised market beta is 0.02, so the book is market-neutral in practice.
 - **Mid/small backtests use point-in-time index membership.** On it, the
   S&P 600 alone is not significant (long-short t 1.4). The edge in the
-  pooled book comes mainly from the S&P 500 and S&P 400 (FINDINGS §6j).
+  pooled book comes mainly from the S&P 500 and S&P 400 (FINDINGS §6j) A
+  pre-stated test found it no worse than the other two over the same
+  months (t −0.9), so it stays in the default. Untick it to drop it.
 - **Pending deals are flagged, not removed.** A "deal" tag marks a
   company that filed a merger proxy, a tender-offer response or a
   going-private statement in the last 270 days (EDGAR form index). A target

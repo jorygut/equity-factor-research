@@ -1019,6 +1019,18 @@ result):
   - 100 names: Sharpe 0.79 (t 2.88), still clears the bar.
   - 50 names: 0.59.
   - 30 names: 0.40.
+- **Does the S&P 600 stay in the default book?** (amendment 8, rule fixed
+  before computing: drop it only if it is significantly worse than the
+  other two indexes over the same months, t ≤ −2.0.)
+  - 68 months from 2021-03. The difference d = r600 − ½(r500 + r400) of
+    the long-short books averages −0.26% a month, NW t **−0.89**.
+  - **It stays.** The shortfall is within noise. A weak index on its own
+    is not evidence that it differs from the others.
+  - Long-only, reported only: −0.21% a month, t −1.32.
+  - Without the S&P 600 (descriptive, not a choice): long-short 0.97
+    (t 4.00) against 0.93 (t 3.78), long-only 0.83 (t 3.06) against 0.75
+    (t 2.82). The checkbox gives that book to anyone who wants it.
+  - Trials: **871**.
 
 **Platform default** (`python -m src.platform`): banded books with the
 share check, pooled across the three indexes. Trials: 10 (T1–T3) + 6 (T4)

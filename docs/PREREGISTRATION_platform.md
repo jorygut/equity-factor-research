@@ -411,3 +411,9 @@ the long-only books, and the pooled long-only and long-short figures with
 and without the S&P 600.
 
 **Trials:** +1 (the decision), 870 → 871.
+
+**Result (2026-12-27).** 68 months. Long-short d averages −0.26% a month,
+NW t −0.89, so the S&P 600 **stays in the default book**. Long-only
+(reported only): −0.21% a month, t −1.32. Pooled without the S&P 600
+(descriptive): long-short 0.97 (t 4.00) against 0.93; long-only 0.83 (t 3.06)
+against 0.75. Trials 871.
