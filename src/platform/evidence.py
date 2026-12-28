@@ -136,6 +136,31 @@ if __name__ == "__main__":
     print(json.dumps(dec, indent=2, default=str))
 
 
+N_TRIALS = 850
+
+
+def trial_sharpe_sd() -> float:
+    """Dispersion of annualised net long-short Sharpe across the equity feature
+    evaluations actually run (21-day horizon): the DSR's null scale."""
+    f = TABLES / "feature_results.parquet"
+    if not f.exists():
+        return np.nan
+    d = pd.read_parquet(f, columns=["asset_class", "horizon", "ls_sharpe_net"])
+    d = d[d["asset_class"].isin(["us_equity_large", "us_equity_midsmall"]) & (d["horizon"] == 21)]
+    return float(d["ls_sharpe_net"].std())
+
+
+def deflated(x: pd.Series, n_trials: int = N_TRIALS) -> float:
+    """Bailey & Lopez de Prado deflated Sharpe of a monthly net series."""
+    from src.validation.metrics import deflated_sharpe_ratio
+    x = x.dropna()
+    if len(x) < 24 or x.std() == 0:
+        return np.nan
+    sr = float(x.mean() / x.std() * np.sqrt(12))
+    return deflated_sharpe_ratio(sr, n_trials, len(x), skew=float(x.skew()),
+                                 kurt=float(x.kurt() + 3), sharpe_std_ann=trial_sharpe_sd())
+
+
 def config_evidence(us: dict[str, Universe], mode: str, universes: list[str] | None = None) -> dict:
     """Backtest of exactly the book the platform recommends (pooled, banded).
 
@@ -163,6 +188,8 @@ def config_evidence(us: dict[str, Universe], mode: str, universes: list[str] | N
         main = B.returns(W, y)
         out["active"] = B.summary(main)
     x = main["net"].dropna()
+    out["dsr"] = deflated(x)
+    out["n_trials"] = N_TRIALS
     for k in (12, 36):
         if len(x) >= k:
             out[f"last_{k}m"] = {"ann_return": float((1 + x.iloc[-k:].mean()) ** 12 - 1),

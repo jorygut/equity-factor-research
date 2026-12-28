@@ -104,6 +104,8 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:44px;d
  <div class="in grid2">
   <div>
    <h2 id="trTitle">This month's trades</h2>
+   <div class="tools"><button class="more" id="copyTr" type="button">Copy trade list</button><button class="more" id="copyBook" type="button">Copy full book</button><span id="copied" class="lab mut" role="status"></span></div>
+   <textarea id="clip" hidden readonly rows="6" style="width:100%;font:13px/1.4 ui-monospace,monospace"></textarea>
    <div class="scroll"><table id="trades"><thead><tr><th>Action</th><th>Ticker</th><th>Company</th><th>Index</th><th class="n">Price</th><th class="n">Shares</th><th class="n">Score</th></tr></thead><tbody></tbody></table></div>
    <p class="lab mut">Everything else is held. Equal weights move slightly as the count of names changes; rebalancing those small differences is optional and not costed in the backtest beyond the turnover shown.</p>
   </div>
@@ -200,12 +202,14 @@ function evidence() {
     ['Turnover a month', pct(a.turnover, 0)],
     ['Current drawdown', pct(st.current_drawdown)],
     ['Last 36 months', st.last_36m ? sgn(st.last_36m.cum) : '–'],
+    ['Deflated Sharpe, ' + (st.n_trials || '') + ' trials', st.dsr != null ? pct(st.dsr, 0) : '–'],
   ];
   if (m) rows.push(['Versus the market (SPY), a year', sgn(m.ann_return)], ['Versus the market, t', m.t_nw?.toFixed(2)]);
   $('kv').innerHTML = rows.map(r => '<span>' + esc(r[0]) + '</span><b>' + esc(r[1] ?? '–') + '</b>').join('');
   $('kvNote').textContent = S.mode === 'long_only'
     ? 'Long-only figures are relative to the equal-weighted average of all scored stocks in the same indexes. The pre-registered test passed on all three indexes (S&P 400 t 3.2). Against the market the book shows no reliable edge.'
     : 'Returns are per $1 long and $1 short. Pre-registered pooled test: Sharpe 0.96, t 3.9. Shorting costs (borrow fees) are not included.';
+  $('kvNote').textContent += ' Deflated Sharpe: the probability this Sharpe beats the best of ' + (st.n_trials || 'all') + ' tries by luck alone (Bailey and López de Prado), which ignores that the signal was then confirmed on data it was not chosen on.';
   if (S.unis.has('sp600')) $('kvNote').textContent += ' S&P 600 history starts in 2021, so it only enters the backtest from then.';
   $('chartTitle').textContent = S.mode === 'long_only' ? 'Backtest: long-only book over its equal-weighted index' : 'Backtest: long-short book';
   $('chartNote').textContent = D.meta.trials_note;
@@ -230,6 +234,22 @@ function chart() {
     '<path d="' + area + '" fill="var(--neg)" opacity=".35"/><text x="' + pl + '" y="' + (pt + ch + 20) + '" font-size="12" fill="var(--mut)">Drawdown (worst ' + pct(dmin, 1) + ')</text>' + years.join('');
 }
 
+function csvTrades(b) {
+  const inBook = new Map(b.rows.map(p => [p.ticker, p]));
+  const t = D.trades.filter(r => S.unis.has(r.universe) && (S.mode === 'long_short' || ['BUY', 'SELL'].includes(r.action)));
+  return ['action,ticker,shares,dollars,price'].concat(t.map(r => {
+    const p = inBook.get(r.ticker);
+    return [r.action, r.ticker, p ? p.sh.toFixed(4) : 'ALL', p ? Math.round(p.usd) : '', r.close ?? ''].join(',');
+  })).join('\n');
+}
+function csvBook(b) {
+  return ['ticker,side,shares,dollars,price,score'].concat(b.rows.map(p =>
+    [p.ticker, p.side, p.sh.toFixed(4), Math.round(p.usd), p.close ?? '', p.score_pct?.toFixed(3) ?? ''].join(','))).join('\n');
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied ' + (text.split('\n').length - 1) + ' rows.'; $('clip').hidden = true; }
+  catch (e) { $('clip').hidden = false; $('clip').value = text; $('clip').select(); $('copied').textContent = 'Copy blocked here; the list is selected below.'; }
+}
 function trades(b) {
   const inBook = new Map(b.rows.map(p => [p.ticker, p]));
   const t = D.trades.filter(r => S.unis.has(r.universe) && (S.mode === 'long_short' || ['BUY', 'SELL'].includes(r.action)));
@@ -279,6 +299,8 @@ $('q').addEventListener('input', e => { S.q = e.target.value; S.shown = 100; tab
 $('side').addEventListener('change', e => { S.side = e.target.value; table(book()); });
 $('st').addEventListener('change', e => { S.st = e.target.value; table(book()); });
 $('more').addEventListener('click', () => { S.shown += 200; table(book()); });
+$('copyTr').addEventListener('click', () => copy(csvTrades(book())));
+$('copyBook').addEventListener('click', () => copy(csvBook(book())));
 for (const th of document.querySelectorAll('#pos th[data-k]')) th.addEventListener('click', () => { const k = th.dataset.k; S.dir = S.sort === k ? -S.dir : (k === 'score_pct' || k === 'usd' ? -1 : 1); S.sort = k; table(book()); });
 const ro = new ResizeObserver(chart); ro.observe($('chart'));
 draw();

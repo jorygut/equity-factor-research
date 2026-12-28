@@ -51,13 +51,26 @@ names never in the S&P 400, t +3.37.
   about 8 years of live data to separate the strategy from zero
   (`src/models/paper_track.py`). The ledger exists to catch a break, not to
   confirm.
-- **816 trials.** The signal survived them out of sample. The book-level
-  choices (banding, share check) are small, pre-registered and counted.
+- **850 trials.** The signal itself was confirmed on data it was not chosen
+  on. Ignoring that confirmation, the deflated Sharpe gives the probability
+  that the book's Sharpe beats the best of 850 tries by luck alone (Bailey &
+  López de Prado). It is **0.68** for long-short and **0.43** for
+  long-only, so neither clears the usual 0.95. The book-level choices
+  (banding, share check) are small, pre-registered and counted.
+- **Forward-tracking candidates, not traded:**
+  - `rpo_growth`, backlog growth: passed on mid caps, missed its holdout.
+  - `dps_growth`: passed on large caps, missed its holdout.
+  - `tenk_rf_cosine_sim`: Lazy Prices sign test passed.
+
+  They appear as columns and flags on the dashboard so they can be watched
+  next to the book.
 - **Data come from free sources** (SEC XBRL, Yahoo) and contain errors. The
   share check catches one kind. Check a name before trading it.
 - **Not individual investment advice.**
 
 ## Monthly routine
+
+`scripts/monthly_book.sh` runs steps 1 and 2.
 
 1. After the last trading day of the month, run `python -m
    src.platform.refresh --membership`. It appends prices (it never re-downloads history,

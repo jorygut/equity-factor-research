@@ -1,10 +1,55 @@
 # Session state — resume here
 
-Last updated **2026-12-27**. 310 tests passing (`.venv/bin/python -m pytest`,
-~2 min). All commits pushed.
+Last updated **2026-12-27** (evening). 338 tests passing
+(`.venv/bin/python -m pytest`, ~2 min). Commits from this session are
+local and not yet pushed.
 
-**192 features · 798 trials · 430 feature × asset-class evaluations · 10 asset
-classes.**
+**216 features · 850 trials · 10 asset classes.** Data refreshed through
+**2026-12-24** (`data/processed/sample_end.txt`).
+
+---
+
+## The platform (built 2026-12-27): start here
+
+```bash
+.venv/bin/python -m src.platform            # this month's book, trades, dashboard
+scripts/monthly_book.sh                     # refresh + build, after month-end
+```
+
+See `docs/PLATFORM.md`. The platform trades the composite (below)
+unchanged, as a **banded, share-checked, equal-weight book pooled across
+the S&P 500/400/600**. Every book choice was pre-registered
+(`PREREGISTRATION_platform.md`, FINDINGS §6j).
+
+| Book | Net ann. | Sharpe | t | Max DD | Deflated Sharpe (850 trials) |
+|---|---|---|---|---|---|
+| Long-only, vs its equal-weighted index | +2.3% | 0.79 | 2.8 | −6.0% | 0.43 |
+| Long-short | +5.4% | 0.99 | 4.1 | −9.9% | 0.68 |
+
+- **Long-only does not beat SPY** (t 0.6). Equal-weighted mid and small
+  caps lagged from 2010 to 2026. Say so whenever the long-only book is
+  shown.
+- **Dashboard artifact:** "Composite trade book", slug
+  `9a85118c-f0f7-46da-8278-e24cd8e2586e`, private to the owner.
+  - Rebuild the site files with `python -m src.platform --site <dir>`.
+  - Republish with publish_files (index.html + data.json, `base_version`
+    from get_artifact).
+- **Ledger:** `results/platform/books/<date>.csv` is append-only. Commit it
+  each month. It holds 2026-12-14 and 2026-12-24 so far.
+- **Refresh** (`src/platform/refresh.py`):
+  - Appends prices and rescales at the overlap. It never re-downloads, which
+    would drop delisted names.
+  - Merges splits.
+  - Refetches SEC data only for companies that filed since their cache.
+  - Moves derived caches to `data/processed/_pre_refresh_*`, never deletes.
+  - Two backups from today are there (about 400 MB). Delete them once
+    you're satisfied.
+- **Known data limits:**
+  - Dual-class share counts (RRR) pass the share check because both share
+    series carry the same error.
+  - EDGAR submissions are cached forever by `src/data/http.py`, so
+    `sec_filings_meta` and the 10-K text watch signal are stale since
+    about 2026-12-16.
 
 ---
 
@@ -87,6 +132,20 @@ industry momentum 0.57–0.59. FINDINGS §6h. Not to be re-cut. Peers in
 Sign test 2/6. FINDINGS §6i. LM word lists are local only
 (`data/reference/lm_wordlists.parquet`, from `pysentiment2` 0.1.1
 `static/LM.csv`; not committed).
+
+### ~~ASC 606, issuance filings, payout intent, fundamental signals~~ — done 2026-12-27
+Four more pre-registered families (FINDINGS §6k–6n):
+- **ASC 606 contract disclosures:** sign test 4/6. `rpo_growth` passes on
+  mid caps (t 2.68) and misses its S&P 600 holdout (t 1.19).
+- **Issuance-intent filings (S-3/424B5/S-8):** null, 4/6. S-8 is
+  significantly the *wrong* way.
+- **Payout intent:** 3/6. `dps_growth` passes on large caps (t 2.64) and
+  misses its holdout (0.47).
+- **Fundamental signals + tax momentum:** null, 4/8.
+
+`rpo_growth` and `dps_growth` are forward-tracking columns on the
+dashboard, not traded. That makes nine new families since 2026-12-24 with
+no confirmed new signal.
 
 ### 1. Next new-information source *(open)*
 Score across the five new-source families of 2026-12-24..27: four nulls and
