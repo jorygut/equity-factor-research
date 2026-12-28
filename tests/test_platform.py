@@ -241,3 +241,17 @@ def test_impact_cost_square_root():
     assert c.loc[d[0]] == pytest.approx(2e-4 + 1e-3)
     assert c.loc[d[1]] == pytest.approx(8e-4 + 2e-3)
     assert p95.loc[d[0]] == pytest.approx(0.01)
+
+
+def test_topn_long_banding():
+    d = pd.to_datetime(["2020-01-31", "2020-02-28"])
+    names = [f"T{i:02d}" for i in range(60)]
+    s1 = pd.Series(np.linspace(1, 0, 60), index=names)          # T00 best
+    s2 = s1.copy(); s2["T00"] = s1["T05"] - 1e-9                    # T00 drops to rank 7 (<= 2N)
+    s2["T01"] = 0.0                                                 # T01 drops out of the top 2N
+    pct = pd.concat({d[0]: s1, d[1]: s2}, names=["date", "ticker"])
+    w = B.topn_long(pct, 3)
+    first = set(w.loc[d[0]].index); second = set(w.loc[d[1]].index)
+    assert first == {"T00", "T01", "T02"}
+    assert second == {"T00", "T02", "T03"} and len(second) == 3
+    assert w.loc[d[1]].sum() == pytest.approx(1.0)

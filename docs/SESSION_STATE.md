@@ -4,7 +4,7 @@ Last updated **2026-12-27** (evening). 344 tests passing
 (`.venv/bin/python -m pytest`, ~2 min). Commits from this session are
 local and not yet pushed.
 
-**220 features · 865 trials · 10 asset classes.** Data refreshed through
+**220 features · 868 trials · 10 asset classes.** Data refreshed through
 **2026-12-24** (`data/processed/sample_end.txt`).
 
 ---
@@ -21,10 +21,11 @@ unchanged, as a **banded, share-checked, equal-weight book pooled across
 the S&P 500/400/600**. Every book choice was pre-registered
 (`PREREGISTRATION_platform.md`, FINDINGS §6j).
 
-| Book | Net ann. | Sharpe | t | Max DD | Deflated Sharpe (865 trials) |
+| Book | Net ann. | Sharpe | t | Max DD | Deflated Sharpe (868 trials) |
 |---|---|---|---|---|---|
 | Long-only, vs its equal-weighted index | +2.3% | 0.79 | 2.8 | −6.0% | 0.43 |
 | Long-short | +5.4% | 0.99 | 4.1 | −9.9% | 0.68 |
+| 100 names (T6, `--mode top100`) | +3.0% | 0.78 | 2.9 | −8.7% | 0.41 |
 
 - **Capacity about $1B** under a pessimistic square-root impact model
   (amendment 3, FINDINGS §6j). The dashboard shows the cost at the amount
@@ -38,14 +39,15 @@ the S&P 500/400/600**. Every book choice was pre-registered
   - Republish with publish_files (index.html + data.json, `base_version`
     from get_artifact).
 - **Ledger:** `results/platform/books/<date>.csv` is append-only. Commit it
-  each month. It holds 2026-12-14 and 2026-12-24 so far.
+  each month. It holds 2026-12-14 and 2026-12-24 so far. The 100-name
+  book is recorded separately, under `books/top100/`.
 - **Refresh** (`src/platform/refresh.py`):
   - Appends prices and rescales at the overlap. It never re-downloads, which
     would drop delisted names.
   - Merges splits.
   - Refetches SEC data only for companies that filed since their cache.
   - Moves derived caches to `data/processed/_pre_refresh_*`, never deletes.
-  - Two backups from today are there (about 400 MB). Delete them once
+  - Three backups from today are there. Delete them once
     you're satisfied.
 - **Known data limits:**
   - Dual-class share counts (RRR) pass the share check because both share

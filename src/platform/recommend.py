@@ -18,7 +18,9 @@ import pandas as pd
 from src.platform import books as B
 from src.platform.data import Universe, WATCH
 
-MODES = {"long_only": "banded_long", "long_short": "banded_ls"}
+MODES = {"long_only": "banded_long", "long_short": "banded_ls",
+         "top100": "topn_100"}              # T6 (amendment 5): offered only for all three indexes
+LONG_ONLY = {"long_only", "top100"}
 ADV_FLAG = 0.05                  # position > 5% of 20d median $ volume
 UNIVERSE_LABEL = {"sp500": "S&P 500", "sp400": "S&P 400", "sp600": "S&P 600"}
 
@@ -37,8 +39,20 @@ class Recommendation:
     scores: pd.DataFrame = field(default_factory=pd.DataFrame)
 
 
+def pooled_pct(us: dict[str, Universe]) -> pd.Series:
+    """Within-index percentile of the composite, pooled across indexes."""
+    p = pd.concat([u.score.groupby(level="date").rank(pct=True) for u in us.values()])
+    return p[~p.index.duplicated(keep="first")].dropna()
+
+
 def pooled_weights(us: dict[str, Universe], kind: str) -> pd.Series:
-    """Per-universe books, pooled: equal weight per name within each leg."""
+    """Per-universe books, pooled: equal weight per name within each leg.
+    kind 'topn_<N>': the T6 banded top-N book on the pooled percentile."""
+    if kind.startswith("topn_"):
+        w = B.topn_long(pooled_pct(us), int(kind.split("_")[1]))
+        tag = pd.concat([pd.Series(u.name, index=u.score.dropna().index) for u in us.values()])
+        tag = tag[~tag.index.duplicated(keep="first")]
+        return pd.DataFrame({"weight": w, "universe": tag.reindex(w.index)})
     ws = []
     for u in us.values():
         w = B.BOOKS[kind](u.score)

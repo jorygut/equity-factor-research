@@ -26,6 +26,7 @@ OUT_CSV = TABLES.parent / "tables_csv" / "platform_tests.csv"
 OUT_SERIES = TABLES / "platform_book_returns.parquet"
 OUT_JSON = TABLES.parent / "tables_csv" / "platform_evidence.json"
 T_PASS = 2.0
+LONG_ONLY = {"long_only", "top100"}
 
 
 def book_series(u: Universe, kind: str) -> pd.DataFrame:
@@ -118,7 +119,7 @@ def robustness(us: dict[str, Universe], mode: str) -> list[dict]:
     y = pd.concat([h.y for h in hs.values()]); y = y[~y.index.duplicated(keep="first")]
     sc = pd.concat([h.score for h in hs.values()]); sc = sc[~sc.index.duplicated(keep="first")]
     sec = pd.concat([h.panel["sector"] for h in hs.values()]); sec = sec[~sec.index.duplicated(keep="first")]
-    bench = B.universe_mean(sc, y) if mode == "long_only" else None
+    bench = B.universe_mean(sc, y) if mode in LONG_ONLY else None
     base = B.returns(W, y, benchmark=bench)
     rows = []
     def add(label, r, col="net"):
@@ -214,7 +215,7 @@ def capacity(us: dict[str, Universe], mode: str) -> dict:
         s = pd.concat([f(h) for h in hs.values()]); return s[~s.index.duplicated(keep="first")]
     y = cat(lambda h: h.y)
     panel = cat(lambda h: h.panel[["adv20", "vol_252"]])
-    bench = B.universe_mean(cat(lambda h: h.score), y) if mode == "long_only" else None
+    bench = B.universe_mean(cat(lambda h: h.score), y) if mode in LONG_ONLY else None
     gross = B.returns(P["weight"], y, cost_bps=0.0, benchmark=bench)
     tf = trade_frame(P, panel)
     def run(aum, spread_only=False):
@@ -235,6 +236,32 @@ def capacity(us: dict[str, Universe], mode: str) -> dict:
     return {"spread_only": base, "grid": rows, "capacity_aum": cap,
             "above_grid": bool(cap is None and rows[-1]["sharpe"] >= half),
             "half_spread_bps": HALF_SPREAD_BPS, "impact_y": IMPACT_Y}
+
+
+T6_N = (30, 50, 100)
+
+
+def t6(us: dict[str, Universe]) -> tuple[pd.DataFrame, dict]:
+    """Amendment 5: concentrated banded top-N long-only books."""
+    from src.platform.recommend import pooled_pct
+    hs = {k: v.history() for k, v in us.items()}
+    pct = pooled_pct(hs)
+    y = pd.concat([h.y for h in hs.values()]); y = y[~y.index.duplicated(keep="first")]
+    sc = pd.concat([h.score for h in hs.values()]); sc = sc[~sc.index.duplicated(keep="first")]
+    bench = B.universe_mean(sc, y)
+    rows, dec = [], {}
+    for n in T6_N:
+        w = B.topn_long(pct, n)
+        r = B.returns(w, y, benchmark=bench)
+        sm = B.summary(r, "net")
+        mk = B.summary(B.returns(w, y), "net")
+        roll = r["net"].rolling(12).apply(lambda x: np.prod(1 + x) - 1, raw=True).dropna()
+        rows.append({"n": n, **sm, "vs_market_ann": mk.get("ann_return"), "vs_market_t": mk.get("t_nw"),
+                     "break_12m": float(roll.quantile(0.025)), "worst_12m": float(roll.min())})
+        dec[n] = bool(sm["sharpe"] >= 0.6 and sm["t_nw"] >= 2.0)
+    df = pd.DataFrame(rows)
+    df.to_csv(TABLES.parent / "tables_csv" / "platform_t6_concentrated.csv", index=False)
+    return df, dec
 
 
 def t5(us: dict[str, Universe]) -> tuple[pd.DataFrame, dict]:
@@ -290,7 +317,7 @@ if __name__ == "__main__":
     print(json.dumps(dec, indent=2, default=str))
 
 
-N_TRIALS = 865
+N_TRIALS = 868
 
 
 def trial_sharpe_sd() -> float:
@@ -331,7 +358,7 @@ def config_evidence(us: dict[str, Universe], mode: str, universes: list[str] | N
     sc = pd.concat([h.score for h in hs.values()])
     sc = sc[~sc.index.duplicated(keep="first")]
     out = {"mode": mode, "universes": universes}
-    if mode == "long_only":
+    if mode in LONG_ONLY:
         bench = B.universe_mean(sc, y)
         act = B.returns(W, y, benchmark=bench)
         mkt = B.returns(W, y)

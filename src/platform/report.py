@@ -32,15 +32,29 @@ def _records(df: pd.DataFrame, cols: list[str]) -> list[dict]:
     return [{k: _clean(v) for k, v in r.items()} for r in d[cols].to_dict("records")]
 
 
-def payload(rec_ls, ev: dict, meta: dict) -> dict:
-    """rec_ls: the long-short Recommendation (its long leg IS the long-only book)."""
+def payload(rec_ls, ev: dict, meta: dict, rec_top=None) -> dict:
+    """rec_ls: the long-short Recommendation (its long leg IS the long-only book).
+    rec_top: the T6 100-name book; its names are marked on the positions, and
+    any of them not in the long-short book are added as extra rows."""
     pos = rec_ls.positions.copy()
+    pos["in_ls"] = True
+    pos["top100"] = False
+    pos["top100_status"] = None
+    if rec_top is not None:
+        tp = rec_top.positions
+        extra = tp.index.difference(pos.index)
+        if len(extra):
+            add = tp.loc[extra].copy()
+            add["in_ls"] = False
+            pos = pd.concat([pos, add])
+        pos.loc[tp.index, "top100"] = True
+        pos.loc[tp.index, "top100_status"] = tp["status"]
     pos["nsi_pct_chg"] = np.expm1(pos["net_share_issuance"])
     pos["dil_pct_chg"] = np.expm1(pos["nsi_diluted"])
     cols = ["ticker", "company", "universe", "sector", "side", "status", "close", "adv20",
             "score_pct", "nsi_pct_chg", "dil_pct_chg", "share_conflict",
             "deferred_revenue_growth", "beta_252", "vol_252", "size_log_mcap",
-            "tenk_rf_cosine_sim", "rpo_growth", "dps_growth", "why"]
+            "tenk_rf_cosine_sim", "rpo_growth", "dps_growth", "why", "in_ls", "top100", "top100_status"]
     tr = rec_ls.trades.copy()
     tcols = ["ticker", "company", "universe", "sector", "action", "close", "score_pct"]
     # ev: {universe-subset key: {mode: config_evidence dict}}
@@ -58,6 +72,8 @@ def payload(rec_ls, ev: dict, meta: dict) -> dict:
     return {"as_of": rec_ls.as_of.date().isoformat(),
             "prev": rec_ls.prev_date.date().isoformat() if rec_ls.prev_date is not None else None,
             "positions": _records(pos, cols), "trades": _records(tr[tr["action"] != "HOLD"], tcols),
+            "trades_top100": (_records(rec_top.trades[rec_top.trades["action"] != "HOLD"], tcols)
+                              if rec_top is not None else []),
             "series": series, "stats": stats,
             "meta": {k: (v if k != "robustness" else
                          {m: [{kk: _clean(vv) for kk, vv in r.items()} for r in rows]

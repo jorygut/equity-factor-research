@@ -45,15 +45,28 @@ names never in the S&P 400, t +3.37.
 - **Long-short.** The spread itself. Returns are per $1 long and $1 short.
   Borrow costs are not modelled.
 
+### Three books
+
+| Book | What it holds | Net Sharpe | Use when |
+|---|---|---|---|
+| Long-only (default) | About 360 names, top fifth of each index | 0.79 active | Fractional shares, any size |
+| **100 names** (T6) | The 100 best-scored across all three indexes | 0.78 active, +3.0% a year | A smaller account, or fewer line items |
+| Long-short | About 360 long, 345 short | 0.96 (0.88 after base borrow fees) | You can short |
+
+A 100-name book adds about 4% tracking error against the equal-weighted
+index; 50- and 30-name books failed the pre-registered bar. In the
+100-name book each data error is a 1% position, so check the top names'
+share counts by hand: RRR's dual-class count is wrong and ranks third.
+
 ## What it can't tell you
 
 - **A year of live results says nothing.** At a Sharpe near 0.9 it takes
   about 8 years of live data to separate the strategy from zero
   (`src/models/paper_track.py`). The ledger exists to catch a break, not to
   confirm.
-- **865 trials.** The signal itself was confirmed on data it was not chosen
+- **868 trials.** The signal itself was confirmed on data it was not chosen
   on. Ignoring that confirmation, the deflated Sharpe gives the probability
-  that the book's Sharpe beats the best of 865 tries by luck alone (Bailey &
+  that the book's Sharpe beats the best of 868 tries by luck alone (Bailey &
   López de Prado). It is **0.68** for long-short and **0.43** for
   long-only, so neither clears the usual 0.95. The book-level choices
   (banding, share check) are small, pre-registered and counted.

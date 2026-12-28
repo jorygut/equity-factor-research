@@ -87,6 +87,23 @@ def banded_long(score: pd.Series) -> pd.Series:
     return _banded(score, short=False)
 
 
+def topn_long(pct: pd.Series, n: int) -> pd.Series:
+    """T6 (amendment 5): banded top-N equal weight on a pooled percentile.
+
+    Held names stay while their pooled rank is within the top 2N; empty slots
+    are filled with the highest-ranked names not held, so the book holds N.
+    """
+    books, held = {}, []
+    for d, g in _by_date(pct):
+        order = g.sort_values(ascending=False, kind="mergesort").index
+        rank = pd.Series(np.arange(1, len(order) + 1), index=order)
+        keep = [t for t in held if t in rank.index and rank[t] <= 2 * n]
+        fill = [t for t in order if t not in set(keep)][: max(n - len(keep), 0)]
+        held = sorted(keep + fill)
+        books[d] = _leg(held, 1.0)
+    return _stack(books)
+
+
 BOOKS = {"quintile_ls": quintile_ls, "quintile_long": quintile_long,
          "banded_ls": banded_ls, "banded_long": banded_long}
 

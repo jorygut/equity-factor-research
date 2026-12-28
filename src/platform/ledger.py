@@ -28,6 +28,18 @@ def record(rec) -> tuple[str, bool]:
     return str(path), True
 
 
+def record_top100(rec) -> tuple[str, bool]:
+    """T6 book (amendment 5), kept in its own folder so `realised` reads only the default book."""
+    d = BOOKS_DIR / "top100"
+    d.mkdir(parents=True, exist_ok=True)
+    path = d / f"{rec.as_of.date().isoformat()}.csv"
+    if path.exists():
+        return str(path), False
+    rec.positions[["universe", "side", "weight", "score_pct", "close"]].reset_index().to_csv(
+        path, index=False, float_format="%.6g")
+    return str(path), True
+
+
 def realised(us: dict) -> pd.DataFrame:
     y = pd.concat([u.y for u in us.values()])
     y = y[~y.index.duplicated(keep="first")].dropna()

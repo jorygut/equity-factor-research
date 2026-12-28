@@ -3,6 +3,7 @@
   python -m src.platform                       # today's book, dashboard, ledger
   python -m src.platform --aum 250000 --mode long_short
   python -m src.platform --universes sp400 sp600
+  python -m src.platform --mode top100         # T6: the 100 best-scored names, all three indexes
   python -m src.platform --refresh             # pull new prices + filings first
 
 Writes to results/platform/:
@@ -22,7 +23,7 @@ from src.logging_utils import get_logger
 
 log = get_logger("platform")
 OUT = ROOT / "results" / "platform"
-TRIALS = 865
+TRIALS = 868
 
 
 def build(aum: float = 100_000, universes=None, write: bool = True, site=None) -> dict:
@@ -38,21 +39,26 @@ def build(aum: float = 100_000, universes=None, write: bool = True, site=None) -
         for combo in combinations(UNIVERSES, k):
             key = "+".join(sorted(combo))
             ev[key] = {m: config_evidence(us, m, list(combo)) for m in ("long_only", "long_short")}
+    # T6 (amendment 5): the 100-name book was tested on all three indexes only.
+    full = "+".join(sorted(UNIVERSES))
+    ev[full]["top100"] = config_evidence(us, "top100", list(UNIVERSES))
+    rec_top = recommend(us, mode="top100", aum=aum, universes=list(UNIVERSES))
     from src.platform.evidence import robustness, capacity, market_beta
     sc = rec.scores
-    meta = {"robustness": {m: robustness(us, m) for m in ("long_only", "long_short")},
-            "capacity": {m: capacity(us, m) for m in ("long_only", "long_short")},
-            "market_beta": {m: market_beta(us, m) for m in ("long_only", "long_short")},
+    MODES3 = ("long_only", "long_short", "top100")
+    meta = {"robustness": {m: robustness(us, m) for m in MODES3},
+            "capacity": {m: capacity(us, m) for m in MODES3},
+            "market_beta": {m: market_beta(us, m) for m in MODES3},
             "universe_sectors": sc["sector"].value_counts(normalize=True).round(4).to_dict(),
             "text_flag_threshold": float(sc["tenk_rf_cosine_sim"].quantile(0.2))
             if sc["tenk_rf_cosine_sim"].notna().any() else None,
             "trials_note": (f"Net of 2.5 bps per side. One of {TRIALS} pre-registered trials in this "
                             "project; the signal itself was confirmed out of sample on the S&P 600.")}
-    out = {"rec": rec, "evidence": ev, "universes": us}
+    out = {"rec": rec, "rec_top100": rec_top, "evidence": ev, "universes": us}
     if write:
         d = rec.as_of.date().isoformat()
         OUT.mkdir(parents=True, exist_ok=True)
-        data = report.payload(rec, ev, meta)
+        data = report.payload(rec, ev, meta, rec_top)
         out["html"] = report.render(data, OUT / f"dashboard_{d}.html")
         if site:
             from pathlib import Path
@@ -60,11 +66,13 @@ def build(aum: float = 100_000, universes=None, write: bool = True, site=None) -
         rec.positions.to_csv(OUT / f"positions_{d}.csv", float_format="%.6g")
         rec.trades.to_csv(OUT / f"trades_{d}.csv", float_format="%.6g")
         out["ledger"] = ledger.record(rec)
+        out["ledger_top100"] = ledger.record_top100(rec_top)
+        rec_top.positions.to_csv(OUT / f"positions_top100_{d}.csv", float_format="%.6g")
     return out
 
 
 def summary(out: dict, mode: str, aum: float) -> str:
-    rec, ev = out["rec"], out["evidence"]
+    rec, ev = (out["rec_top100"] if mode == "top100" else out["rec"]), out["evidence"]
     key = "+".join(sorted(rec.universes))
     e = ev[key][mode]["active"]
     pos = rec.positions if mode == "long_short" else rec.positions[rec.positions.side == "long"]
@@ -75,7 +83,7 @@ def summary(out: dict, mode: str, aum: float) -> str:
          + f"; each long ${aum / max(n_l, 1):,.0f}",
          f"backtest {e['start']}..{e['end']}: net {e['ann_return']:+.1%}/yr, Sharpe {e['sharpe']:.2f}, "
          f"t {e['t_nw']:.1f}, max DD {e['max_dd']:.1%}"
-         + ("  (relative to equal-weighted index)" if mode == "long_only" else ""),
+         + ("  (relative to equal-weighted index)" if mode != "long_short" else ""),
          "", "trades vs " + (str(rec.prev_date.date()) if rec.prev_date is not None else "none") + ":"]
     for a, g in tr[tr.action != "HOLD"].groupby("action"):
         L.append(f"  {a:6s} {len(g):3d}: " + ", ".join(g.index[:15]) + (" ..." if len(g) > 15 else ""))
@@ -90,7 +98,7 @@ def summary(out: dict, mode: str, aum: float) -> str:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--aum", type=float, default=100_000)
-    ap.add_argument("--mode", choices=["long_only", "long_short"], default="long_only")
+    ap.add_argument("--mode", choices=["long_only", "long_short", "top100"], default="long_only")
     ap.add_argument("--universes", nargs="+", choices=["sp500", "sp400", "sp600"])
     ap.add_argument("--refresh", action="store_true", help="refresh data before building")
     ap.add_argument("--site", help="also write a hostable index.html + data.json to this folder")

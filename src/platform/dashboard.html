@@ -73,6 +73,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:44px;d
    <div class="seg" role="group" aria-label="Book">
     <button id="m_lo" aria-pressed="true">Long-only</button>
     <button id="m_ls" aria-pressed="false">Long-short</button>
+    <button id="m_t1" aria-pressed="false">100 names</button>
    </div>
    <label class="f" for="aum">Amount to invest ($)<input id="aum" type="number" min="1000" step="1000" value="100000" inputmode="numeric"></label>
    <div class="chk" id="unis">
@@ -166,11 +167,18 @@ const UL = {sp500:'S&P 500', sp400:'S&P 400', sp600:'S&P 600'};
 const S = {mode:'long_only', aum:100000, unis:new Set(['sp500','sp400','sp600']), q:'', side:'', st:'', sort:'score_pct', dir:-1, shown:100};
 try { const s = JSON.parse(localStorage.getItem('ctb') || '{}'); if (s.mode) S.mode = s.mode; if (s.aum) S.aum = s.aum; } catch (e) {}
 
-const key = () => [...S.unis].sort().join('+');
+const T1 = () => S.mode === 'top100';
+const LO = () => S.mode !== 'long_short';
+const ALL = new Set(['sp500', 'sp400', 'sp600']);
+const U = () => T1() ? ALL : S.unis;
+const key = () => [...U()].sort().join('+');
+const TR = () => (T1() ? D.trades_top100 || [] : D.trades).filter(r => U().has(r.universe) && (S.mode === 'long_short' || ['BUY', 'SELL'].includes(r.action)));
 const ST = () => (D.stats[key()] || D.stats['sp400+sp500+sp600'])[S.mode];
 const SE = () => (D.series[key()] || D.series['sp400+sp500+sp600'])[S.mode];
 function book() {
-  const rows = D.positions.filter(p => S.unis.has(p.universe) && (S.mode === 'long_short' || p.side === 'long'));
+  const rows = T1()
+    ? D.positions.filter(p => p.top100).map(p => Object.assign({}, p, {status: p.top100_status}))
+    : D.positions.filter(p => p.in_ls !== false && S.unis.has(p.universe) && (S.mode === 'long_short' || p.side === 'long'));
   const nL = rows.filter(p => p.side === 'long').length, nS = rows.filter(p => p.side === 'short').length;
   for (const p of rows) {
     const w = p.side === 'long' ? 1 / nL : -1 / nS;
@@ -182,18 +190,21 @@ function book() {
 function header(b) {
   const st = ST(), a = st.active || {};
   $('asof').textContent = 'Book as of ' + D.as_of + ' · previous ' + (D.prev || '–') + ' · next rebalance at month-end';
-  $('headline').textContent = S.mode === 'long_only'
+  $('headline').textContent = T1()
+    ? 'The ' + b.nL + ' best-scored stocks across the S&P 500, 400 and 600'
+    : S.mode === 'long_only'
     ? b.nL + ' stocks to hold, chosen by buybacks and deferred revenue'
     : b.nL + ' longs against ' + b.nS + ' shorts, chosen by buybacks and deferred revenue';
   const f = [
-    [a.ann_return != null ? sgn(a.ann_return) : '–', S.mode === 'long_only' ? 'a year over its equal-weighted index, net' : 'a year, long-short spread, net'],
+    [a.ann_return != null ? sgn(a.ann_return) : '–', LO() ? 'a year over its equal-weighted index, net' : 'a year, long-short spread, net'],
     [a.sharpe != null ? a.sharpe.toFixed(2) : '–', 'Sharpe ratio, ' + (a.start || '').slice(0,4) + '–' + (a.end || '').slice(0,4)],
     [a.t_nw != null ? a.t_nw.toFixed(1) : '–', 't-statistic (Newey–West)'],
     [a.max_dd != null ? pct(a.max_dd) : '–', 'worst drawdown'],
     [st.last_12m ? sgn(st.last_12m.cum) : '–', 'last 12 months of the backtest'],
   ];
   $('figs').innerHTML = f.map(x => '<div><div class="big">' + esc(x[0]) + '</div><div class="lab">' + esc(x[1]) + '</div></div>').join('');
-  for (const [id, m] of [['m_lo','long_only'], ['m_ls','long_short']]) $(id).setAttribute('aria-pressed', S.mode === m);
+  for (const [id, m] of [['m_lo','long_only'], ['m_ls','long_short'], ['m_t1','top100']]) $(id).setAttribute('aria-pressed', S.mode === m);
+  for (const u of ALL) { $('u_' + u).disabled = T1(); $('u_' + u).checked = U().has(u); }
 }
 
 function evidence(b) {
@@ -216,12 +227,14 @@ function evidence(b) {
   ];
   if (m) rows.push(['Versus the market (SPY), a year', sgn(m.ann_return)], ['Versus the market, t', m.t_nw?.toFixed(2)]);
   $('kv').innerHTML = rows.map(r => '<span>' + esc(r[0]) + '</span><b>' + esc(r[1] ?? '–') + '</b>').join('');
-  $('kvNote').textContent = S.mode === 'long_only'
+  $('kvNote').textContent = T1()
+    ? 'The 100 best-scored names across all three indexes, equal weight; a name stays until it falls out of the top 200. Pre-registered test T6: it had to reach a net Sharpe of 0.6 and t of 2.0 over the equal-weighted index; 100 names passed, 50 and 30 names did not (Sharpe 0.56 and 0.55). Offered only for all three indexes, as tested. Against the market it shows no reliable edge.'
+    : S.mode === 'long_only'
     ? 'Long-only figures are relative to the equal-weighted average of all scored stocks in the same indexes. The pre-registered test passed on all three indexes (S&P 400 t 3.2). Against the market the book shows no reliable edge.'
     : 'Returns are per $1 long and $1 short. Pre-registered pooled test: Sharpe 0.96, t 3.9. Borrow fees are not in these figures; "Does it hold up?" shows the book under base and severe borrow fees fixed in advance.';
   $('kvNote').textContent += ' Deflated Sharpe: the probability this Sharpe beats the best of ' + (st.n_trials || 'all') + ' tries by luck alone (Bailey and López de Prado), which ignores that the signal was then confirmed on data it was not chosen on.';
-  if (S.unis.has('sp600')) $('kvNote').textContent += ' S&P 600 history starts in 2021, so it only enters the backtest from then.';
-  $('chartTitle').textContent = S.mode === 'long_only' ? 'Backtest: long-only book over its equal-weighted index' : 'Backtest: long-short book';
+  if (U().has('sp600')) $('kvNote').textContent += ' S&P 600 history starts in 2021, so it only enters the backtest from then.';
+  $('chartTitle').textContent = T1() ? 'Backtest: 100-name book over the equal-weighted index' : S.mode === 'long_only' ? 'Backtest: long-only book over its equal-weighted index' : 'Backtest: long-short book';
   $('chartNote').textContent = D.meta.trials_note;
 }
 
@@ -275,7 +288,7 @@ function chart() {
 
 function csvTrades(b) {
   const inBook = new Map(b.rows.map(p => [p.ticker, p]));
-  const t = D.trades.filter(r => S.unis.has(r.universe) && (S.mode === 'long_short' || ['BUY', 'SELL'].includes(r.action)));
+  const t = TR();
   return ['action,ticker,shares,dollars,price'].concat(t.map(r => {
     const p = inBook.get(r.ticker);
     return [r.action, r.ticker, p ? p.sh.toFixed(4) : 'ALL', p ? Math.round(p.usd) : '', r.close ?? ''].join(',');
@@ -291,7 +304,7 @@ async function copy(text) {
 }
 function trades(b) {
   const inBook = new Map(b.rows.map(p => [p.ticker, p]));
-  const t = D.trades.filter(r => S.unis.has(r.universe) && (S.mode === 'long_short' || ['BUY', 'SELL'].includes(r.action)));
+  const t = TR();
   $('trTitle').textContent = "This month's trades: " + t.length;
   $('trades').tBodies[0].innerHTML = t.map(r => {
     const p = inBook.get(r.ticker);
@@ -332,6 +345,7 @@ function draw() {
 $('aum').value = S.aum;
 $('m_lo').addEventListener('click', () => { S.mode = 'long_only'; draw(); });
 $('m_ls').addEventListener('click', () => { S.mode = 'long_short'; draw(); });
+$('m_t1').addEventListener('click', () => { S.mode = 'top100'; draw(); });
 $('aum').addEventListener('input', e => { const v = +e.target.value; if (v > 0) { S.aum = v; draw(); } });
 for (const u of ['sp500', 'sp400', 'sp600']) $('u_' + u).addEventListener('change', e => { e.target.checked ? S.unis.add(u) : S.unis.delete(u); if (!S.unis.size) { S.unis.add(u); e.target.checked = true; } draw(); });
 $('q').addEventListener('input', e => { S.q = e.target.value; S.shown = 100; table(book()); });

@@ -882,10 +882,35 @@ and −4.9% (long-short). `ledger.report` checks it.
 - The binding names are the S&P 600 ones.
 - The dashboard shows the estimate at the amount entered.
 
+**T6, concentrated long-only books** (amendment 5):
+- Books: banded top N on the pooled within-index percentile, equal weight.
+  A name stays while it ranks in the top 2N.
+- Benchmark: the equal-weighted index. Costs: 2.5 bps per side.
+
+| N | Net active ann. | Tracking error | Sharpe | t | Max DD | vs SPY ann. (t) | Turnover a month | Decision (Sharpe ≥ 0.6, t ≥ 2.0) |
+|---|---|---|---|---|---|---|---|---|
+| 30 | +3.5% | 6.3% | 0.55 | 2.33 | −13.5% | +2.3% (1.05) | 17% | not offered |
+| 50 | +3.0% | 5.4% | 0.56 | 2.28 | −10.7% | +1.9% (0.92) | 14% | not offered |
+| 100 | +3.0% | 3.8% | **0.78** | **2.87** | −8.7% | +1.9% (1.00) | 11% | **offered** |
+
+- The 100-name book has more active return than the full ~360-name book
+  (+3.0% against +2.3%) at the same Sharpe. Below 100 names the extra
+  tracking error eats the gain.
+- By period:
+  - 2010–15: Sharpe 0.92.
+  - 2016–20: **−0.13**, worse than the full book's 0.06.
+  - 2021–26: 1.44.
+- Capacity is about $1.1B. The break threshold is −4.8% over 12 months.
+- Errors in share data weigh more here. RRR's dual-class −39% "buyback"
+  ranks third in the 100-name book, at a 1% weight.
+- It is a dashboard option (`--mode top100`), for all three indexes only,
+  as tested. The default is unchanged.
+
 **Platform default** (`python -m src.platform`): banded books with the
 share check, pooled across the three indexes. Trials: 10 (T1–T3) + 6 (T4)
 + 2 (pooled banded books shown on the dashboard) = **816**. T5 adds 6, done
-after the §6k–6n families, which brings the total to **856**.
+after the §6k–6n families, which brings the total to **856**. The §6o
+family takes it to 865, and T6 adds 3, for **868**.
 
 ---
 
