@@ -61,11 +61,16 @@ def payload(rec_ls, ev: dict, meta: dict) -> dict:
             "series": series, "stats": stats, "meta": meta}
 
 
-def render(data: dict, out: Path) -> Path:
+def render(data: dict, out: Path, external: bool = False) -> Path:
+    """Write the dashboard. external=True writes data.json beside index.html
+    (for hosting); the default embeds the data so the file opens offline."""
     html = TEMPLATE.read_text()
     blob = json.dumps(data, separators=(",", ":"), allow_nan=False)
-    blob = blob.replace("</", "<\\/")                  # never close the script tag
-    html = html.replace("__DATA__", blob)
     out.parent.mkdir(parents=True, exist_ok=True)
+    if external:
+        (out.parent / "data.json").write_text(blob)
+        html = html.replace("__DATA__", "EXTERNAL")
+    else:
+        html = html.replace("__DATA__", blob.replace("</", "<\\/"))   # never close the script tag
     out.write_text(html)
     return out

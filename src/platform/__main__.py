@@ -22,10 +22,10 @@ from src.logging_utils import get_logger
 
 log = get_logger("platform")
 OUT = ROOT / "results" / "platform"
-TRIALS = 816
+TRIALS = 833
 
 
-def build(aum: float = 100_000, universes=None, write: bool = True) -> dict:
+def build(aum: float = 100_000, universes=None, write: bool = True, site=None) -> dict:
     from src.platform.data import load_all, UNIVERSES
     from src.platform.recommend import recommend
     from src.platform.evidence import config_evidence
@@ -50,6 +50,9 @@ def build(aum: float = 100_000, universes=None, write: bool = True) -> dict:
         OUT.mkdir(parents=True, exist_ok=True)
         data = report.payload(rec, ev, meta)
         out["html"] = report.render(data, OUT / f"dashboard_{d}.html")
+        if site:
+            from pathlib import Path
+            out["site"] = report.render(data, Path(site) / "index.html", external=True)
         rec.positions.to_csv(OUT / f"positions_{d}.csv", float_format="%.6g")
         rec.trades.to_csv(OUT / f"trades_{d}.csv", float_format="%.6g")
         out["ledger"] = ledger.record(rec)
@@ -86,11 +89,12 @@ def main():
     ap.add_argument("--mode", choices=["long_only", "long_short"], default="long_only")
     ap.add_argument("--universes", nargs="+", choices=["sp500", "sp400", "sp600"])
     ap.add_argument("--refresh", action="store_true", help="refresh data before building")
+    ap.add_argument("--site", help="also write a hostable index.html + data.json to this folder")
     a = ap.parse_args()
     if a.refresh:
         from src.platform.refresh import refresh
         refresh()
-    out = build(a.aum, a.universes)
+    out = build(a.aum, a.universes, site=a.site)
     print(summary(out, a.mode, a.aum))
 
 
