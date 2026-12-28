@@ -135,3 +135,33 @@ difference will be small in either direction. Errors at the extreme could
 be lucky or unlucky; I have no prior on which.
 
 **Trials.** 2 books × 3 universes = **6**, for **814**.
+
+---
+
+## Amendment 2 (2026-12-27, before evaluation): cap-weighted long-only
+
+**Why.** The equal-weighted long-only book beats its equal-weighted index
+(T1) but not SPY (t 0.64). Most long-only investors are benchmarked to a
+cap-weighted index. The question is whether the composite survives value
+weighting, which is where many published anomalies die (Hou, Xue & Zhang
+2020).
+
+**T5a (decision).**
+- Book: top composite quintile, **market-cap weighted**.
+- Active return: minus the **cap-weighted** mean over all scored names in
+  the same universe, monthly.
+- Market cap is `exp(size_log_mcap)` on the rebalance date (point in time).
+- **Pass:** NW t ≥ 2.0 on S&P 500, the cap-weighted investor's universe,
+  **and** a positive mean on S&P 400 and S&P 600.
+- **If it passes,** the platform offers a cap-weighted long-only book as
+  an option, banded as in T2. The default is unchanged. **If it fails,**
+  the option is not offered.
+
+**T5b (reported, no decision).** The banded cap-weighted book on each
+universe, so the option, if offered, carries its own backtest.
+
+**Expectation.** Value weighting puts most of the weight on the largest
+names, where both anomalies are weakest. I expect the S&P 500 t to be
+around 1.0–1.5, so a fail.
+
+**Trials:** T5a 3 + T5b 3 = **6**, for **856**.
