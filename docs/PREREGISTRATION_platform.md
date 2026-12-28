@@ -285,3 +285,53 @@ raises the active return a little and the tracking error a lot. My guess:
 - N = 30: about 0.45, fails.
 
 **Trials:** 3, for **868**.
+
+---
+
+## Amendment 6 (2026-12-27, before evaluation): T7, buyback cash cross-check
+
+**Why.** The share check (T4) compares two share counts from the same
+filings. It misses errors that both series share. RRR's dual-class count
+shows a −39% "buyback" that the company never paid for, and it ranks third
+in the 100-name book. Shares retired through buybacks must be paid for,
+and the cash-flow statement records the payment
+(`PaymentsForRepurchaseOfCommonStock`, trailing 12 months, as
+`buyback_yield` = cash / market cap).
+
+**Looked at before writing this (counts and names only, no returns).**
+- Flag rule as below, with a missing cash tag treated as zero:
+  - About 2% of scored names (2.6% S&P 500, 2.2% S&P 400, 2.4% S&P 600).
+  - About 20% of names whose count fell more than 5%.
+- Today's flags include:
+  - Clear errors: RRR, SITM and C, the last two already caught by T4.
+  - Banks with no cash tag.
+  - Large shrinkers that may be real non-cash retirements, such as
+    exchange offers in split-offs (BDX, FDX, HON).
+- Because missing tags produced false flags, the rule below needs the cash
+  figure to be **reported**.
+
+**Rule, fixed now.** A name is a **cash conflict** on a date if all of
+these hold:
+1. Its 12-month share count fell more than 5%: shrink = 1 − exp(nsi) > 0.05.
+2. `buyback_yield` is reported, not missing.
+3. `buyback_yield` < shrink / 3. The cash spent could have retired at
+   most a third of the shares that disappeared.
+
+For a conflict, the share count reading is dropped from the score, as in
+T4, so the name is scored on deferred revenue alone. It is applied on top
+of the T4 check.
+
+**T7 decision.** Pooled default books, net of 2.5 bps.
+- **Adopt** if the long-only active net Sharpe and the long-short net
+  Sharpe each fall by **no more than 0.05** against the current
+  (T4-checked) books.
+- The bar is "does no material harm", not "improves". This is a data
+  correction justified in advance. A larger drop would mean the flagged
+  names carry return. That would be reported as a finding, and the
+  dashboard would flag them instead.
+- Either way, the dashboard shows the flag: a "cash" tag next to the name.
+
+**Expectation.** About 1–2% of each long leg changes. The Sharpe moves by
+less than ±0.03. RRR leaves the 100-name book.
+
+**Trials:** 2, for **870**.
