@@ -335,3 +335,44 @@ of the T4 check.
 less than ±0.03. RRR leaves the 100-name book.
 
 **Trials:** 2, for **870**.
+
+---
+
+## Amendment 7 (2026-12-27, before computing): point-in-time index membership for the mid/small histories
+
+**Why.** The code review found that the S&P 400 history is "ever in the
+S&P 400" and the S&P 600 history is "never in the S&P 400". Both use later
+information.
+- A small-cap later promoted to the 400, usually after doing well, is
+  missing from the S&P 600 history. It is also counted in the S&P 400 for
+  months or years before it joined.
+- These were the research definitions under which the mid-cap result was
+  pre-registered and confirmed. They are not what an investor using the
+  index on each date would have seen.
+
+Monthly snapshots of both indexes exist:
+- S&P 400 from 2011-01.
+- S&P 600 from 2021-03.
+
+**Change, adopted whatever the result.** For the platform's evidence (the
+backtests, robustness, capacity and T6 figures on the dashboard):
+- A name is in the S&P 400 history on a date if the latest snapshot on or
+  before that date lists it in the S&P 400.
+- It is in the S&P 600 history if the latest snapshot lists it in the
+  S&P 600, from 2021-03.
+- The S&P 500 already uses point-in-time membership.
+- Names are still restricted to investable ones, as before.
+- This is the correct definition, so nothing is being selected. The
+  research results in FINDINGS (mid-cap confirmation, S&P 600 holdout) keep
+  their pre-registered definitions, and the platform figures are reported
+  under both.
+
+**Reported:** the pooled books' net Sharpe and t under both definitions,
+and the per-index figures. No trials are added, because nothing is chosen.
+
+**Expectation.** Most S&P 400 history names were members at the time.
+Excluding pre-membership months removes some pre-promotion winners on the
+S&P 400 side. Adding later-promoted names back to the S&P 600 adds
+winners. The composite ranks within each index, so the long-short effect
+should be small, perhaps ±0.05. The long-only benchmark moves with
+composition, and so does its active return.
