@@ -206,3 +206,18 @@ def test_issuance_filing_window_is_strictly_before_and_zero_filled():
     assert (w["B"] == 0).all()                    # non-filer is zero, not missing
     ever = window_counts(rebal, f, {"S-8"}, ["A"], days=None)
     assert ever.loc["2021-06-10", "A"] == 2
+
+
+def test_cap_weight_legs_and_weighted_returns():
+    d = pd.Timestamp("2020-01-31")
+    idx = pd.MultiIndex.from_tuples([(d, "A"), (d, "B"), (d, "C")], names=["date", "ticker"])
+    w = pd.Series([0.5, 0.5, -1.0], index=idx)
+    m = pd.Series([3.0, 1.0, 5.0], index=idx)
+    cw = B.cap_weight(w, m)
+    assert cw[(d, "A")] == pytest.approx(0.75) and cw[(d, "B")] == pytest.approx(0.25)
+    assert cw[(d, "C")] == pytest.approx(-1.0)
+    y = pd.Series([0.04, 0.0, 0.01], index=idx)
+    r = B.returns(cw, y, cost_bps=0)
+    assert r.loc[d, "ret"] == pytest.approx(0.75 * 0.04 - 0.01)
+    bench = B.universe_mean_vw(pd.Series(1.0, index=idx), y, m)
+    assert bench.empty                                   # fewer than MIN_NAMES names

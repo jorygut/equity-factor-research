@@ -109,7 +109,10 @@ def returns(w: pd.Series, y: pd.Series, cost_bps: float = COST_PER_SIDE_BPS,
         for side in (1, -1):
             leg = lab[np.sign(lab["w"]) == side]
             if len(leg):
-                ret += side * float(leg["y"].mean())
+                # weight-averaged over labelled names (equals the plain mean
+                # for equal-weight legs)
+                a = leg["w"].abs()
+                ret += side * float((a * leg["y"]).sum() / a.sum())
         cur = g["w"]
         if prev is None:
             turn = float(cur.abs().sum())
@@ -144,6 +147,27 @@ def summary(r: pd.DataFrame, col: str = "net") -> dict:
             "max_dd": float((curve / curve.cummax() - 1).min()),
             "hit_rate": float((x > 0).mean()),
             "turnover": float(r["turnover"].iloc[1:].mean()) if len(r) > 1 else np.nan}
+
+
+def cap_weight(w: pd.Series, mcap: pd.Series) -> pd.Series:
+    """Re-weight each leg by market cap (sign kept, each leg sums to +/-1).
+    Names without a market cap are dropped from the leg."""
+    m = mcap.reindex(w.index)
+    side = np.sign(w)
+    raw = (side * m).dropna()
+    raw = raw[raw != 0]
+    key = [raw.index.get_level_values("date"), np.sign(raw)]
+    return raw / raw.abs().groupby(key).transform("sum")
+
+
+def universe_mean_vw(score: pd.Series, y: pd.Series, mcap: pd.Series) -> pd.Series:
+    """Cap-weighted mean label over scored, labelled names (T5a benchmark)."""
+    df = pd.concat([score.rename("s"), y.rename("y"), mcap.rename("m")], axis=1).dropna()
+    n = df.groupby(level="date")["s"].transform("size")
+    df = df[n >= MIN_NAMES]
+    df["my"] = df["m"] * df["y"]
+    g = df.groupby(level="date")
+    return g["my"].sum() / g["m"].sum()
 
 
 def universe_mean(score: pd.Series, y: pd.Series) -> pd.Series:

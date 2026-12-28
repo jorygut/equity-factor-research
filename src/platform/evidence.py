@@ -105,6 +105,28 @@ def decide(df: pd.DataFrame) -> dict:
                           "t_nw": get("sp1500_pooled", "quintile_ls", "t_nw")}}
 
 
+def t5(us: dict[str, Universe]) -> tuple[pd.DataFrame, dict]:
+    """Amendment 2: cap-weighted long-only vs the cap-weighted universe."""
+    rows = []
+    for name, u in us.items():
+        h = u.history()
+        mcap = np.exp(h.panel["size_log_mcap"])
+        bench = B.universe_mean_vw(h.score, h.y, mcap)
+        for kind in ("quintile_long", "banded_long"):
+            w = B.cap_weight(B.BOOKS[kind](h.score), mcap)
+            r = B.returns(w, h.y, benchmark=bench)
+            rows.append({"universe": name, "book": kind + "_vw", **B.summary(r, "net")})
+            mk = B.returns(w, h.y)
+            rows.append({"universe": name, "book": kind + "_vw_vs_market", **B.summary(mk, "net")})
+    df = pd.DataFrame(rows)
+    df.to_csv(TABLES.parent / "tables_csv" / "platform_t5_cap_weighted.csv", index=False)
+    g = lambda u, c: float(df[(df.universe == u) & (df.book == "quintile_long_vw")][c].iloc[0])
+    dec = {"t_sp500": g("sp500", "t_nw"), "mean_sp400": g("sp400", "mean_month"),
+           "mean_sp600": g("sp600", "mean_month")}
+    dec["pass"] = bool(dec["t_sp500"] >= T_PASS and dec["mean_sp400"] > 0 and dec["mean_sp600"] > 0)
+    return df, dec
+
+
 def t4(us: dict[str, Universe]) -> pd.DataFrame:
     """Amendment 1: banded books with and without the share-count cross-check."""
     import src.platform.data as D
