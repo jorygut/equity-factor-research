@@ -82,3 +82,37 @@ share-count check (6) and the two pooled banded books shown on the
 dashboard (2).
 
 This family adds **4 × 2 = 8**, for **824**.
+
+---
+
+## Addendum (2026-12-27, after the family result, before the holdout)
+
+**Family result.** Sign test 4/6, so the family fails. Breadth was fine:
+93–114 dates, 106–195 names per date.
+- `rpo_growth` passes individually on mid caps: **t +2.68**, which clears
+  2.0 and the Bonferroni 2.39. Its rank correlation with the composite is
+  0.15, under 0.3.
+- On large caps it is correct-signed but not significant (t +1.54).
+- Its median per-date rank correlation with `deferred_revenue_growth` is
+  0.45 (large) and 0.39 (mid).
+
+**Holdout (one trial).** `rpo_growth` was selected on mid caps, which
+makes the S&P 600 names never in the S&P 400 (2021-03 →, about 68 dates)
+the clean test, as it was for the composite and for Lazy Prices.
+- Statistic: rank-IC NW t against `excess_mkt_fwd_21` on investable names.
+- Pass: **t ≥ 1.65** (one-sided 5%).
+- Power is low. At the mid-cap IC of 0.030 over ~68 dates, the expected t
+  is about 1.6, so a miss is weak evidence against it.
+
+**What a pass buys, fixed now.**
+- It does **not** change the platform's default book. The two-signal
+  composite stays the default until forward data say otherwise.
+- With a pass, the dashboard flags `rpo_growth` as a candidate third
+  signal, next to the composite and not in it. The same applies with a
+  miss: it stays a forward-tracking candidate, like `tenk_rf_cosine_sim`.
+- The reason it is not folded in: at 0.39–0.45 correlation with the
+  deferred revenue leg, adding it would partly double-weight that leg.
+  That is the same dilution that sank `buyback_yield`. A three-leg
+  composite would need its own pre-registered test, which this isn't.
+
+Trials: **825**.
