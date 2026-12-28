@@ -96,3 +96,42 @@ Together that is **10**, for **808**.
   optimiser and no per-name tilt by score.
 - **Shown alongside, never traded:** `tenk_rf_cosine_sim`, flagged
   "experimental, forward-tracking only" (FINDINGS §6g).
+
+---
+
+## Amendment 1 (2026-12-27, before evaluation): share-count cross-check
+
+**Why.** The first dry run of today's book had three names tied at the clip
+(−39.3%, log −0.5): Citigroup, SiTime and Red Rock Resorts. All three are
+data errors:
+- **Citigroup:** a stale 3.10bn cover-page count, against diluted shares
+  that went 1.89bn → 1.87bn.
+- **Red Rock:** the count switches from Class A + B to Class A only.
+- **SiTime:** the count goes 90.6M → 30.2M in one month.
+
+The backtest traded such errors too. A platform that says "Citigroup
+bought back 39% of its stock" is wrong in a way users can check. This was
+found by reading the book, not by looking at returns.
+
+**Rule.** Compute a second 12-month share change from **weighted diluted
+shares** (the income-statement series; split-adjusted with the same
+factor; same 12-rebalance lag):
+- If both changes exist and differ by more than **0.15 in log**, the
+  name's `net_share_issuance` is set to missing for that date.
+- If the diluted series is missing, nothing happens.
+- `deferred_revenue_growth` is untouched. A name with that component keeps
+  a score from it alone, as `build_signal` already does when one input is
+  missing.
+
+**T4.** Banded long-short and banded long-only, with and without the
+check, on all three universes.
+- **Adopt** if the checked long-short book's net Sharpe is ≥ the unchecked
+  one's on at least 2 of 3 universes.
+- If not adopted, the platform still shows the flag next to the name. It
+  doesn't change the book.
+
+**Expectation.** Few names change (perhaps 2–4% per date), so the Sharpe
+difference will be small in either direction. Errors at the extreme could
+be lucky or unlucky; I have no prior on which.
+
+**Trials.** 2 books × 3 universes = **6**, for **814**.
