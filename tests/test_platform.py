@@ -284,3 +284,25 @@ def test_long_only_trades_maps_side_flips():
                      index=list("ABCDEFG"))
     out = long_only_trades(t)
     assert out["action"].to_dict() == {"A": "BUY", "C": "BUY", "D": "SELL", "F": "SELL"}
+
+
+def test_ledger_forward_scores_against_universe_mean(tmp_path, monkeypatch):
+    from src.platform import ledger
+    monkeypatch.setattr(ledger, "BOOKS_DIR", tmp_path)
+    d = pd.Timestamp("2020-01-31")
+    tick = [f"T{i:02d}" for i in range(60)]
+    idx = pd.MultiIndex.from_product([[d], tick], names=["date", "ticker"])
+    y = pd.Series(np.arange(60) / 1000.0, index=idx)           # universe mean 0.0295
+    panel = pd.DataFrame({"score_raw": 1.0, "score_checked": 1.0, "score_cash": 1.0, "y": y})
+    u = Universe("sp500", panel)
+    pd.DataFrame({"ticker": [f"T{i:02d}" for i in list(range(50, 60)) + list(range(10))],
+                  "side": ["long"] * 10 + ["short"] * 10, "universe": "sp500",
+                  "weight": [.1] * 10 + [-.1] * 10, "score_pct": 1, "close": 1}
+                 ).to_csv(tmp_path / "2020-01-31.csv", index=False)
+    pd.DataFrame({"ticker": [f"T{i:02d}" for i in range(50, 60)], "side": "long", "universe": "sp500",
+                  "weight": .1, "score_pct": 1, "close": 1}).to_csv(tmp_path / "2020-02-28.csv", index=False)
+    rows = ledger.forward({"sp500": u})
+    r = rows[0]
+    assert r["long_only_active"] == pytest.approx(0.0545 - 0.0295)
+    assert r["long_short"] == pytest.approx(0.0545 - 0.0045)
+    assert "long_only_active" not in rows[1] and rows[1]["due"] > rows[1]["as_of"]   # no labels yet

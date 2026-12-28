@@ -60,6 +60,9 @@ def build(aum: float = 100_000, universes=None, write: bool = True, site=None) -
     if write:
         d = rec.as_of.date().isoformat()
         OUT.mkdir(parents=True, exist_ok=True)
+        out["ledger"] = ledger.record(rec)
+        out["ledger_top100"] = ledger.record_top100(rec_top)
+        meta["forward"] = ledger_forward(us)          # after recording, so today's book is listed
         data = report.payload(rec, ev, meta, rec_top)
         out["html"] = report.render(data, OUT / f"dashboard_{d}.html")
         if site:
@@ -67,8 +70,6 @@ def build(aum: float = 100_000, universes=None, write: bool = True, site=None) -
             out["site"] = report.render(data, Path(site) / "index.html", external=True)
         rec.positions.to_csv(OUT / f"positions_{d}.csv", float_format="%.6g")
         rec.trades.to_csv(OUT / f"trades_{d}.csv", float_format="%.6g")
-        out["ledger"] = ledger.record(rec)
-        out["ledger_top100"] = ledger.record_top100(rec_top)
         rec_top.positions.to_csv(OUT / f"positions_top100_{d}.csv", float_format="%.6g")
     return out
 
@@ -82,6 +83,11 @@ def long_only_trades(t: pd.DataFrame) -> pd.DataFrame:
     t = t[t["action"].isin(LONG_ONLY_ACTION)].copy()
     t["action"] = t["action"].map(LONG_ONLY_ACTION)
     return t
+
+
+def ledger_forward(us) -> list[dict]:
+    from src.platform import ledger
+    return ledger.forward(us)
 
 
 def _deals(pos: pd.DataFrame, as_of) -> pd.DataFrame:

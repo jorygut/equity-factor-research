@@ -101,6 +101,9 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:44px;d
    <div class="bars" id="robust"></div>
    <p class="lab mut">Net Sharpe of the full book under each check. Nothing here changed the book; these are read-only stress tests.</p>
    <p class="lab" id="capNote"></p>
+   <h2 style="margin-top:28px">Forward record</h2>
+   <div class="kv" id="fwd"></div>
+   <p class="lab mut" id="fwdNote"></p>
   </div>
  </div>
 </section>
@@ -271,6 +274,17 @@ function capacityNote() {
     ' Square-root impact model with a deliberately high coefficient (pre-registered, amendment 3).';
 }
 
+function forward() {
+  const st = ST(), rows = (D.meta.forward || []).filter(r => r.book === (T1() ? 'top100' : 'default'));
+  const val = r => S.mode === 'long_short' ? r.long_short : r.long_only_active;
+  $('fwd').innerHTML = rows.map(r => '<span>Book of ' + esc(r.as_of) + ' (' + (S.mode === 'long_short' ? r.n_long + ' long, ' + r.n_short + ' short' : r.n_long + ' names') + ')</span><b>' +
+    (val(r) != null ? sgn(val(r)) : 'due ' + esc(r.due)) + '</b>').join('') || '<span>No books issued yet</span><b>–</b>';
+  const done = rows.filter(r => val(r) != null);
+  $('fwdNote').textContent = 'Every book this platform issues is saved unchanged and scored a month later, the same way as the backtest' +
+    (S.mode === 'long_short' ? '.' : ', against the equal-weighted index.') + ' ' + done.length + ' of ' + rows.length + ' scored so far. ' +
+    'A single month says nothing: at this Sharpe it takes about eight years to tell the strategy from luck. The pre-stated break signal is a live 12 months below ' + pct(st.break_12m) + '.';
+}
+
 function chart() {
   const svg = $('chart'), s = SE(); if (!s || s.curve.length < 2) return;
   const W = svg.clientWidth || 600, H = 310, pl = 44, pr = 10, pt = 28, ch = 180, dh = 66;
@@ -342,7 +356,7 @@ function table(b) {
 }
 
 function draw() {
-  const b = book(); header(b); evidence(b); robust(); capacityNote(); chart(); trades(b); sectors(b); table(b);
+  const b = book(); header(b); evidence(b); robust(); capacityNote(); forward(); chart(); trades(b); sectors(b); table(b);
   try { localStorage.setItem('ctb', JSON.stringify({mode: S.mode, aum: S.aum})); } catch (e) {}
 }
 
