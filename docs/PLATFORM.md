@@ -138,3 +138,15 @@ three indexes.
 | `src/platform/report.py`, `dashboard.html` | The HTML dashboard. |
 | `src/platform/ledger.py` | Issued books and their realised returns. |
 | `src/platform/refresh.py` | The data refresh. |
+
+## ML challenger (paper only)
+
+Each run also scores the live universe with ML round 1's best model, M4:
+LightGBM on 140 features, seeded with the composite and retrained yearly.
+Its long-short book is recorded in `results/platform/books/challenger_m4/`
+and scored forward beside the default.
+
+It failed its backtest (Sharpe 0.57 against 0.96), so it is never traded.
+After 24 scored months it replaces the composite only if the paired
+difference has t ≥ 2.0 (`docs/PREREGISTRATION_ml_round1.md`, amendment A).
+If the challenger fails, the main book is still built.

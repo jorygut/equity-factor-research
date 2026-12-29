@@ -104,6 +104,9 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:44px;d
    <h2 style="margin-top:28px">Forward record</h2>
    <div class="kv" id="fwd"></div>
    <p class="lab mut" id="fwdNote"></p>
+   <h2 style="margin-top:28px">ML challenger (paper only)</h2>
+   <div class="kv" id="chal"></div>
+   <p class="lab mut" id="chalNote"></p>
   </div>
  </div>
 </section>
@@ -283,6 +286,21 @@ function forward() {
   $('fwdNote').textContent = 'Every book this platform issues is saved unchanged and scored a month later, the same way as the backtest' +
     (S.mode === 'long_short' ? '.' : ', against the equal-weighted index.') + ' ' + done.length + ' of ' + rows.length + ' scored so far. ' +
     'A single month says nothing: at this Sharpe it takes about eight years to tell the strategy from luck. The pre-stated break signal is a live 12 months below ' + pct(st.break_12m) + '.';
+  challenger();
+}
+
+function challenger() {
+  const c = D.meta.challenger, rows = (D.meta.forward || []).filter(r => r.book === 'ml_challenger');
+  if (!c) { $('chal').innerHTML = '<span>Not run this month</span><b>–</b>'; $('chalNote').textContent = ''; return; }
+  const def = Object.fromEntries((D.meta.forward || []).filter(r => r.book === 'default').map(r => [r.as_of, r.long_short]));
+  $('chal').innerHTML = '<span>Backtest 2016–2026, long-short Sharpe</span><b>' + c.sharpe.toFixed(2) + ' (composite ' + c.composite_sharpe.toFixed(2) + ')</b>' +
+    '<span>Shares the default book\'s longs / shorts</span><b>' + Math.round(c.overlap_long * 100) + '% / ' + Math.round(c.overlap_short * 100) + '%</b>' +
+    '<span>Its top longs now</span><b>' + c.top_long.slice(0, 6).map(esc).join(', ') + '</b>' +
+    rows.map(r => '<span>Challenger book of ' + esc(r.as_of) + '</span><b>' + (r.long_short != null ?
+      sgn(r.long_short) + (def[r.as_of] != null ? ' vs ' + sgn(def[r.as_of]) : '') : 'due ' + esc(r.due)) + '</b>').join('');
+  const done = rows.filter(r => r.long_short != null).length;
+  $('chalNote').textContent = 'A machine-learned score (LightGBM on 140 features, seeded with the composite, retrained yearly) runs as a paper long-short book beside the default. ' +
+    'It failed its pre-registered backtest, so do not trade it. It is here to be tested live: after ' + c.decide_after + ' scored months it replaces the composite only if it beats it at t ≥ 2. ' + done + ' of ' + c.decide_after + ' months scored.';
 }
 
 function chart() {

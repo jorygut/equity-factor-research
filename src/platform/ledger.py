@@ -40,6 +40,18 @@ def record_top100(rec) -> tuple[str, bool]:
     return str(path), True
 
 
+def record_challenger(rec, folder: str) -> tuple[str, bool]:
+    """Forward-only ML challenger book (ML round 1, amendment A). Idempotent."""
+    d = BOOKS_DIR / folder
+    d.mkdir(parents=True, exist_ok=True)
+    path = d / f"{rec.as_of.date().isoformat()}.csv"
+    if path.exists():
+        return str(path), False
+    rec.positions[["universe", "side", "weight", "score_pct", "close"]].reset_index().to_csv(
+        path, index=False, float_format="%.6g")
+    return str(path), True
+
+
 def realised(us: dict) -> pd.DataFrame:
     y = pd.concat([u.y for u in us.values()])
     y = y[~y.index.duplicated(keep="first")].dropna()
@@ -67,7 +79,8 @@ def forward(us: dict, horizon: int = 21) -> list[dict]:
     sc = pd.concat([u.score for u in us.values()]); sc = sc[~sc.index.duplicated(keep="first")]
     bench = B.universe_mean(sc, y)
     rows = []
-    for book, folder in (("default", BOOKS_DIR), ("top100", BOOKS_DIR / "top100")):
+    for book, folder in (("default", BOOKS_DIR), ("top100", BOOKS_DIR / "top100"),
+                         ("ml_challenger", BOOKS_DIR / "challenger_m4")):
         for f in sorted(folder.glob("*.csv")):
             d = pd.Timestamp(f.stem)
             b = pd.read_csv(f)
@@ -80,7 +93,7 @@ def forward(us: dict, horizon: int = 21) -> list[dict]:
             if len(lab) >= 10 and pd.notna(bench.get(d, np.nan)):
                 lo = lab.loc[lab.side == "long", "y"].mean()
                 r["long_only_active"] = float(lo - bench[d])
-                if book == "default" and (lab.side == "short").any():
+                if book in ("default", "ml_challenger") and (lab.side == "short").any():
                     r["long_short"] = float(lo - lab.loc[lab.side == "short", "y"].mean())
             rows.append(r)
     return rows

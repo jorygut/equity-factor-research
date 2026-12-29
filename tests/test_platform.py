@@ -316,3 +316,23 @@ def test_ftd_window_end_is_mid_previous_month():
     e = _ends(pd.DatetimeIndex(["2020-01-31", "2020-03-31", "2021-12-31"]))
     assert list(e) == [pd.Timestamp("2019-12-15"), pd.Timestamp("2020-02-15"),
                        pd.Timestamp("2021-11-15")]
+
+
+def test_ledger_forward_scores_ml_challenger_long_short(tmp_path, monkeypatch):
+    """The challenger's books live in their own folder and are scored as the
+    default long-short book is (leg mean minus leg mean)."""
+    from src.platform import ledger
+    monkeypatch.setattr(ledger, "BOOKS_DIR", tmp_path)
+    d = pd.Timestamp("2020-01-31")
+    tick = [f"T{i:02d}" for i in range(60)]
+    idx = pd.MultiIndex.from_product([[d], tick], names=["date", "ticker"])
+    y = pd.Series(np.arange(60) / 1000.0, index=idx)
+    u = Universe("sp500", pd.DataFrame({"score_raw": 1.0, "score_checked": 1.0, "score_cash": 1.0, "y": y}))
+    (tmp_path / "challenger_m4").mkdir()
+    pd.DataFrame({"ticker": [f"T{i:02d}" for i in list(range(0, 10)) + list(range(50, 60))],
+                  "side": ["long"] * 10 + ["short"] * 10, "universe": "sp500",
+                  "weight": [.1] * 10 + [-.1] * 10, "score_pct": 1, "close": 1}
+                 ).to_csv(tmp_path / "challenger_m4" / "2020-01-31.csv", index=False)
+    rows = [r for r in ledger.forward({"sp500": u}) if r["book"] == "ml_challenger"]
+    assert len(rows) == 1
+    assert rows[0]["long_short"] == pytest.approx(0.0045 - 0.0545)      # a losing book scores negative

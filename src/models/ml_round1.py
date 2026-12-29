@@ -57,12 +57,13 @@ def feature_pool(us) -> list[str]:
     return pool, caches
 
 
-def build(us) -> pd.DataFrame:
-    """Pooled frame indexed (date, ticker) with columns uni, y_rank, comp, features."""
+def build(us, live: bool = False) -> pd.DataFrame:
+    """Pooled frame indexed (date, ticker) with columns uni, y_rank, comp, features.
+    live=True adds the live rows (today's members), for the forward challenger."""
     pool, caches = feature_pool(us)
     parts = []
     for k, u in us.items():
-        h = u.history().panel
+        h = u.panel[u.panel["hist"] | u.panel["live"]] if live else u.history().panel
         F = caches["sp500" if k == "sp500" else "mid"].reindex(h.index)[pool]
         X = _rank(F)
         X["comp"] = (h["score_cash"].groupby(level="date").rank(pct=True) - 0.5).fillna(0.0)

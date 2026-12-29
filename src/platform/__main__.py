@@ -62,6 +62,24 @@ def build(aum: float = 100_000, universes=None, write: bool = True, site=None) -
         OUT.mkdir(parents=True, exist_ok=True)
         out["ledger"] = ledger.record(rec)
         out["ledger_top100"] = ledger.record_top100(rec_top)
+        try:                                           # forward-only ML challenger; never blocks the book
+            from src.platform import challenger
+            rc = challenger.recommendation(us)
+            out["ledger_challenger"] = ledger.record_challenger(rc, challenger.FOLDER)
+            pc, pd_ = rc.positions, rec.positions
+            meta["challenger"] = {
+                **challenger.BACKTEST, "decide_after": challenger.DECIDE_AFTER,
+                "as_of": rc.as_of.date().isoformat(),
+                "n_long": int((pc.side == "long").sum()), "n_short": int((pc.side == "short").sum()),
+                "overlap_long": float(len(set(pc.index[pc.side == "long"]) & set(pd_.index[pd_.side == "long"]))
+                                      / max(1, (pd_.side == "long").sum())),
+                "overlap_short": float(len(set(pc.index[pc.side == "short"]) & set(pd_.index[pd_.side == "short"]))
+                                       / max(1, (pd_.side == "short").sum())),
+                "top_long": list(pc[pc.side == "long"].sort_values("score_pct", ascending=False).index[:10]),
+            }
+        except Exception as e:
+            import logging
+            logging.getLogger("platform").warning("ML challenger skipped: %s", e)
         meta["forward"] = ledger_forward(us)          # after recording, so today's book is listed
         data = report.payload(rec, ev, meta, rec_top)
         out["html"] = report.render(data, OUT / f"dashboard_{d}.html")
