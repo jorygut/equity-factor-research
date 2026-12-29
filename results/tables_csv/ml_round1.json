@@ -1,0 +1,679 @@
+{
+ "pool_size": 140,
+ "results": {
+  "composite": {
+   "ls": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.004097032207951718,
+    "ann_return": 0.05028751101430373,
+    "ann_vol": 0.05107206944956019,
+    "sharpe": 0.9626472360587689,
+    "t_nw": 3.11191663612095,
+    "max_dd": -0.09887727227560639,
+    "hit_rate": 0.6307692307692307,
+    "turnover": 0.2710320879986084
+   },
+   "lo": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.0018824757740433706,
+    "ann_return": 0.02282506832678144,
+    "ann_vol": 0.02856791135143783,
+    "sharpe": 0.7907371669782047,
+    "t_nw": 2.354648958079909,
+    "max_dd": -0.06258744437316666,
+    "hit_rate": 0.6307692307692307,
+    "turnover": 0.12753421761422032
+   }
+  },
+  "M1": {
+   "ls": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.002050523845957891,
+    "ann_return": 0.024885698483075203,
+    "ann_vol": 0.0683544863415716,
+    "sharpe": 0.35998055824069175,
+    "t_nw": 1.1359827308444037,
+    "max_dd": -0.148995875467961,
+    "hit_rate": 0.5230769230769231,
+    "turnover": 0.8461197285076547
+   },
+   "lo": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.000822749997261586,
+    "ann_return": 0.009917799278544415,
+    "ann_vol": 0.03584566922708546,
+    "sharpe": 0.27543076137294886,
+    "t_nw": 0.8863123902376877,
+    "max_dd": -0.11602742135537858,
+    "hit_rate": 0.5,
+    "turnover": 0.42357518965662777
+   },
+   "dsr_ls": 0.05700016413422847,
+   "per_index": {
+    "sp500": {
+     "mean": 0.0010896540352168702,
+     "sharpe": 0.17494983082127263,
+     "t": 0.6212258650541469
+    },
+    "sp400": {
+     "mean": 0.0038630587505647995,
+     "sharpe": 0.5700022382284748,
+     "t": 1.8048681997987777
+    },
+    "sp600": {
+     "mean": 0.002730833395099019,
+     "sharpe": 0.44985151610331836,
+     "t": 0.8399744082270316
+    }
+   },
+   "diff_mean": -0.002046508361993827,
+   "diff_t": -1.5456483201110147,
+   "corr_with_composite": 0.5193903810474304,
+   "tier1": false,
+   "tier2": false
+  },
+  "M2": {
+   "ls": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.0013410493919855558,
+    "ann_return": 0.016211820184862002,
+    "ann_vol": 0.1068410203719727,
+    "sharpe": 0.15062185523686925,
+    "t_nw": 0.5268929526558099,
+    "max_dd": -0.25404815363627453,
+    "hit_rate": 0.47692307692307695,
+    "turnover": 1.2489984295303647
+   },
+   "lo": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.000496718546435289,
+    "ann_return": 0.005976933684235242,
+    "ann_vol": 0.05228478296801103,
+    "sharpe": 0.11400300850192505,
+    "t_nw": 0.3972826864096473,
+    "max_dd": -0.11999903297541292,
+    "hit_rate": 0.47692307692307695,
+    "turnover": 0.6198083288243779
+   },
+   "dsr_ls": 0.012098710579407106,
+   "per_index": {
+    "sp500": {
+     "mean": 0.0007235172331505706,
+     "sharpe": 0.07068735952990374,
+     "t": 0.25777041035386455
+    },
+    "sp400": {
+     "mean": 0.004703137613178338,
+     "sharpe": 0.5093188697977493,
+     "t": 1.6628829826568843
+    },
+    "sp600": {
+     "mean": -0.0015220311404302426,
+     "sharpe": -0.18306570916365175,
+     "t": -0.4734854026614505
+    }
+   },
+   "diff_mean": -0.0027559828159661615,
+   "diff_t": -1.3351161024652751,
+   "corr_with_composite": 0.29771851964836604,
+   "tier1": false,
+   "tier2": false
+  },
+  "M3": {
+   "ls": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.0023362382401068377,
+    "ann_return": 0.02839790755020899,
+    "ann_vol": 0.0637098747803553,
+    "sharpe": 0.4400394597844429,
+    "t_nw": 1.3699177395165631,
+    "max_dd": -0.11457141804133453,
+    "hit_rate": 0.49230769230769234,
+    "turnover": 0.909806792492176
+   },
+   "lo": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.0010036555364263146,
+    "ann_return": 0.01211057277444838,
+    "ann_vol": 0.03385258209811527,
+    "sharpe": 0.35577393778143473,
+    "t_nw": 1.142739453757271,
+    "max_dd": -0.08467315387977592,
+    "hit_rate": 0.5153846153846153,
+    "turnover": 0.4483435197034329
+   },
+   "dsr_ls": 0.09418638634642068,
+   "per_index": {
+    "sp500": {
+     "mean": 0.001771338485904491,
+     "sharpe": 0.29028990550669787,
+     "t": 0.9974616395263903
+    },
+    "sp400": {
+     "mean": 0.0035294142180013342,
+     "sharpe": 0.5669514954965884,
+     "t": 1.8062048540175377
+    },
+    "sp600": {
+     "mean": 0.0034334455902202137,
+     "sharpe": 0.5430883346246965,
+     "t": 1.1086337887773245
+    }
+   },
+   "diff_mean": -0.001760793967844879,
+   "diff_t": -1.3604123174003222,
+   "corr_with_composite": 0.5078297737214285,
+   "tier1": false,
+   "tier2": false
+  },
+  "M4": {
+   "ls": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.0030900374066197248,
+    "ann_return": 0.03771717512443984,
+    "ann_vol": 0.06517784026964311,
+    "sharpe": 0.5689118989833587,
+    "t_nw": 1.7598622276562277,
+    "max_dd": -0.11233249420236979,
+    "hit_rate": 0.5384615384615384,
+    "turnover": 0.8851325811902762
+   },
+   "lo": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.0011481637932858667,
+    "ann_return": 0.013865305859930732,
+    "ann_vol": 0.03377348556372674,
+    "sharpe": 0.4079521343283606,
+    "t_nw": 1.2798799354165338,
+    "max_dd": -0.07074925887994665,
+    "hit_rate": 0.5076923076923077,
+    "turnover": 0.44386291788443705
+   },
+   "dsr_ls": 0.18387852782972636,
+   "per_index": {
+    "sp500": {
+     "mean": 0.0019635765080863636,
+     "sharpe": 0.3154935709146177,
+     "t": 1.0588410275909124
+    },
+    "sp400": {
+     "mean": 0.004516077083237859,
+     "sharpe": 0.699320121350807,
+     "t": 2.2808891940472424
+    },
+    "sp600": {
+     "mean": 0.0045191671957759355,
+     "sharpe": 0.722312902004213,
+     "t": 1.4842122273247984
+    }
+   },
+   "diff_mean": -0.001006994801331993,
+   "diff_t": -0.792158881527518,
+   "corr_with_composite": 0.5685714342898348,
+   "tier1": false,
+   "tier2": false
+  }
+ },
+ "folds": [
+  {
+   "year": 2016,
+   "n_train": 39772,
+   "n_test": 7127,
+   "screened": [
+    "item_801_12m",
+    "net_share_issuance",
+    "dollar_vol_21",
+    "net_share_issuance_3y",
+    "filing_8k_intensity",
+    "ind_adj_net_issuance",
+    "acquisition_8k_12m",
+    "seasonality_same_month",
+    "fcf_yield",
+    "capex_to_depreciation",
+    "tenk_log_words",
+    "text_uniqueness"
+   ],
+   "t": {
+    "item_801_12m": -3.173851840607942,
+    "net_share_issuance": -3.1456225020900135,
+    "dollar_vol_21": -2.8243960605278575,
+    "net_share_issuance_3y": -2.771614286157669,
+    "filing_8k_intensity": -2.7458833171971007,
+    "ind_adj_net_issuance": -2.7107903508778857,
+    "acquisition_8k_12m": -2.5220786936763284,
+    "seasonality_same_month": -2.3976103583713964,
+    "fcf_yield": 2.3793289084607805,
+    "capex_to_depreciation": -2.361399696339445,
+    "tenk_log_words": -1.9518485533164163,
+    "text_uniqueness": 1.9411741127889317
+   },
+   "ic": {
+    "M1": 0.045408679057443606,
+    "M2": 0.03163941233685089,
+    "M3": 0.045872577491549583,
+    "M4": 0.0465948162726142,
+    "comp": 0.021802257531425256
+   }
+  },
+  {
+   "year": 2017,
+   "n_train": 46845,
+   "n_test": 7704,
+   "screened": [
+    "dollar_vol_21",
+    "item_801_12m",
+    "seasonality_same_month",
+    "fcf_yield",
+    "net_share_issuance",
+    "capex_to_depreciation",
+    "ind_adj_net_issuance",
+    "acquisition_8k_12m",
+    "net_share_issuance_3y",
+    "filing_8k_intensity",
+    "ind_adj_fcf_yield",
+    "insider_net_buy_shares_12m"
+   ],
+   "t": {
+    "dollar_vol_21": -3.059570631076544,
+    "item_801_12m": -2.9844765199053476,
+    "seasonality_same_month": -2.8794492270090926,
+    "fcf_yield": 2.595507502499292,
+    "net_share_issuance": -2.581878531917997,
+    "capex_to_depreciation": -2.5199968651894156,
+    "ind_adj_net_issuance": -2.3472170978389846,
+    "acquisition_8k_12m": -2.23259506195671,
+    "net_share_issuance_3y": -2.231171940935715,
+    "filing_8k_intensity": -2.1201259828345327,
+    "ind_adj_fcf_yield": 2.098711775952698,
+    "insider_net_buy_shares_12m": 2.081758069971278
+   },
+   "ic": {
+    "M1": -0.01982369984553946,
+    "M2": 0.03346526403098487,
+    "M3": -0.026464937934245564,
+    "M4": -0.02114460449512921,
+    "comp": 0.041499167611091285
+   }
+  },
+  {
+   "year": 2018,
+   "n_train": 54437,
+   "n_test": 8104,
+   "screened": [
+    "item_801_12m",
+    "dollar_vol_21",
+    "net_share_issuance_3y",
+    "net_share_issuance",
+    "seasonality_same_month",
+    "bollinger_pos",
+    "capex_intensity",
+    "acquisition_8k_12m",
+    "rev_1w",
+    "ind_adj_net_issuance",
+    "filing_8k_intensity",
+    "capex_to_depreciation"
+   ],
+   "t": {
+    "item_801_12m": -2.8892444035449816,
+    "dollar_vol_21": -2.7233715986416125,
+    "net_share_issuance_3y": -2.5830497158679204,
+    "net_share_issuance": -2.577088479005302,
+    "seasonality_same_month": -2.497533101272522,
+    "bollinger_pos": -2.3346372551913346,
+    "capex_intensity": -2.287650877473178,
+    "acquisition_8k_12m": -2.2813852608100498,
+    "rev_1w": -2.257716515874819,
+    "ind_adj_net_issuance": -2.1888672357874253,
+    "filing_8k_intensity": -2.1581478933723934,
+    "capex_to_depreciation": -2.1133418418915606
+   },
+   "ic": {
+    "M1": -0.004754260322979416,
+    "M2": -0.0026864591080079624,
+    "M3": 0.0008121515253043226,
+    "M4": -0.0018340988158141054,
+    "comp": -0.024405540035688202
+   }
+  },
+  {
+   "year": 2019,
+   "n_train": 62462,
+   "n_test": 8427,
+   "screened": [
+    "item_801_12m",
+    "seasonality_same_month",
+    "filing_8k_intensity",
+    "bollinger_pos",
+    "acquisition_8k_12m",
+    "dollar_vol_21",
+    "net_share_issuance_3y",
+    "capex_to_depreciation",
+    "net_share_issuance",
+    "deferred_revenue_growth",
+    "ind_adj_net_issuance",
+    "rev_1w"
+   ],
+   "t": {
+    "item_801_12m": -3.202666740919156,
+    "seasonality_same_month": -2.6149443936362324,
+    "filing_8k_intensity": -2.330787149837663,
+    "bollinger_pos": -2.320633215002374,
+    "acquisition_8k_12m": -2.25553084017296,
+    "dollar_vol_21": -2.2157927097075962,
+    "net_share_issuance_3y": -2.177755271080419,
+    "capex_to_depreciation": -2.1339709745403592,
+    "net_share_issuance": -2.1272925512952647,
+    "deferred_revenue_growth": 2.1212730994713156,
+    "ind_adj_net_issuance": -2.067453763699194,
+    "rev_1w": -2.0651628533024335
+   },
+   "ic": {
+    "M1": 0.01046776782120091,
+    "M2": 0.05495679818672008,
+    "M3": 0.021341694249872988,
+    "M4": 0.020489614724287238,
+    "comp": 0.024673368062917377
+   }
+  },
+  {
+   "year": 2020,
+   "n_train": 70825,
+   "n_test": 8757,
+   "screened": [
+    "item_801_12m",
+    "seasonality_same_month",
+    "deferred_revenue_growth",
+    "bollinger_pos",
+    "filing_8k_intensity",
+    "acquisition_8k_12m",
+    "net_share_issuance_3y",
+    "net_share_issuance",
+    "capex_to_depreciation",
+    "dollar_vol_21",
+    "s8_filings_12m",
+    "ind_adj_profitability"
+   ],
+   "t": {
+    "item_801_12m": -3.209024703270118,
+    "seasonality_same_month": -3.039041860170877,
+    "deferred_revenue_growth": 2.5918493889630074,
+    "bollinger_pos": -2.583089616422844,
+    "filing_8k_intensity": -2.4882935814446188,
+    "acquisition_8k_12m": -2.2152293172447606,
+    "net_share_issuance_3y": -2.1244283963345225,
+    "net_share_issuance": -2.1221832317746303,
+    "capex_to_depreciation": -2.0853109451838625,
+    "dollar_vol_21": -2.0829781169159585,
+    "s8_filings_12m": 2.073214377136467,
+    "ind_adj_profitability": 1.9986125572230231
+   },
+   "ic": {
+    "M1": -0.009812572286983156,
+    "M2": -0.03866918614582691,
+    "M3": 0.002757023149760899,
+    "M4": 0.005737612740477474,
+    "comp": 0.016678935596636957
+   }
+  },
+  {
+   "year": 2021,
+   "n_train": 79547,
+   "n_test": 13224,
+   "screened": [
+    "item_801_12m",
+    "deferred_revenue_growth",
+    "bollinger_pos",
+    "filing_8k_intensity",
+    "text_uniqueness",
+    "ind_adj_profitability",
+    "tenk_log_words",
+    "seasonality_same_month",
+    "acquisition_8k_12m",
+    "net_share_issuance_3y",
+    "s8_filings_12m",
+    "capex_to_depreciation"
+   ],
+   "t": {
+    "item_801_12m": -3.1122406069667665,
+    "deferred_revenue_growth": 2.805999541990342,
+    "bollinger_pos": -2.484103583036251,
+    "filing_8k_intensity": -2.3157788102076045,
+    "text_uniqueness": 2.297681162910797,
+    "ind_adj_profitability": 2.279997307980519,
+    "tenk_log_words": -2.2764041435336244,
+    "seasonality_same_month": -2.2689403678851194,
+    "acquisition_8k_12m": -2.0498430366189435,
+    "net_share_issuance_3y": -1.958240434054994,
+    "s8_filings_12m": 1.9405967145796459,
+    "capex_to_depreciation": -1.9181800314912352
+   },
+   "ic": {
+    "M1": 0.004631082898441794,
+    "M2": -0.006446796313349205,
+    "M3": -0.0021876912788572588,
+    "M4": 0.001896017770816909,
+    "comp": 0.0473830174431693
+   }
+  },
+  {
+   "year": 2022,
+   "n_train": 91866,
+   "n_test": 14496,
+   "screened": [
+    "item_801_12m",
+    "deferred_revenue_growth",
+    "bollinger_pos",
+    "net_share_issuance_3y",
+    "net_share_issuance",
+    "acquisition_8k_12m",
+    "filing_8k_intensity",
+    "ind_adj_profitability",
+    "seasonality_same_month",
+    "text_uniqueness",
+    "tenk_log_words",
+    "s8_filings_12m"
+   ],
+   "t": {
+    "item_801_12m": -2.9244233685394168,
+    "deferred_revenue_growth": 2.8364649221446663,
+    "bollinger_pos": -2.3313356851030607,
+    "net_share_issuance_3y": -2.3253078080379477,
+    "net_share_issuance": -2.256448421350356,
+    "acquisition_8k_12m": -2.211503390405326,
+    "filing_8k_intensity": -2.1835290228967295,
+    "ind_adj_profitability": 2.10700743650585,
+    "seasonality_same_month": -2.099212961828252,
+    "text_uniqueness": 2.075993750237478,
+    "tenk_log_words": -2.072845324223553,
+    "s8_filings_12m": 2.0362175468731616
+   },
+   "ic": {
+    "M1": 0.028425580132251372,
+    "M2": 0.00500896788488935,
+    "M3": 0.02026829249064119,
+    "M4": 0.020335060650616733,
+    "comp": 0.03485300956623608
+   }
+  },
+  {
+   "year": 2023,
+   "n_train": 106285,
+   "n_test": 15122,
+   "screened": [
+    "item_801_12m",
+    "net_share_issuance",
+    "deferred_revenue_growth",
+    "net_share_issuance_3y",
+    "bollinger_pos",
+    "acquisition_8k_12m",
+    "ind_adj_profitability",
+    "ind_adj_net_issuance",
+    "buyback_yield",
+    "fcf_yield",
+    "rsi_14",
+    "filing_8k_intensity"
+   ],
+   "t": {
+    "item_801_12m": -2.736390803052586,
+    "net_share_issuance": -2.691404469506916,
+    "deferred_revenue_growth": 2.644857942917449,
+    "net_share_issuance_3y": -2.642927938960268,
+    "bollinger_pos": -2.4940932312275415,
+    "acquisition_8k_12m": -2.4254719928695363,
+    "ind_adj_profitability": 2.3423607220434315,
+    "ind_adj_net_issuance": -2.2553425105676164,
+    "buyback_yield": 2.1227680716194506,
+    "fcf_yield": 2.0646211180018383,
+    "rsi_14": -2.0619140316655447,
+    "filing_8k_intensity": -2.0128922227835617
+   },
+   "ic": {
+    "M1": 0.06777561093332,
+    "M2": 0.060168865289039676,
+    "M3": 0.07194246014893016,
+    "M4": 0.07226386955834112,
+    "comp": 0.06551219152650496
+   }
+  },
+  {
+   "year": 2024,
+   "n_train": 121282,
+   "n_test": 15705,
+   "screened": [
+    "net_share_issuance_3y",
+    "net_share_issuance",
+    "item_801_12m",
+    "deferred_revenue_growth",
+    "ind_adj_net_issuance",
+    "ind_adj_profitability",
+    "bollinger_pos",
+    "buyback_yield",
+    "acquisition_8k_12m",
+    "tenk_log_words",
+    "filing_8k_intensity",
+    "operating_profitability"
+   ],
+   "t": {
+    "net_share_issuance_3y": -3.2352843850266955,
+    "net_share_issuance": -3.230142831914342,
+    "item_801_12m": -2.935533431818223,
+    "deferred_revenue_growth": 2.8796290467668015,
+    "ind_adj_net_issuance": -2.715905180420422,
+    "ind_adj_profitability": 2.6338240132149076,
+    "bollinger_pos": -2.5829810471079053,
+    "buyback_yield": 2.48728287967057,
+    "acquisition_8k_12m": -2.4824879116953564,
+    "tenk_log_words": -2.398354406998734,
+    "filing_8k_intensity": -2.3477704020829804,
+    "operating_profitability": 2.3426497971497153
+   },
+   "ic": {
+    "M1": -0.020754551701489158,
+    "M2": 0.010206508427598527,
+    "M3": -0.009045060962117673,
+    "M4": -0.006654546410875247,
+    "comp": 0.00816489470396039
+   }
+  },
+  {
+   "year": 2025,
+   "n_train": 136896,
+   "n_test": 16259,
+   "screened": [
+    "deferred_revenue_growth",
+    "net_share_issuance_3y",
+    "net_share_issuance",
+    "ind_adj_profitability",
+    "acquisition_8k_12m",
+    "ind_adj_net_issuance",
+    "item_801_12m",
+    "operating_profitability",
+    "bollinger_pos",
+    "issuance_persistence",
+    "filing_8k_intensity",
+    "buyback_yield"
+   ],
+   "t": {
+    "deferred_revenue_growth": 3.3080551403534635,
+    "net_share_issuance_3y": -3.2118925375578185,
+    "net_share_issuance": -3.061332225989951,
+    "ind_adj_profitability": 2.708984494085579,
+    "acquisition_8k_12m": -2.6959943955208305,
+    "ind_adj_net_issuance": -2.6176698259948874,
+    "item_801_12m": -2.443558846943555,
+    "operating_profitability": 2.415089814644939,
+    "bollinger_pos": -2.297876740177565,
+    "issuance_persistence": -2.292568753622604,
+    "filing_8k_intensity": -2.291998024458397,
+    "buyback_yield": 2.2082048039531728
+   },
+   "ic": {
+    "M1": -0.005708543902114696,
+    "M2": -0.02770918608938443,
+    "M3": -0.0049552173237664655,
+    "M4": -0.004907022377885091,
+    "comp": 0.010910138624681496
+   }
+  },
+  {
+   "year": 2026,
+   "n_train": 153048,
+   "n_test": 16807,
+   "screened": [
+    "deferred_revenue_growth",
+    "net_share_issuance_3y",
+    "net_share_issuance",
+    "ind_adj_net_issuance",
+    "acquisition_8k_12m",
+    "buyback_yield",
+    "filing_delay",
+    "ind_adj_profitability",
+    "operating_profitability",
+    "filing_8k_intensity",
+    "issuance_persistence",
+    "bollinger_pos"
+   ],
+   "t": {
+    "deferred_revenue_growth": 3.448168994548127,
+    "net_share_issuance_3y": -3.225678254583399,
+    "net_share_issuance": -3.114319175731146,
+    "ind_adj_net_issuance": -2.7525356508615015,
+    "acquisition_8k_12m": -2.679699949822915,
+    "buyback_yield": 2.337089588983639,
+    "filing_delay": -2.3255616835438415,
+    "ind_adj_profitability": 2.179926740658722,
+    "operating_profitability": 2.071587243277323,
+    "filing_8k_intensity": -2.055504924660893,
+    "issuance_persistence": -2.04793318427561,
+    "bollinger_pos": -2.004013481602339
+   },
+   "ic": {
+    "M1": 0.032794666724911006,
+    "M2": 0.045027209162632253,
+    "M3": 0.03343868405530778,
+    "M4": 0.03409026503323823,
+    "comp": 0.036470847650043756
+   }
+  }
+ ]
+}

@@ -1202,6 +1202,29 @@ Trials: **865**.
 
 ---
 
+## 6p. ML round 1: pooled breadth does not rescue machine learning
+
+Pre-registered in `docs/PREREGISTRATION_ml_round1.md`. Four fixed models:
+Ridge, LightGBM on all 140 features, monotone LightGBM, and LightGBM
+seeded with the composite. They were trained walk-forward (yearly, with a
+2-month purge and embargo) on the platform's pooled point-in-time S&P
+500/400/600 histories, and scored in the platform's own long-short book.
+
+| | Sharpe | t | Diff vs composite t |
+|---|---|---|---|
+| M1 Ridge (12 screened) | 0.36 | 1.14 | −1.55 |
+| M2 LightGBM (140) | 0.15 | 0.53 | −1.34 |
+| M3 LightGBM monotone (12) | 0.44 | 1.37 | −1.36 |
+| M4 composite-plus | 0.57 | 1.76 | −0.79 |
+| Composite, no fit | **0.96** | **3.11** | |
+
+**Null.** None reaches the pre-stated t ≥ 2.50, and all lose to the
+composite. Wider cross-sections did not fix the problem found in §3. The
+binding limit is the number of months, and a model with freedom to choose
+features spends it on noise. The in-fold screen chose an 8-K "other
+events" count and seasonality before it found the composite's components.
+Trials: **875**.
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same

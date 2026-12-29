@@ -121,3 +121,28 @@ Honestly, little. Earlier ML lost to an equal-weight average. M2 is the
 most likely to overfit. M4 can at best add a little to the composite. A
 null here is the most likely single outcome. It is worth running because
 pooled breadth is the one input earlier rounds never had.
+
+---
+
+## Result (2026-12-29): null. No model reaches Tier 1.
+
+172,675 pooled stock-months, 140 features, 11 yearly folds (2016–2026).
+Long-short banded book, net of costs, over the same test months:
+
+| | Sharpe | NW t | Diff vs composite (per month) | Diff t | Corr with composite |
+|---|---|---|---|---|---|
+| M1 Ridge, 12 screened | 0.36 | 1.14 | −0.20% | −1.55 | 0.52 |
+| M2 LightGBM, all 140 | 0.15 | 0.53 | −0.28% | −1.34 | 0.30 |
+| M3 LightGBM monotone, 12 | 0.44 | 1.37 | −0.18% | −1.36 | 0.51 |
+| M4 composite-plus | 0.57 | 1.76 | −0.10% | −0.79 | 0.57 |
+| Composite (no fit) | **0.96** | **3.11** | | | |
+
+- All four are below the composite. The more freedom a model had, the
+  worse it did: M2, with all 140 features, is worst. M4, which starts from
+  the composite, is closest.
+- The in-fold screen kept noisy features: an 8-K "other events" count,
+  same-month seasonality and dollar volume led several early folds. Only
+  from 2022 did it settle on the composite's own components.
+- Composite IC was positive in 10 of 11 test years. The models' IC was
+  positive in 5 to 7.
+- No challenger book is added. Trials 875.
