@@ -146,3 +146,36 @@ Long-short banded book, net of costs, over the same test months:
 - Composite IC was positive in 10 of 11 test years. The models' IC was
   positive in 5 to 7.
 - No challenger book is added. Trials 875.
+
+---
+
+## Amendment A (2026-12-29, user decision): M4 as a forward-only challenger
+
+The user chose to run the best round-1 model as a live paper book rather
+than start a new backtest round. This does not change the round-1 verdict:
+M4 failed Tier 1, and nothing here claims otherwise.
+
+**What runs.**
+- Each month, M4 is retrained on the round-1 schedule. The model for year
+  Y trains on all labelled rows dated before Jan 1 of Y minus 2 months.
+  Settings and the in-fold screen are unchanged.
+- It scores the live universe. Its prediction, as a percentile within each
+  index, feeds the platform's banded, pooled long-short book.
+- The book is recorded to `results/platform/books/challenger_m4/<date>.csv`
+  and scored forward exactly as the default book is.
+- It is display-only. No money is sized on it, and the dashboard labels it
+  as having failed its backtest.
+
+**Decision rule, fixed now.**
+- After **24** scored monthly books, compute the paired difference
+  (challenger long-short − default long-short) over those months.
+- If its t ≥ 2.0, the challenger replaces the default long-short score.
+- Otherwise the composite stays and the challenger is retired.
+- Before 24 months, nothing is decided, whatever the numbers look like.
+- The decision adds 1 trial when it is made. Running the paper book adds
+  none, because forward data is not a search.
+
+**Power, stated plainly.** Round 1 measured the gap at −0.10% a month. A
+24-month forward test can detect only a gap of roughly +0.8% a month or
+more. Most likely the composite stays. The value is in seeing a fully
+specified ML model run live, not in an expected switch.
