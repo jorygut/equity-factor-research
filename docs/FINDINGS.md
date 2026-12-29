@@ -1246,6 +1246,25 @@ Pre-registered in `docs/PREREGISTRATION_ftd_late_filing.md`, after ML round
 
 Trials: **887**.
 
+## 6r. T8: a valid ML vol model that does not improve the book
+
+The §7 LightGBM vol model, retrained walk-forward on the pooled platform
+histories:
+- Out-of-sample R² on log vol is **0.50**, against 0.35 for trailing 63-day
+  vol.
+- QLIKE is 0.338 against 0.433.
+
+This is the project's one ML model that clearly beats its simple
+benchmark out of sample.
+
+Using it to size positions (inverse forecast vol, capped at 3× equal
+weight) was pre-registered as platform T8. Results:
+- Long-short Sharpe 0.963 → 0.970 (paired t 0.60). Below the +0.05 bar.
+- Long-only active Sharpe 0.791 → 0.520. It tilts the book toward quiet
+  names against an equal-weight benchmark.
+
+**Equal weight stays.** Trials: **891**.
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same

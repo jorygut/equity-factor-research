@@ -466,3 +466,24 @@ turnover, and t of the paired monthly difference.
 
 **Trials:** +4 (ML-vol and trailing-vol × long-short and long-only),
 887 → 891.
+
+**T8 result (2026-12-29).**
+
+The vol model works out of sample on the pooled S&P 500/400/600 test rows
+(2016–2026, 138k rows):
+
+| | R² log vol | QLIKE |
+|---|---|---|
+| LightGBM | **0.50** | **0.338** |
+| Trailing 63d | 0.35 | 0.433 |
+
+The sizing does not help:
+
+| Book | Equal | ML-vol | Trailing-vol | Decision |
+|---|---|---|---|---|
+| Long-short Sharpe | 0.963 | 0.970 (diff t 0.60) | 0.935 | **equal** (+0.007 < 0.05) |
+| Long-only active Sharpe | 0.791 | 0.520 (diff t −1.82) | 0.519 | **equal** |
+
+Long-only is hurt because inverse-vol weights tilt the book toward quiet
+names, and its benchmark is the equal-weight index. Equal weight stays for
+every book. Trials 891.

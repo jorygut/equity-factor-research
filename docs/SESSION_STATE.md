@@ -4,7 +4,7 @@ Last updated **2026-12-27** (evening). 348 tests passing
 (`.venv/bin/python -m pytest`, ~2 min). Commits from this session are
 local and not yet pushed.
 
-**220 features · 887 trials · 10 asset classes.** Data refreshed through
+**220 features · 891 trials · 10 asset classes.** Data refreshed through
 **2026-12-24** (`data/processed/sample_end.txt`).
 
 ---
@@ -21,7 +21,7 @@ unchanged, as a **banded, share-checked, equal-weight book pooled across
 the S&P 500/400/600**. Every book choice was pre-registered
 (`PREREGISTRATION_platform.md`, FINDINGS §6j).
 
-| Book | Net ann. | Sharpe | t | Max DD | Deflated Sharpe (887 trials) |
+| Book | Net ann. | Sharpe | t | Max DD | Deflated Sharpe (891 trials) |
 |---|---|---|---|---|---|
 | Long-only, vs its equal-weighted index | +2.2% | 0.75 | 2.8 | −6.3% | 0.37 |
 | Long-short | +5.0% | 0.93 | 3.8 | −9.4% | 0.63 |
@@ -47,6 +47,15 @@ the S&P 500/400/600**. Every book choice was pre-registered
   it no worse than the S&P 500/400 over 2021-03 onward (long-short
   difference t −0.89), so it stays, although on its own it is not
   significant (t 1.4). Do not revisit without new data.
+- **ML (2026-12-29):** the user wants a valid ML model in the platform.
+  - Round 1 (`docs/PREREGISTRATION_ml_round1.md`, `src/models/ml_round1.py`):
+    four return models on pooled PIT histories all lost to the composite.
+    The best was 0.57 against 0.96.
+  - The FTD and late-filing feature families are clean nulls.
+  - T8 (`src/platform/vol_sizing.py`): the ML vol model is valid (R² 0.50
+    against 0.35), but inverse-vol sizing does not beat equal weight.
+  - Any further ML round needs its own pre-registration and trial budget.
+    Do not re-run round 1 with tweaks.
 - **Ledger:** `results/platform/books/<date>.csv` is append-only. Commit it
   each month. It holds 2026-12-14 and 2026-12-24 so far. The 100-name
   book is recorded separately, under `books/top100/`.

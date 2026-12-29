@@ -36,10 +36,11 @@ HORIZON = 21          # forecast realized vol over the next ~month
 MIN_TRAIN = 252 * 4
 
 
-def build_vol_panel(horizon: int = HORIZON) -> pd.DataFrame:
-    """Per-stock HAR features and the forward realized volatility target."""
+def build_vol_panel(horizon: int = HORIZON, ctx=None) -> pd.DataFrame:
+    """Per-stock HAR features and the forward realized volatility target.
+    `ctx` defaults to the S&P 500 context; pass the mid/small one to cover it."""
     from src.features.engine import FeatureContext
-    ctx = FeatureContext.build()
+    ctx = ctx or FeatureContext.build()
     r = ctx.ret
     r2 = r ** 2
 
@@ -100,6 +101,18 @@ def build_vol_panel(horizon: int = HORIZON) -> pd.DataFrame:
     return df
 
 
+ML_COLS = ["rv_d", "rv_w", "rv_m", "rv_q", "jump_share", "semi_share", "volvol", "vix", "vix_ts"]
+
+
+def lgbm():
+    """The LightGBM vol model's fixed settings (also used by platform T8)."""
+    import lightgbm as lgb
+    return lgb.LGBMRegressor(num_leaves=31, max_depth=6, learning_rate=0.05,
+                             n_estimators=300, min_child_samples=100,
+                             subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
+                             reg_lambda=5.0, verbose=-1, n_jobs=4, random_state=SEED)
+
+
 def qlike(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     """QLIKE loss on variances. Robust to variance being latent (Patton 2011)."""
     vt, vp = y_true ** 2, np.maximum(y_pred ** 2, 1e-10)
@@ -156,10 +169,7 @@ def run(horizon: int = HORIZON) -> pd.DataFrame:
 
         Xtr = tr[ml_cols].fillna(tr[ml_cols].median())
         Xte = te[ml_cols].fillna(tr[ml_cols].median())
-        g = lgb.LGBMRegressor(num_leaves=31, max_depth=6, learning_rate=0.05,
-                              n_estimators=300, min_child_samples=100,
-                              subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
-                              reg_lambda=5.0, verbose=-1, n_jobs=4, random_state=SEED)
+        g = lgbm()
         g.fit(Xtr, np.log(tr["target"].clip(lower=1e-6)))
         preds["LGBM"].append(pd.Series(np.exp(g.predict(Xte)), index=te.index, name="p"))
 
