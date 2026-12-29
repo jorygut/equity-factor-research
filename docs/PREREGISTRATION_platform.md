@@ -417,3 +417,52 @@ NW t −0.89, so the S&P 600 **stays in the default book**. Long-only
 (reported only): −0.21% a month, t −1.32. Pooled without the S&P 600
 (descriptive): long-short 0.97 (t 4.00) against 0.93; long-only 0.83 (t 3.06)
 against 0.75. Trials 871.
+
+---
+
+## Amendment 9 / T8 (2026-12-29, before computing): ML volatility forecasts for position sizing
+
+**Why.** ML lost on return prediction (FINDINGS §3, §6p). Volatility is
+the one target where it beat its classical benchmark here: LightGBM's
+out-of-sample R² on log volatility was 0.47, against 0.42 for HAR (§7).
+Every book is equal-weighted now, so a high-volatility name carries as
+much risk budget as a quiet one. Weighting by inverse forecast volatility
+is the standard use of a vol forecast. It changes how much of each name is
+held, never which names are held.
+
+**Vol model (fixed).**
+- `src/options/vol_forecast.py` LightGBM, unchanged:
+  - features rv_d, rv_w, rv_m, rv_q, jump_share, semi_share, volvol, vix,
+    vix_ts
+  - target log of forward 21-day realised vol
+  - same hyperparameters
+- Built for the S&P 500 context and the mid/small context alike. Trained
+  on both pooled, restricted to platform history rows.
+- Walk-forward by year, test years 2016–2026. Each year trains on rows
+  dated at least 2 months before it starts.
+
+**Benchmark vol (fixed).** Trailing 63-day realised vol (rv_q). This asks
+whether the ML forecast adds anything beyond the simplest estimate.
+
+**Weights.**
+- Within each date and leg of the pooled book: w_i ∝ 1/σ̂_i.
+- Capped at 3× the leg's equal weight, then renormalised so each leg's
+  gross is unchanged.
+- A missing σ̂ gets the leg's median.
+- Names, banding and costs are unchanged.
+- The equal-weight book is scored over the same months (2016–2026).
+
+**Decision (the long-short book is primary).** ML-vol weighting becomes the
+default for a book if both:
+1. Its net Sharpe beats equal weight by ≥ 0.05.
+2. Its net Sharpe is ≥ the trailing-vol book's.
+
+If (1) holds but (2) fails, trailing-vol weighting is adopted instead,
+since it is simpler and no worse. The same rule is applied separately to
+the long-only book. The 100-name book follows the long-only decision.
+
+**Reported:** the vol models' R² and QLIKE on the pooled test rows,
+turnover, and t of the paired monthly difference.
+
+**Trials:** +4 (ML-vol and trailing-vol × long-short and long-only),
+887 → 891.
