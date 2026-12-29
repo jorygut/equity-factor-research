@@ -1265,6 +1265,30 @@ weight) was pre-registered as platform T8. Results:
 
 **Equal weight stays.** Trials: **891**.
 
+## 6s. ML round 2: longer training horizons make it worse
+
+`docs/PREREGISTRATION_ml_round2.md`. Round-1 designs were trained on 63-
+and 126-day return ranks and traded monthly:
+
+| | Sharpe | t |
+|---|---|---|
+| Composite-plus, 63d | 0.31 | 0.97 |
+| Composite-plus, 126d | 0.15 | 0.45 |
+| Monotone, 63d | 0.24 | 0.71 |
+| Composite | **0.96** | **3.11** |
+
+**Null.** Across two pre-registered rounds and seven fitted return models,
+none comes near the composite.
+- The models' yearly IC flips sign with the regime. All of them chase
+  whichever features led in their training window.
+- The composite's two features were confirmed on data they were not
+  chosen on, and they hold their sign.
+
+The return-prediction ML line is closed here. The forward M4 challenger
+(§6p amendment A) is its live test.
+
+Trials: **894**.
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same

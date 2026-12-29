@@ -4,7 +4,7 @@ Last updated **2026-12-27** (evening). 348 tests passing
 (`.venv/bin/python -m pytest`, ~2 min). Commits from this session are
 local and not yet pushed.
 
-**220 features · 891 trials · 10 asset classes.** Data refreshed through
+**220 features · 894 trials · 10 asset classes.** Data refreshed through
 **2026-12-24** (`data/processed/sample_end.txt`).
 
 ---
@@ -21,7 +21,7 @@ unchanged, as a **banded, share-checked, equal-weight book pooled across
 the S&P 500/400/600**. Every book choice was pre-registered
 (`PREREGISTRATION_platform.md`, FINDINGS §6j).
 
-| Book | Net ann. | Sharpe | t | Max DD | Deflated Sharpe (891 trials) |
+| Book | Net ann. | Sharpe | t | Max DD | Deflated Sharpe (894 trials) |
 |---|---|---|---|---|---|
 | Long-only, vs its equal-weighted index | +2.2% | 0.75 | 2.8 | −6.3% | 0.37 |
 | Long-short | +5.0% | 0.93 | 3.8 | −9.4% | 0.63 |
@@ -58,6 +58,8 @@ the S&P 500/400/600**. Every book choice was pre-registered
     `src/platform/challenger.py`, with books in `books/challenger_m4/`
     (first one 2026-12-24, due 2027-01-25). The decision comes after 24
     scored months: it replaces the composite only if the paired t ≥ 2.0.
+  - Round 2 (63/126-day targets) is null and worse than round 1. The
+    return-ML line is closed; the M4 forward challenger is its live test.
   - Any further ML round needs its own pre-registration and trial budget.
     Do not re-run round 1 with tweaks.
 - **Ledger:** `results/platform/books/<date>.csv` is append-only. Commit it

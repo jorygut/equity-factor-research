@@ -68,3 +68,25 @@ Modestly better than round 1, probably still below the composite. The
 composite already uses the two features that matter most, and a model
 can only add something if the other 138 contain something the composite
 lacks. Rounds 1 and §6q say they mostly don't.
+
+---
+
+## Result (2026-12-29): null, and worse than round 1
+
+| | Target | LS Sharpe | t | Diff vs composite t | Corr with composite |
+|---|---|---|---|---|---|
+| R2a composite-plus | 63d | 0.31 | 0.97 | −0.59 | 0.47 |
+| R2b composite-plus | 126d | 0.15 | 0.45 | −1.82 | 0.52 |
+| R2c monotone, screened | 63d | 0.24 | 0.71 | −0.79 | 0.38 |
+| Composite (no fit) | | **0.96** | **3.11** | | |
+
+- None reaches Tier 1. No challenger is added.
+- Yearly IC swings with the market regime: strongly positive in 2016,
+  2019, 2023 and 2026, negative in 2017, 2020–22 and 2025. All three
+  models swing together. They learn whichever features led in the
+  training years, and that changes from regime to regime.
+- A longer target made things worse, not better. The 126-day model is the
+  weakest of the three. Overlapping labels shrink the effective sample
+  further, as the pre-registration warned.
+
+Trials: **894**.

@@ -1,0 +1,561 @@
+{
+ "results": {
+  "composite": {
+   "ls": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.004097032207951718,
+    "ann_return": 0.05028751101430373,
+    "ann_vol": 0.05107206944956019,
+    "sharpe": 0.9626472360587689,
+    "t_nw": 3.11191663612095,
+    "max_dd": -0.09887727227560639,
+    "hit_rate": 0.6307692307692307,
+    "turnover": 0.2710320879986084
+   }
+  },
+  "R2a": {
+   "ls": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.002691502559148581,
+    "ann_return": 0.032780462580384695,
+    "ann_vol": 0.10480902470296438,
+    "sharpe": 0.308160779105785,
+    "t_nw": 0.9667574755850628,
+    "max_dd": -0.26973801665922303,
+    "hit_rate": 0.5461538461538461,
+    "turnover": 0.5239667546436229
+   },
+   "per_index": {
+    "sp500": {
+     "mean": 0.002391692930899788,
+     "sharpe": 0.24376799025529988,
+     "t": 0.872455238744107
+    },
+    "sp400": {
+     "mean": 0.0025613673210167424,
+     "sharpe": 0.2709651922041591,
+     "t": 0.7699252139004616
+    },
+    "sp600": {
+     "mean": 0.005311296223442487,
+     "sharpe": 0.5527607371423005,
+     "t": 1.2569435684073262
+    }
+   },
+   "diff_mean": -0.0014055296488031368,
+   "diff_t": -0.5897335090783263,
+   "corr_with_composite": 0.47157169719719,
+   "tier1": false,
+   "tier2": false
+  },
+  "R2b": {
+   "ls": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.000898835988439363,
+    "ann_return": 0.010839513748206242,
+    "ann_vol": 0.07453465299617831,
+    "sharpe": 0.14471163985730767,
+    "t_nw": 0.4546633222727856,
+    "max_dd": -0.16118729145055732,
+    "hit_rate": 0.5307692307692308,
+    "turnover": 0.40901084542609256
+   },
+   "per_index": {
+    "sp500": {
+     "mean": 0.0012049152093612594,
+     "sharpe": 0.1641776606671915,
+     "t": 0.5895297806114628
+    },
+    "sp400": {
+     "mean": 0.0009890579296193776,
+     "sharpe": 0.1454439675117122,
+     "t": 0.4312524625976257
+    },
+    "sp600": {
+     "mean": 0.0009996282399099728,
+     "sharpe": 0.14788074406047488,
+     "t": 0.30432368746505767
+    }
+   },
+   "diff_mean": -0.0031981962195123544,
+   "diff_t": -1.8186211940987207,
+   "corr_with_composite": 0.5162231701018936,
+   "tier1": false,
+   "tier2": false
+  },
+  "R2c": {
+   "ls": {
+    "n_periods": 130,
+    "start": "2016-01-29",
+    "end": "2026-10-30",
+    "mean_month": 0.002093455857322334,
+    "ann_return": 0.02541274704922669,
+    "ann_vol": 0.10709928408386753,
+    "sharpe": 0.23456244831847645,
+    "t_nw": 0.7137829191891365,
+    "max_dd": -0.3077917346139577,
+    "hit_rate": 0.5153846153846153,
+    "turnover": 0.5295848966082128
+   },
+   "per_index": {
+    "sp500": {
+     "mean": 0.0020967565227985978,
+     "sharpe": 0.2115655022386418,
+     "t": 0.7233976967750892
+    },
+    "sp400": {
+     "mean": 0.0018213484743988895,
+     "sharpe": 0.18811421367107467,
+     "t": 0.5196559200020905
+    },
+    "sp600": {
+     "mean": 0.0045022872216702245,
+     "sharpe": 0.46026945248048223,
+     "t": 1.0358598423412286
+    }
+   },
+   "diff_mean": -0.0020035763506293827,
+   "diff_t": -0.7875397504746705,
+   "corr_with_composite": 0.3813274619982519,
+   "tier1": false,
+   "tier2": false
+  }
+ },
+ "folds": [
+  {
+   "year": 2016,
+   "R2a": {
+    "n_train": 38561,
+    "kept": [
+     "text_uniqueness",
+     "net_share_issuance_3y",
+     "ind_adj_net_issuance",
+     "seasonality_same_month",
+     "dollar_vol_21",
+     "filing_delay"
+    ],
+    "ic21": 0.06345313231682018
+   },
+   "R2b": {
+    "n_train": 36734,
+    "kept": [
+     "net_share_issuance_3y",
+     "text_uniqueness",
+     "filing_8k_intensity",
+     "filing_delay",
+     "net_share_issuance",
+     "textpeer_gap_1m"
+    ],
+    "ic21": 0.035419283039211734
+   },
+   "R2c": {
+    "n_train": 38561,
+    "kept": [
+     "text_uniqueness",
+     "net_share_issuance_3y",
+     "ind_adj_net_issuance",
+     "seasonality_same_month",
+     "dollar_vol_21",
+     "filing_delay"
+    ],
+    "ic21": 0.06408336224510967
+   }
+  },
+  {
+   "year": 2017,
+   "R2a": {
+    "n_train": 45571,
+    "kept": [
+     "dollar_vol_21",
+     "seasonality_same_month",
+     "text_uniqueness",
+     "filing_delay",
+     "bollinger_pos",
+     "capex_to_depreciation"
+    ],
+    "ic21": -0.017636341970159248
+   },
+   "R2b": {
+    "n_train": 43650,
+    "kept": [
+     "text_uniqueness",
+     "filing_delay",
+     "dollar_vol_21",
+     "ea_delay_vs_norm",
+     "ea_expected_month",
+     "filing_8k_intensity"
+    ],
+    "ic21": -0.018795012796952743
+   },
+   "R2c": {
+    "n_train": 45571,
+    "kept": [
+     "dollar_vol_21",
+     "seasonality_same_month",
+     "text_uniqueness",
+     "filing_delay",
+     "bollinger_pos",
+     "capex_to_depreciation"
+    ],
+    "ic21": -0.029246344248739887
+   }
+  },
+  {
+   "year": 2018,
+   "R2a": {
+    "n_train": 53011,
+    "kept": [
+     "filing_delay",
+     "text_uniqueness",
+     "dollar_vol_21",
+     "seasonality_same_month",
+     "capex_to_depreciation",
+     "net_share_issuance_3y"
+    ],
+    "ic21": 0.00896338345080548
+   },
+   "R2b": {
+    "n_train": 50847,
+    "kept": [
+     "ea_expected_month",
+     "filing_delay",
+     "ea_delay_vs_norm",
+     "dollar_vol_21",
+     "text_uniqueness",
+     "ind_adj_net_issuance"
+    ],
+    "ic21": -0.001722220593247091
+   },
+   "R2c": {
+    "n_train": 53011,
+    "kept": [
+     "filing_delay",
+     "text_uniqueness",
+     "dollar_vol_21",
+     "seasonality_same_month",
+     "capex_to_depreciation",
+     "net_share_issuance_3y"
+    ],
+    "ic21": 0.011232128603715487
+   }
+  },
+  {
+   "year": 2019,
+   "R2a": {
+    "n_train": 60953,
+    "kept": [
+     "value_x_creditregime",
+     "filing_delay",
+     "seasonality_same_month",
+     "text_uniqueness",
+     "net_share_issuance_3y",
+     "filing_8k_intensity"
+    ],
+    "ic21": 0.07218716826790982
+   },
+   "R2b": {
+    "n_train": 58653,
+    "kept": [
+     "filing_delay",
+     "ea_expected_month",
+     "net_share_issuance_3y",
+     "ind_adj_net_issuance",
+     "net_share_issuance",
+     "text_uniqueness"
+    ],
+    "ic21": 0.06363699675279168
+   },
+   "R2c": {
+    "n_train": 60953,
+    "kept": [
+     "value_x_creditregime",
+     "filing_delay",
+     "seasonality_same_month",
+     "text_uniqueness",
+     "net_share_issuance_3y",
+     "filing_8k_intensity"
+    ],
+    "ic21": 0.06933400275140773
+   }
+  },
+  {
+   "year": 2020,
+   "R2a": {
+    "n_train": 69239,
+    "kept": [
+     "value_x_creditregime",
+     "filing_delay",
+     "text_uniqueness",
+     "filing_8k_intensity",
+     "seasonality_same_month",
+     "net_share_issuance_3y"
+    ],
+    "ic21": -0.016824588739845416
+   },
+   "R2b": {
+    "n_train": 66865,
+    "kept": [
+     "filing_delay",
+     "text_uniqueness",
+     "value_x_creditregime",
+     "filing_8k_intensity",
+     "ind_adj_net_issuance",
+     "ea_expected_month"
+    ],
+    "ic21": 0.0005345155789897646
+   },
+   "R2c": {
+    "n_train": 69239,
+    "kept": [
+     "value_x_creditregime",
+     "filing_delay",
+     "text_uniqueness",
+     "filing_8k_intensity",
+     "seasonality_same_month",
+     "net_share_issuance_3y"
+    ],
+    "ic21": -0.022775878626016915
+   }
+  },
+  {
+   "year": 2021,
+   "R2a": {
+    "n_train": 77915,
+    "kept": [
+     "text_uniqueness",
+     "filing_delay",
+     "filing_8k_intensity",
+     "tenk_log_words",
+     "ind_adj_profitability",
+     "filing_delay_change"
+    ],
+    "ic21": -0.032305489085197425
+   },
+   "R2b": {
+    "n_train": 75386,
+    "kept": [
+     "filing_delay",
+     "text_uniqueness",
+     "filing_8k_intensity",
+     "ind_adj_profitability",
+     "operating_profitability",
+     "tenk_log_words"
+    ],
+    "ic21": -0.009143896331823602
+   },
+   "R2c": {
+    "n_train": 77915,
+    "kept": [
+     "text_uniqueness",
+     "filing_delay",
+     "filing_8k_intensity",
+     "tenk_log_words",
+     "ind_adj_profitability",
+     "filing_delay_change"
+    ],
+    "ic21": -0.040315159633614574
+   }
+  },
+  {
+   "year": 2022,
+   "R2a": {
+    "n_train": 89281,
+    "kept": [
+     "filing_delay",
+     "text_uniqueness",
+     "net_share_issuance_3y",
+     "ind_adj_profitability",
+     "value_x_creditregime",
+     "net_share_issuance"
+    ],
+    "ic21": -0.009631339597124774
+   },
+   "R2b": {
+    "n_train": 85364,
+    "kept": [
+     "filing_delay",
+     "ind_adj_profitability",
+     "text_uniqueness",
+     "operating_profitability",
+     "ea_expected_month",
+     "net_share_issuance_3y"
+    ],
+    "ic21": -0.0019976614457155283
+   },
+   "R2c": {
+    "n_train": 89281,
+    "kept": [
+     "filing_delay",
+     "text_uniqueness",
+     "net_share_issuance_3y",
+     "ind_adj_profitability",
+     "value_x_creditregime",
+     "net_share_issuance"
+    ],
+    "ic21": -0.009546463546233652
+   }
+  },
+  {
+   "year": 2023,
+   "R2a": {
+    "n_train": 103585,
+    "kept": [
+     "net_share_issuance_3y",
+     "net_share_issuance",
+     "filing_delay",
+     "ind_adj_profitability",
+     "value_x_creditregime",
+     "ind_adj_net_issuance"
+    ],
+    "ic21": 0.08380646715718108
+   },
+   "R2b": {
+    "n_train": 99502,
+    "kept": [
+     "filing_delay",
+     "ind_adj_profitability",
+     "ea_expected_month",
+     "net_share_issuance_3y",
+     "operating_profitability",
+     "net_share_issuance"
+    ],
+    "ic21": 0.06856518011843016
+   },
+   "R2c": {
+    "n_train": 103585,
+    "kept": [
+     "net_share_issuance_3y",
+     "net_share_issuance",
+     "filing_delay",
+     "ind_adj_profitability",
+     "value_x_creditregime",
+     "ind_adj_net_issuance"
+    ],
+    "ic21": 0.08357124344396417
+   }
+  },
+  {
+   "year": 2024,
+   "R2a": {
+    "n_train": 118422,
+    "kept": [
+     "net_share_issuance_3y",
+     "net_share_issuance",
+     "filing_delay",
+     "ind_adj_profitability",
+     "ind_adj_net_issuance",
+     "value_x_creditregime"
+    ],
+    "ic21": -0.0019856641066014983
+   },
+   "R2b": {
+    "n_train": 114080,
+    "kept": [
+     "filing_delay",
+     "ind_adj_profitability",
+     "net_share_issuance_3y",
+     "operating_profitability",
+     "ea_expected_month",
+     "net_share_issuance"
+    ],
+    "ic21": 0.0008303494760985873
+   },
+   "R2c": {
+    "n_train": 118422,
+    "kept": [
+     "net_share_issuance_3y",
+     "net_share_issuance",
+     "filing_delay",
+     "ind_adj_profitability",
+     "ind_adj_net_issuance",
+     "value_x_creditregime"
+    ],
+    "ic21": -0.007921304141163092
+   }
+  },
+  {
+   "year": 2025,
+   "R2a": {
+    "n_train": 133834,
+    "kept": [
+     "net_share_issuance_3y",
+     "filing_delay",
+     "net_share_issuance",
+     "ind_adj_profitability",
+     "ind_adj_net_issuance",
+     "value_x_creditregime"
+    ],
+    "ic21": -0.017790506300908848
+   },
+   "R2b": {
+    "n_train": 129207,
+    "kept": [
+     "filing_delay",
+     "ind_adj_profitability",
+     "net_share_issuance_3y",
+     "ea_expected_month",
+     "operating_profitability",
+     "net_share_issuance"
+    ],
+    "ic21": -0.014958860266058053
+   },
+   "R2c": {
+    "n_train": 133834,
+    "kept": [
+     "net_share_issuance_3y",
+     "filing_delay",
+     "net_share_issuance",
+     "ind_adj_profitability",
+     "ind_adj_net_issuance",
+     "value_x_creditregime"
+    ],
+    "ic21": -0.01618936313116987
+   }
+  },
+  {
+   "year": 2026,
+   "R2a": {
+    "n_train": 149823,
+    "kept": [
+     "filing_delay",
+     "net_share_issuance_3y",
+     "net_share_issuance",
+     "deferred_revenue_growth",
+     "ind_adj_net_issuance",
+     "value_x_creditregime"
+    ],
+    "ic21": 0.06058266978317785
+   },
+   "R2b": {
+    "n_train": 144962,
+    "kept": [
+     "filing_delay",
+     "net_share_issuance_3y",
+     "ea_expected_month",
+     "net_share_issuance",
+     "operating_profitability",
+     "ind_adj_profitability"
+    ],
+    "ic21": 0.025436375639321135
+   },
+   "R2c": {
+    "n_train": 149823,
+    "kept": [
+     "filing_delay",
+     "net_share_issuance_3y",
+     "net_share_issuance",
+     "deferred_revenue_growth",
+     "ind_adj_net_issuance",
+     "value_x_creditregime"
+    ],
+    "ic21": 0.059543028965072756
+   }
+  }
+ ]
+}

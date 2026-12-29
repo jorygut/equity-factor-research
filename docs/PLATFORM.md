@@ -67,9 +67,9 @@ through.
   about 8 years of live data to separate the strategy from zero
   (`src/models/paper_track.py`). The ledger exists to catch a break, not to
   confirm.
-- **891 trials.** The signal itself was confirmed on data it was not chosen
+- **894 trials.** The signal itself was confirmed on data it was not chosen
   on. Ignoring that confirmation, the deflated Sharpe gives the probability
-  that the book's Sharpe beats the best of 891 tries by luck alone (Bailey &
+  that the book's Sharpe beats the best of 894 tries by luck alone (Bailey &
   López de Prado). It is **0.68** for long-short and **0.43** for
   long-only, so neither clears the usual 0.95. The book-level choices
   (banding, share check) are small, pre-registered and counted.
