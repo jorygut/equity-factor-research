@@ -54,6 +54,10 @@ the S&P 500/400/600**. Every book choice was pre-registered
   - The FTD and late-filing feature families are clean nulls.
   - T8 (`src/platform/vol_sizing.py`): the ML vol model is valid (R² 0.50
     against 0.35), but inverse-vol sizing does not beat equal weight.
+  - The user chose a forward-only challenger. M4 runs monthly in
+    `src/platform/challenger.py`, with books in `books/challenger_m4/`
+    (first one 2026-12-24, due 2027-01-25). The decision comes after 24
+    scored months: it replaces the composite only if the paired t ≥ 2.0.
   - Any further ML round needs its own pre-registration and trial budget.
     Do not re-run round 1 with tweaks.
 - **Ledger:** `results/platform/books/<date>.csv` is append-only. Commit it
