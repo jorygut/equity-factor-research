@@ -1,0 +1,5 @@
+feature_id,asset_class,median_names,n_dates,top_sectors,corr_composite,ic_mean,ic_tstat_nw,ls_sharpe_net,sign_ok,result
+nt_filing_12m,us_equity_large,392.0,225,"{'Industrials': 0.15, 'Financials': 0.15, 'Consumer Discretionary': 0.12}",0.0025585878679814738,-0.004440338603916422,-1.0646938199281375,0.06401432051542955,True,evaluated
+amended_report_12m,us_equity_large,392.0,225,"{'Industrials': 0.15, 'Financials': 0.15, 'Consumer Discretionary': 0.12}",-0.01847629505537229,-0.0015369148997427396,-0.4256024032281713,-0.03712452724911939,True,evaluated
+nt_filing_12m,us_equity_midsmall,277.0,192,"{'Industrials': 0.2, 'Financials': 0.16, 'Consumer Discretionary': 0.15}",-0.02109633504878826,-0.001794522723563513,-0.40431535286338915,0.07970758931554732,True,evaluated
+amended_report_12m,us_equity_midsmall,277.0,192,"{'Industrials': 0.2, 'Financials': 0.16, 'Consumer Discretionary': 0.15}",-0.03135504019758392,0.0030064837886175323,0.7553100546516931,0.03763681615733875,False,evaluated

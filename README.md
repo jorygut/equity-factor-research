@@ -38,7 +38,7 @@ It writes a self-contained HTML dashboard with the trades, per-name reasons,
 data-quality flags and the backtest of exactly that book. See
 [docs/PLATFORM.md](docs/PLATFORM.md) for what it does and doesn't claim.
 
-**220 features · 10 asset classes · 875 total trials · 349 tests.**
+**220 features · 10 asset classes · 887 total trials · 356 tests.**
 
 ## The store
 

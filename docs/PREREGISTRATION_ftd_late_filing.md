@@ -111,3 +111,32 @@ column. Adding a feature to the composite would need its own platform test,
 as T1–T7 did.
 
 Trials before: 875. After both families: **887**, plus any holdouts.
+
+---
+
+## Result (2026-12-29): both families are clean nulls
+
+**FTD** (signed t, a positive value means the pre-registered direction):
+
+| Feature | Large | Mid/small |
+|---|---|---|
+| ftd_value_to_mcap_1m | −0.06 | +0.97 |
+| ftd_threshold_days_3m | −1.07 | −0.32 |
+| ftd_value_to_adv_1m | +0.47 | +1.81 |
+| ftd_days_1m (control, raw t) | 0.71 | −0.24 |
+
+- Sign test 3 of 6 (needs 5). No |t| ≥ 2.0.
+- |corr with composite| ≤ 0.04.
+- **Fails.** No holdout is triggered.
+
+**Late filing:**
+
+| Feature | Large | Mid/small |
+|---|---|---|
+| nt_filing_12m | +1.07 | +0.40 |
+| amended_report_12m | +0.43 | −0.76 |
+
+- Sign test 3 of 4 (needs 4). No |t| ≥ 2.24.
+- **Fails.** No holdout is triggered.
+
+Trials: 875 + 8 + 4 = **887**.

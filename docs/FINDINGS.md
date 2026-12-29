@@ -1225,6 +1225,27 @@ features spends it on noise. The in-fold screen chose an 8-K "other
 events" count and seasonality before it found the composite's components.
 Trials: **875**.
 
+## 6q. Settlement fails and late filings: two clean nulls
+
+Pre-registered in `docs/PREREGISTRATION_ftd_late_filing.md`, after ML round
+1, to look for inputs the feature pool did not already have.
+
+- **SEC fails-to-deliver** (418 half-month files, 2009-07 →, used with a
+  lag of at least six weeks): fail value relative to market cap, days of
+  threshold-sized fails, fail value relative to dollar volume, and a
+  days-with-any-fail control.
+  - The best signed t is +1.81 (fail value / dollar volume, mid caps).
+  - Sign test 3 of 6. Fails.
+- **Late-filing notices and amended 10-K/10-Qs** (EDGAR submissions).
+  - The best signed t is +1.07.
+  - Sign test 3 of 4. Fails.
+- SEC comment letters were dropped before building, because EDGAR's date
+  for them is not the date they became public.
+- Neither family correlates with the composite (|corr| ≤ 0.04), so there
+  was something new to find. It just was not there.
+
+Trials: **887**.
+
 ## 7. Volatility is forecastable; returns are barely
 
 The sharpest contrast in the project. Same universe, same validation, same

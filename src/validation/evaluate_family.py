@@ -39,10 +39,13 @@ FAMILIES = {
     "asc606": ["rpo_growth", "contract_asset_growth", "contract_liab_recognized", "rpo_to_revenue"],
     "financing_8k": ["debt_obligation_8k_12m", "unregistered_equity_8k_12m", "acquisition_8k_12m",
                      "material_agreement_8k_12m"],
+    "ftd": ["ftd_value_to_mcap_1m", "ftd_threshold_days_3m", "ftd_value_to_adv_1m", "ftd_days_1m"],
+    "late_filing": ["nt_filing_12m", "amended_report_12m"],
 }
 BONFERRONI_T = 2.39
 # Families with 4 signed features (no control) pre-registered their own bars.
-RULES = {"fundamental_signals": {"bonferroni": 2.50, "sign_min": 6, "pairs": 8}}
+RULES = {"fundamental_signals": {"bonferroni": 2.50, "sign_min": 6, "pairs": 8},
+         "late_filing": {"bonferroni": 2.24, "sign_min": 4, "pairs": 4}}
 BREADTH_FLOOR = 50
 CORR_LIMIT = 0.3
 

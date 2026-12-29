@@ -306,3 +306,13 @@ def test_ledger_forward_scores_against_universe_mean(tmp_path, monkeypatch):
     assert r["long_only_active"] == pytest.approx(0.0545 - 0.0295)
     assert r["long_short"] == pytest.approx(0.0545 - 0.0045)
     assert "long_only_active" not in rows[1] and rows[1]["due"] > rows[1]["as_of"]   # no labels yet
+
+
+def test_ftd_window_end_is_mid_previous_month():
+    """FTD features may only use settlement dates up to the 15th of the month
+    before the rebalance (SEC posts each half-month file weeks after it ends)."""
+    import pandas as pd
+    from src.features.ftd_features import _ends
+    e = _ends(pd.DatetimeIndex(["2020-01-31", "2020-03-31", "2021-12-31"]))
+    assert list(e) == [pd.Timestamp("2019-12-15"), pd.Timestamp("2020-02-15"),
+                       pd.Timestamp("2021-11-15")]
